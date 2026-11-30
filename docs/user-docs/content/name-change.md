@@ -18,7 +18,6 @@ Ertir is the new name of TheYgent. It is the same project: the same code, the sa
 | Environment variables | `THEYGENT_*` (see [environment variables](reference/environment.md)) |
 | Data folder | `~/.theygent` |
 | Webhook signature header | `X-TheYgent-Signature` |
-| AI gateway key header | `X-TheYgent-Gateway-Key` |
 | Python packages and modules, npm packages, Docker and Kubernetes names | `theygent…` |
 
 If a later release renames any of these, its release notes say how to switch, and the old names keep working during the change.

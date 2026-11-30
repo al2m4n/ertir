@@ -115,7 +115,7 @@
                 "name": "Do I need to migrate data or change my configuration?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. Agents, runs, conversations, models, credentials and settings carry over unchanged. Technical names keep the old spelling, so THEYGENT_* environment variables, the ~/.theygent data folder and the X-TheYgent-Signature and X-TheYgent-Gateway-Key headers keep working."
+                  "text": "No. Agents, runs, conversations, models, credentials and settings carry over unchanged. Technical names keep the old spelling, so THEYGENT_* environment variables, the ~/.theygent data folder and the X-TheYgent-Signature header keep working."
                 }
               },
               {
@@ -225,10 +225,10 @@
 <ul>
 <li>environment variables: <code>THEYGENT_*</code></li>
 <li>the data folder: <code>~/.theygent</code></li>
-<li>headers: <code>X-TheYgent-Signature</code> on webhooks and <code>X-TheYgent-Gateway-Key</code> on the AI gateway</li>
+<li>the webhook signature header: <code>X-TheYgent-Signature</code></li>
 <li>Python packages and modules, npm packages, and Docker and Kubernetes names: <code>theygent&hellip;</code></li>
 </ul>
-<p>The names people read did change. API titles, the MCP sign-in screen and the AI gateway&rsquo;s messages and reports now say Ertir, so a script that matched the old &ldquo;TheYgent AI gateway:&rdquo; message prefix needs updating. The <a href="https://docs.ertir.dev/latest/name-change/">name change page</a> in the docs lists what changed and what didn&rsquo;t.</p>
+<p>The names people read did change: API titles and the MCP sign-in screen now say Ertir. The <a href="https://docs.ertir.dev/latest/name-change/">name change page</a> in the docs lists what changed and what didn&rsquo;t.</p>
 <h2 id="writing-the-name">Writing the name</h2>
 <p>Ertir: a capital E and the rest lowercase, like any other name. Anything technical that carries the new name is all lowercase: ertir.dev, docs.ertir.dev and github.com/al2m4n/ertir. A few places say &ldquo;Ertir (formerly TheYgent)&rdquo;, so people and search engines that know the old name find the new one.</p>
 <h2 id="upgrade">Upgrading</h2>
@@ -259,7 +259,7 @@
             </details>
             <details class="faq-item">
               <summary><h3>Do I need to migrate data or change my configuration?</h3></summary>
-              <p>No. Agents, runs, conversations, models, credentials and settings carry over unchanged. Technical names keep the old spelling, so THEYGENT_* environment variables, the ~/.theygent data folder and the X-TheYgent-Signature and X-TheYgent-Gateway-Key headers keep working.</p>
+              <p>No. Agents, runs, conversations, models, credentials and settings carry over unchanged. Technical names keep the old spelling, so THEYGENT_* environment variables, the ~/.theygent data folder and the X-TheYgent-Signature header keep working.</p>
             </details>
             <details class="faq-item">
               <summary><h3>How is the new name written?</h3></summary>
@@ -289,7 +289,6 @@
             <a href="/#moe-streaming">MoE on a Mac</a>
             <a href="/#capabilities">Capabilities</a>
             <a href="/#production">Production</a>
-            <a href="/#ai-gateway">AI Gateway</a>
             <a href="/#watch">Watch</a>
             <a href="/#quickstart">Quickstart</a>
             <a href="/#faq">FAQ</a>
@@ -298,7 +297,6 @@
             <span class="footer-h mono">learn</span>
             <a href="/private-ai/">Private &amp; Offline AI</a>
             <a href="/apple-silicon/">Apple Silicon (MLX)</a>
-            <a href="/ai-gateway/">AI Gateway for Claude Code</a>
             <a href="/coding-agents/">MCP Server for Coding Agents</a>
             <a href="/crawlers/">Crawler Nodes</a>
             <a href="/videos/">Video Walkthroughs</a>

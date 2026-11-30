@@ -25,7 +25,7 @@ This is the complete list for a running install. Apart from the first row, nothi
 | Hugging Face | When you browse the model catalog, install a model, or start a model you registered by hand with `source: hf`. | Your catalog searches and the files you download. A [gated repository](../models/installing.md#install-from-the-catalog) also sends your Hugging Face token. Catalog installs register as local files, so they load from disk afterwards. |
 | MCP registries | When you open **Browse hubs** on the MCP page. | Your searches. Replace the public hubs with a registry you host by setting `THEYGENT_MCP_REGISTRIES` — see [MCP servers](../mcp/index.md#installing-from-a-hub). |
 | The Apify Store | When you open the **Crawlers browser** in the editor. The control plane makes the request; your browser does not. | Your searches and the Actors you open. No token is sent. See [Crawler](../building/nodes/crawler.md#adding-a-crawler). |
-| Things you configure | When an agent or a setting uses them. | Exactly what you wired: a [hosted API](../models/remote.md) you registered, a remote MCP server, an HTTP tool, a crawler node's provider (which receives the node's input), a site you crawl for retrieval, a sign-in provider, an [OpenTelemetry collector](../running/observability.md), or the Claude Code traffic you route through the [AI Gateway](../ai-gateway/index.md). |
+| Things you configure | When an agent or a setting uses them. | Exactly what you wired: a [hosted API](../models/remote.md) you registered, a remote MCP server, an HTTP tool, a crawler node's provider (which receives the node's input), a site you crawl for retrieval, a sign-in provider, or an [OpenTelemetry collector](../running/observability.md). |
 
 Installing Ertir — cloning the repository, installing dependencies and engines, pulling container images — needs the network once.
 
@@ -49,4 +49,3 @@ The startup price-list request fails fast and falls back to the bundled copy; no
 
 - **The control plane requires sign-in.** A fresh install's API is closed until the first-run wizard creates an admin; after that, every call carries a bearer token. See [Users, roles and sign-in](../running/users.md).
 - **The inference plane has no sign-in of its own.** It listens on `127.0.0.1` by default (`THEYGENT_INFERENCE_PLANE_HOST`), and anything that can reach port 8081 can use your models. Keep it on loopback or a private network you trust.
-- **The AI Gateway** in personal mode refuses any listen address but loopback; in team mode, every developer has a gateway key. See [Running the gateway](../ai-gateway/running.md).

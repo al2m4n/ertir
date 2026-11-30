@@ -10,12 +10,9 @@ from __future__ import annotations
 
 import asyncio
 import os
-from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
 
 import asyncpg
-import pytest
 from _db import plain_dsn
 from alembic import command
 from alembic.autogenerate import compare_metadata
@@ -150,8 +147,6 @@ def test_migration_round_trip(pg_url: str) -> None:
             "connection",
             "gate_counter",
             "platform_setting",
-            *AI_GATEWAY_TABLES,
-            "ai_gateway_request_archive",
         }  # built
         # Column-level proof for the trigger-related run columns (a column add/drop is
         # invisible to the table-set check above, so the round-trip could silently regress
@@ -197,8 +192,6 @@ def test_migration_round_trip(pg_url: str) -> None:
             "connection",
             "gate_counter",
             "platform_setting",
-            *AI_GATEWAY_TABLES,
-            "ai_gateway_request_archive",
         }  # rebuilt
         assert {"trigger_id", "completed_at"} <= asyncio.run(_run_columns(scratch))  # cols rebuilt
     finally:
@@ -311,9 +304,9 @@ def test_ai_gateway_migration_single_step_down_up(pg_url: str) -> None:
         asyncio.run(_drop_scratch(pg_url))
 
 
-def test_the_ai_gateway_models_match_the_migrated_schema(pg_url: str) -> None:
+def test_the_api_key_model_matches_the_migrated_schema(pg_url: str) -> None:
     # Models and migrations are kept in step by hand; this catches a column, type, nullability or
-    # index that one has and the other lacks, for the tables the AI gateway added or changed.
+    # index that one has and the other lacks, for the table the AI gateway's removal changed.
     def drift(sync_conn: Connection) -> list[object]:
         context = MigrationContext.configure(sync_conn, opts={"compare_type": True})
         return list(compare_metadata(context, Base.metadata))
@@ -326,10 +319,10 @@ def test_the_ai_gateway_models_match_the_migrated_schema(pg_url: str) -> None:
         finally:
             await engine.dispose()
 
-    watched = AI_GATEWAY_TABLES | {"api_key", "ai_gateway_request_archive"}
+    watched = {"api_key"}
     relevant = [d for d in asyncio.run(compare()) if _diff_tables(d) & watched]
     assert relevant == []
-    # Autogenerate does not compare primary keys; the daily aggregates' composite key matters.
+    # Autogenerate does not compare primary keys.
     keys = asyncio.run(_primary_keys(pg_url, watched))
     for table in watched:
         modelled = [c.name for c in Base.metadata.tables[table].primary_key.columns]
@@ -410,7 +403,7 @@ def test_key_set_trigger_migration_single_step_down_up(pg_url: str) -> None:
         command.downgrade(cfg, "0020_ai_gateway")
         assert asyncio.run(_key_set_machinery(scratch)) == (set(), False)
         assert AI_GATEWAY_TABLES <= asyncio.run(_tables(scratch))  # 0020's tables stay
-        command.upgrade(cfg, "head")
+        command.upgrade(cfg, "0021_ai_gateway_key_set")
         assert asyncio.run(_key_set_machinery(scratch)) == (_KEY_SET_TRIGGERS, True)
     finally:
         if previous is None:
@@ -446,7 +439,7 @@ def test_catalog_stats_migration_single_step_down_up(pg_url: str) -> None:
         assert asyncio.run(_catalog_columns(scratch)).isdisjoint(review)
         command.downgrade(cfg, "0021_ai_gateway_key_set")
         assert review <= asyncio.run(_catalog_columns(scratch))
-        command.upgrade(cfg, "head")
+        command.upgrade(cfg, "0022_ai_gateway_catalog_stats")
         assert asyncio.run(_catalog_columns(scratch)).isdisjoint(review)
     finally:
         if previous is None:
@@ -456,235 +449,82 @@ def test_catalog_stats_migration_single_step_down_up(pg_url: str) -> None:
         asyncio.run(_drop_scratch(pg_url))
 
 
-def _retention_records() -> list[Any]:
-    """Request records across two days, two sessions, three reasons and a shadow run."""
-    from theygent_ir.gateway import GatewayRequestRecord
-
-    day = datetime(2026, 10, 9, 10, tzinfo=UTC)
-    route = {
-        "action": "route",
-        "target": {"kind": "anthropic", "model": "claude-sonnet-5-5"},
-        "reasons": ["subagent_at_spawn"],
-        "counterfactual_usd": 0.001,
-    }
-    shadow = {
-        "target": {"kind": "anthropic", "model": "claude-sonnet-5-5"},
-        "outcome": "answered",
-        "usage": {"output_tokens": 40},
-        "cost_usd": 0.0005,
-    }
-
-    def rec(n: int, when: datetime, **fields: Any) -> Any:
-        return GatewayRequestRecord.model_validate(
-            {
-                "id": f"rec_{n:05d}",
-                "gateway_id": "gw",
-                "started_at": when,
-                "endpoint": "messages",
-                "status": 200,
-                "outcome": "complete",
-                "credential_kind": "api_key",
-                "credential_profile": "passthrough",
-                "request_class": "main",
-                "requested_model": "claude-opus-5-5",
-                "served_model": "claude-opus-5-5",
-                "usage": {"input_tokens": 10 * n, "output_tokens": 50},
-                "cost_usd": 0.01 * n,
-                "decision": {"action": "stay", "reasons": ["mid_conversation"]},
-                **fields,
-            }
-        )
-
-    return [
-        rec(1, day, session_id="s-1"),
-        rec(2, day + timedelta(minutes=5), session_id="s-1"),
-        rec(
-            3,
-            day + timedelta(minutes=6),
-            session_id="s-1",
-            request_class="subagent",
-            decision=route,
-            shadow=shadow,
-        ),
-        rec(4, day + timedelta(hours=2), session_id="s-2", outcome="upstream_broke"),
-        rec(
-            5,
-            day + timedelta(days=1),
-            session_id="s-2",
-            decision={"action": "stay", "reasons": ["cold_cache_boundary"]},
-        ),
-        rec(6, day + timedelta(days=1, minutes=1), cost_usd=None),
-    ]
-
-
-async def _insert_requests(url: str, records: list[Any]) -> None:
-    import json
-
-    from theygent_control_plane.ai_gateway.store import _request_row
-
+async def _seed_gateway_era(url: str) -> None:
+    """What an install had at 0027: a personal key, a developer's gateway key, a gateway's service
+    key, a stored retention setting and a developer's credential profile."""
     conn = await asyncpg.connect(dsn=plain_dsn(url))
     try:
-        for record in records:
-            row = _request_row(record, service_key_id=None, received_at=record.started_at)
-            columns = list(row)
-            values = [json.dumps(v) if isinstance(v, (dict, list)) else v for v in row.values()]
-            placeholders = ", ".join(f"${i + 1}" for i in range(len(columns)))
+        await conn.execute(
+            "INSERT INTO user_account (id, username, display_name, role, disabled, created_at, "
+            "updated_at) VALUES ('usr_1', 'ada', 'Ada', 'admin', false, now(), now())"
+        )
+        for key_id, kind in (
+            ("key_1", "personal"),
+            ("key_2", "gateway"),
+            ("key_3", "gateway_service"),
+        ):
             await conn.execute(
-                f"INSERT INTO ai_gateway_request ({', '.join(columns)}) VALUES ({placeholders})",
-                *values,
+                "INSERT INTO api_key (id, user_id, name, role, token_hash, token_prefix, "
+                "created_at, kind) VALUES ($1, 'usr_1', $1, 'admin', $1, $1, now(), $2)",
+                key_id,
+                kind,
             )
+        await conn.execute(
+            "INSERT INTO platform_setting (key, value, updated_at) VALUES "
+            "('ai_gateway.request_retention_days', '30', now()), "
+            "('telemetry.io_retention_days', '7', now())"
+        )
+        await conn.execute(
+            "INSERT INTO ai_gateway_developer (user_id, credential_profile, updated_at) "
+            "VALUES ('usr_1', 'org_key', now())"
+        )
     finally:
         await conn.close()
 
 
-async def _daily_rows(url: str) -> list[dict[str, Any]]:
+async def _setting_keys(url: str) -> set[str]:
     conn = await asyncpg.connect(dsn=plain_dsn(url))
     try:
-        return [dict(r) for r in await conn.fetch("SELECT * FROM ai_gateway_daily_usage")]
+        return {r["key"] for r in await conn.fetch("SELECT key FROM platform_setting")}
     finally:
         await conn.close()
 
 
-def test_retention_migration_rebuilds_the_daily_aggregates_exactly(pg_url: str) -> None:
-    # 0025 widens the daily key (session, reason) and rebuilds every row from the request rows; the
-    # rebuild is SQL frozen in the migration, checked here against GatewayTotals.of.
-    from theygent_control_plane.ai_gateway.store import DAILY_KEY_COLUMNS, daily_key
-    from theygent_ir.gateway import GatewayTotals
+async def _disable(url: str, user_id: str) -> None:
+    conn = await asyncpg.connect(dsn=plain_dsn(url))
+    try:
+        await conn.execute("UPDATE user_account SET disabled = true WHERE id = $1", user_id)
+    finally:
+        await conn.close()
 
-    records = _retention_records()
+
+def test_dropping_the_ai_gateway_single_step_down_up(pg_url: str) -> None:
+    # 0028 removes the AI gateway: its tables, its key-set triggers, the keys that opened only a
+    # gateway (before the column that told them apart, so none turns into a management key) and
+    # its stored setting. The downgrade restores the 0027 schema, empty.
     scratch = _scratch_url(pg_url)
     asyncio.run(_recreate_scratch(pg_url))
     previous = os.environ.get("DATABASE_URL")
     try:
         os.environ["DATABASE_URL"] = scratch
         cfg = Config(str(_ALEMBIC_INI))
-        command.upgrade(cfg, "0024_ai_gateway_shadows")
-        asyncio.run(_insert_requests(scratch, records))
-        command.upgrade(cfg, "0025_ai_gateway_retention")
-        stored = asyncio.run(_daily_rows(scratch))
-        # The key and the fields this revision has; later ones add their own columns.
-        columns = [c for c in DAILY_KEY_COLUMNS if c in stored[0]]
-
-        def key_at(record: Any) -> tuple[Any, ...]:
-            return tuple(
-                v for c, v in zip(DAILY_KEY_COLUMNS, daily_key(record), strict=True) if c in columns
-            )
-
-        expected: dict[tuple[Any, ...], GatewayTotals] = {}
-        for record in records:
-            key = key_at(record)
-            expected[key] = expected.get(key, GatewayTotals()) + GatewayTotals.of(record)
-        assert len(stored) == len(expected) == 5
-        for row in stored:
-            key = tuple(row[c] for c in columns)
-            present = [f for f in GatewayTotals.model_fields if f in row]
-            want = expected[key].model_dump()
-            assert {f: row[f] for f in present} == pytest.approx({f: want[f] for f in present})
-            starts = [r.started_at for r in records if key_at(r) == key]
-            assert (row["first_at"], row["last_at"]) == (min(starts), max(starts))
-        # Down a step: the narrower key, the same sums.
-        command.downgrade(cfg, "-1")
-        narrow = asyncio.run(_daily_rows(scratch))
-        assert "session_id" not in narrow[0] and len(narrow) == 3
-        assert sum(r["calls"] for r in narrow) == len(records)
-        assert sum(r["cost_usd"] for r in narrow) == pytest.approx(0.15)
-        command.upgrade(cfg, "head")
-        assert len(asyncio.run(_daily_rows(scratch))) == 5
-    finally:
-        if previous is None:
-            os.environ.pop("DATABASE_URL", None)
-        else:
-            os.environ["DATABASE_URL"] = previous
-        asyncio.run(_drop_scratch(pg_url))
-
-
-async def _archive_first_day(url: str, first: Any) -> None:
-    """What the sweeper leaves of a day it archived: its daily rows, no request rows."""
-    conn = await asyncpg.connect(dsn=plain_dsn(url))
-    try:
-        await conn.execute(
-            "DELETE FROM ai_gateway_request WHERE (started_at AT TIME ZONE 'UTC')::date = $1",
-            first,
-        )
-        await conn.execute(
-            "INSERT INTO ai_gateway_state (id, key_set_version, archived_before) "
-            "VALUES (1, 1, $1) ON CONFLICT (id) DO UPDATE SET archived_before = $1",
-            first + timedelta(days=1),
-        )
-    finally:
-        await conn.close()
-
-
-def test_shadow_model_migration_keys_the_daily_aggregates_by_it(pg_url: str) -> None:
-    # 0027 adds the model a shadow ran on to the daily key: the days kept in detail are rebuilt
-    # exactly from the request rows (a local trial's model is not its decision's target); an
-    # archived day's rows with shadows take their decision's target, where every shadow ran then.
-    from theygent_control_plane.ai_gateway.store import DAILY_KEY_COLUMNS, daily_key
-    from theygent_ir.gateway import GatewayRequestRecord, GatewayTotals
-
-    trial = GatewayRequestRecord.model_validate(
-        {
-            **_retention_records()[4].model_dump(mode="json"),
-            "id": "rec_00007",
-            "request_class": "subagent",
-            "served_model": "claude-sonnet-5-5",
-            "decision": {
-                "action": "route",
-                "target": {"kind": "anthropic", "model": "claude-sonnet-5-5"},
-                "reasons": ["subagent_at_spawn"],
-                "applied": True,
-            },
-            "shadow": {
-                "target": {"kind": "local", "model": "coder-medium"},
-                "outcome": "answered",
-                "agreed": True,
-                "cost_usd": 0.0,
-                "trial": True,
-            },
-        }
-    )
-    records = [*_retention_records(), trial]
-    first = records[0].started_at.date()
-    kept = [r for r in records if r.started_at.date() > first]
-    archived = [r for r in records if r.started_at.date() == first]
-    scratch = _scratch_url(pg_url)
-    asyncio.run(_recreate_scratch(pg_url))
-    previous = os.environ.get("DATABASE_URL")
-    try:
-        os.environ["DATABASE_URL"] = scratch
-        cfg = Config(str(_ALEMBIC_INI))
-        command.upgrade(cfg, "0024_ai_gateway_shadows")
-        asyncio.run(_insert_requests(scratch, records[:-1]))
-        command.upgrade(cfg, "0025_ai_gateway_retention")  # builds the daily rows
-        command.upgrade(cfg, "0026_ai_gateway_shadow_agreement")
-        asyncio.run(_insert_requests(scratch, [trial]))  # a request row only, as at 0026 a
-        asyncio.run(_archive_first_day(scratch, first))  # trial could not yet be recorded
         command.upgrade(cfg, "0027_ai_gateway_shadow_model")
-        expected: dict[tuple[Any, ...], GatewayTotals] = {}
-        for record in kept:
-            key = daily_key(record)
-            expected[key] = expected.get(key, GatewayTotals()) + GatewayTotals.of(record)
-        stored = {
-            tuple(row[c] for c in DAILY_KEY_COLUMNS): row
-            for row in asyncio.run(_daily_rows(scratch))
-        }
-        for key, totals in expected.items():
-            row = stored[key]
-            want = totals.model_dump()
-            assert {f: row[f] for f in want} == pytest.approx(want)
-        assert stored[daily_key(trial)]["shadow_agreed_calls"] == 1
-        assert daily_key(trial)[-1] == "coder-medium"
-        old = {k: r for k, r in stored.items() if k[0] == first}
-        assert sum(r["calls"] for r in old.values()) == len(archived)
-        shadowed = [k for k, r in old.items() if r["shadow_calls"]]
-        assert [k[-1] for k in shadowed] == ["claude-sonnet-5-5"]
-        assert len(stored) == len(expected) + len(old)
-        # Down a step: the narrower key, the same sums.
+        asyncio.run(_seed_gateway_era(scratch))
+        command.upgrade(cfg, "0028_drop_ai_gateway")
+        assert asyncio.run(_tables(scratch)).isdisjoint(
+            AI_GATEWAY_TABLES | {"ai_gateway_request_archive"}
+        )
+        assert asyncio.run(_key_set_machinery(scratch)) == (set(), False)
+        assert asyncio.run(_api_keys(scratch)) == [{"id": "key_1", "kind": None}]
+        assert asyncio.run(_setting_keys(scratch)) == {"telemetry.io_retention_days"}
+        asyncio.run(_disable(scratch, "usr_1"))  # no trigger left writing to a dropped table
         command.downgrade(cfg, "-1")
-        narrow = asyncio.run(_daily_rows(scratch))
-        assert "shadow_model" not in narrow[0]
-        assert sum(r["calls"] for r in narrow) == len(records)
+        assert AI_GATEWAY_TABLES | {"ai_gateway_request_archive"} <= asyncio.run(_tables(scratch))
+        assert asyncio.run(_key_set_machinery(scratch)) == (_KEY_SET_TRIGGERS, True)
+        assert asyncio.run(_api_keys(scratch)) == [{"id": "key_1", "kind": "personal"}]
+        assert asyncio.run(_key_set_version(scratch)) == 1
         command.upgrade(cfg, "head")
+        assert asyncio.run(_tables(scratch)).isdisjoint(AI_GATEWAY_TABLES)
     finally:
         if previous is None:
             os.environ.pop("DATABASE_URL", None)

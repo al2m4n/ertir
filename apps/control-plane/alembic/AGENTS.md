@@ -52,6 +52,7 @@ owns every table in the `public` schema; nothing calls `create_all`, tests inclu
 | `0025_ai_gateway_retention` | Request archive and `archived_before` |
 | `0026_ai_gateway_shadow_agreement` | Shadow same-next-action agreement |
 | `0027_ai_gateway_shadow_model` | Shadow runs grouped by the model they ran on |
+| `0028_drop_ai_gateway` | Removes the AI gateway: its tables, key-set triggers, gateway keys and `api_key.kind` |
 
 Keep this table current: a new revision adds a row in the same change.
 

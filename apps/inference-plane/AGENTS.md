@@ -15,8 +15,8 @@ file layout.
 - **Called by:** the [control plane](../control-plane/AGENTS.md) and [worker](../worker/AGENTS.md)
   through [packages/gateway-client](../../packages/gateway-client/AGENTS.md) (`/v1/*` only);
   the [interface](../interface/AGENTS.md) directly (`/v1/*` for chat, bench and media; `/admin/*` for
-  Registries, Settings → Inference and import/export); the [AI gateway](../ai-gateway/AGENTS.md)'s
-  local route (`/v1/chat/completions`); the [MCP server](../mcp-server/AGENTS.md)'s `ask_model`.
+  Registries, Settings → Inference and import/export); the [MCP server](../mcp-server/AGENTS.md)'s
+  `ask_model`.
 - **Calls:** the engine processes it spawns on `127.0.0.1` ports; hosted OpenAI-compatible APIs
   the user registered; the Hugging Face Hub (catalog and downloads).
 - **State (local files, never Postgres):** under `THEYGENT_INFERENCE_PLANE_STATE_DIR`

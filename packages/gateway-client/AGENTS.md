@@ -8,9 +8,8 @@ the Python services to the inference plane's data plane. The repo-wide rules in 
 ## Where it sits
 
 - **Used by:** the [control plane](../../apps/control-plane/AGENTS.md) (runs, the walker's model
-  nodes, RAG embeddings, guardrail model checks), the [worker](../../apps/worker/AGENTS.md)
-  (constructed with `max_retries=0`), and the [AI gateway](../../apps/ai-gateway/AGENTS.md)'s local
-  route (also `max_retries=0`).
+  nodes, RAG embeddings, guardrail model checks) and the [worker](../../apps/worker/AGENTS.md)
+  (constructed with `max_retries=0`).
 - **Talks to:** the [inference plane](../../apps/inference-plane/AGENTS.md)'s `/v1/*`, with a
   logical model id.
 

@@ -1,0 +1,6 @@
+# Cloudflare Pages redirects for ertir.dev.
+#
+# Pages that no longer exist send their visitors, and the search engines that indexed them, to the
+# closest page that does. The AI Gateway page described a feature Ertir no longer ships.
+/ai-gateway /  301
+/ai-gateway/* /  301

@@ -46,8 +46,7 @@ tests skip; they do not fail.
 | RAG, crawler | `test_rag.py`, `test_rag_parse.py`, `test_crawler.py` |
 | Connections, secrets, transfer, artifacts | `test_connections.py`, `test_transfer.py`, `test_artifacts_http.py` |
 | Observability | `test_observability_core.py`, `test_observability_api.py` |
-| Identity, settings, bench | `test_auth.py`, `test_settings.py`, `test_bench.py` |
-| AI gateway side | `test_ai_gateway_events.py`, `test_ai_gateway_config.py`, `test_ai_gateway_keys.py`, `test_ai_gateway_reports.py`, `test_ai_gateway_catalog.py`, `test_retention.py` |
+| Identity, settings, bench, retention | `test_auth.py`, `test_settings.py`, `test_bench.py`, `test_retention.py` |
 | Schema | `test_migrations.py` |
 | Real engines (opt-in) | `test_integration_mlx.py`, `test_integration_tool_calling.py`, `test_integration_durable.py`, `test_integration_lowering_nodes.py` |
 

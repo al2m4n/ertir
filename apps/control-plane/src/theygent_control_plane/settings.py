@@ -177,18 +177,6 @@ CATALOG: tuple[SettingSpec, ...] = (
         group="telemetry",
     ),
     SettingSpec(
-        key="ai_gateway.request_retention_days",
-        type="int",
-        default=90,
-        constraints={"min": 0, "max": 3650},
-        description=(
-            "Keep each AI gateway request in detail for this many days. Older days move to a "
-            "compressed archive you can download, and reports read them from daily totals, so "
-            "no figure changes. 0 keeps every request in detail."
-        ),
-        group="ai_gateway",
-    ),
-    SettingSpec(
         key="mcp.call_timeout_s",
         type="float",
         default=120.0,

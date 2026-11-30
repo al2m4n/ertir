@@ -70,12 +70,6 @@ See [MCP servers](../mcp/index.md).
 
 See [Users, roles & sign-in](../running/users.md).
 
-## AI gateway
-
-| Setting | Default | What it does |
-|---|---|---|
-| `ai_gateway.request_retention_days` | `90` | Days each AI gateway request is kept in detail. Older days move to a compressed archive, and reports read them from daily totals. `0` keeps every request in detail. It is edited under **AI Gateway → Settings → Request records**. |
-
 ## Over the API
 
 Reading settings needs an admin, as does changing them.
