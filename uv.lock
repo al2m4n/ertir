@@ -402,11 +402,11 @@ wheels = [
 
 [[package]]
 name = "certifi"
-version = "2026.5.20"
+version = "2026.10.18"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/f3/ce/ee2ecad540810a79593028e88299baeae54d346cc7a0d94b6199988b89b1/certifi-2026.5.20.tar.gz", hash = "sha256:69dea482ab64caa7b9f6aba1c6bf48bb6a5448d1c0f1b17ab42ad8c763a5344d", size = 135422, upload-time = "2026-05-20T11:46:50.073Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7e/eb/a2aa1ac3ea30dd3f30ca57f40232138b6b0040719316ecb85daf61167771/certifi-2026.10.18.tar.gz", hash = "sha256:b9995d97b64d0431a5af837d8ca8cd6238104d1f319f04bd93ea43124d6c861e", size = 135227, upload-time = "2026-10-18T16:21:07.655Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/59/8c/57e832b7af6d7c5abe66eb3fbe3a3a32f4d11ea23a1aa7131371035be991/certifi-2026.5.20-py3-none-any.whl", hash = "sha256:3c52e209ba0a4ad7aebe60436a4ab349c39e1e602e8c134221e546902ad25897", size = 134134, upload-time = "2026-05-20T11:46:48.578Z" },
+    { url = "https://files.pythonhosted.org/packages/08/ba/95dd616042484f7c83a06974388b37b837732740ee70bc5dc715b5fcd55a/certifi-2026.10.18-py3-none-any.whl", hash = "sha256:73191c47aaa79da394e8fee2dbc2ec827432cab56311122c9e47abf79e390f62", size = 134093, upload-time = "2026-10-18T16:21:06.276Z" },
 ]
 
 [[package]]
@@ -800,6 +800,268 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/f5/22/900cb125c76b7aaa450ce02fd727f452243f2e91a61af068b40adba60ea9/email_validator-2.3.0.tar.gz", hash = "sha256:9fc05c37f2f6cf439ff414f8fc46d917929974a82244c20eb10231ba60c54426", size = 51238, upload-time = "2025-08-26T13:09:06.831Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/de/15/545e2b6cf2e3be84bc1ed85613edd75b8aea69807a71c26f4ca6a9258e82/email_validator-2.3.0-py3-none-any.whl", hash = "sha256:80f13f623413e6b197ae73bb10bf4eb0908faf509ad8362c5edeb0be7fd450b4", size = 35604, upload-time = "2025-08-26T13:09:05.858Z" },
+]
+
+[[package]]
+name = "ertir-control-plane"
+version = "1.0.0"
+source = { editable = "apps/control-plane" }
+dependencies = [
+    { name = "alembic" },
+    { name = "asyncpg" },
+    { name = "crawlee", extra = ["beautifulsoup", "playwright"] },
+    { name = "croniter" },
+    { name = "cryptography" },
+    { name = "dbos" },
+    { name = "ertir-gateway-client" },
+    { name = "ertir-ir" },
+    { name = "fastapi" },
+    { name = "fastmcp" },
+    { name = "graphql-core" },
+    { name = "httpx" },
+    { name = "markitdown", extra = ["docx", "pdf", "pptx", "xlsx"] },
+    { name = "mcp" },
+    { name = "pgvector" },
+    { name = "python-ulid" },
+    { name = "pyyaml" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+    { name = "trafilatura" },
+    { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.optional-dependencies]
+otlp = [
+    { name = "opentelemetry-exporter-otlp-proto-http" },
+    { name = "opentelemetry-sdk" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "httpx" },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "pytest-xdist" },
+    { name = "ruff" },
+    { name = "testcontainers" },
+    { name = "ty" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic", specifier = ">=1.13" },
+    { name = "asyncpg", specifier = ">=0.29" },
+    { name = "crawlee", extras = ["beautifulsoup", "playwright"], specifier = ">=1.8.2" },
+    { name = "croniter", specifier = ">=2" },
+    { name = "cryptography", specifier = ">=50.0.0" },
+    { name = "dbos", specifier = ">=1" },
+    { name = "ertir-gateway-client", editable = "packages/gateway-client" },
+    { name = "ertir-ir", editable = "packages/ir" },
+    { name = "fastapi", specifier = ">=0.110" },
+    { name = "fastmcp", specifier = ">=3.4.4" },
+    { name = "graphql-core", specifier = ">=3.2.11" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "markitdown", extras = ["docx", "pdf", "pptx", "xlsx"], specifier = ">=0.1.6" },
+    { name = "mcp", specifier = ">=1.30.0" },
+    { name = "opentelemetry-exporter-otlp-proto-http", marker = "extra == 'otlp'", specifier = ">=1.25" },
+    { name = "opentelemetry-sdk", marker = "extra == 'otlp'", specifier = ">=1.25" },
+    { name = "pgvector", specifier = ">=0.5.0" },
+    { name = "python-ulid", specifier = ">=2" },
+    { name = "pyyaml", specifier = ">=6" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2" },
+    { name = "trafilatura", specifier = ">=2.1.0" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.29" },
+]
+provides-extras = ["otlp"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-asyncio", specifier = ">=0.23" },
+    { name = "pytest-xdist", specifier = ">=3" },
+    { name = "ruff", specifier = ">=0.5" },
+    { name = "testcontainers", extras = ["postgresql"], specifier = ">=4" },
+    { name = "ty", specifier = ">=0.0.1a1" },
+]
+
+[[package]]
+name = "ertir-gateway-client"
+version = "1.0.0"
+source = { editable = "packages/gateway-client" }
+dependencies = [
+    { name = "httpx" },
+    { name = "openai" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "ruff" },
+    { name = "ty" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "openai", specifier = ">=1.40" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-asyncio", specifier = ">=0.23" },
+    { name = "ruff", specifier = ">=0.5" },
+    { name = "ty", specifier = ">=0.0.1a1" },
+]
+
+[[package]]
+name = "ertir-inference-plane"
+version = "1.0.0"
+source = { editable = "apps/inference-plane" }
+dependencies = [
+    { name = "ertir-ir" },
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "huggingface-hub" },
+    { name = "litellm" },
+    { name = "psutil" },
+    { name = "python-multipart" },
+    { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "pytest-xdist" },
+    { name = "ruff" },
+    { name = "ty" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "ertir-ir", editable = "packages/ir" },
+    { name = "fastapi", specifier = ">=0.110" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "huggingface-hub", specifier = ">=0.23" },
+    { name = "litellm", specifier = ">=1.89.7" },
+    { name = "psutil", specifier = ">=5.9" },
+    { name = "python-multipart", specifier = ">=0.0.9" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.29" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-asyncio", specifier = ">=0.23" },
+    { name = "pytest-xdist", specifier = ">=3" },
+    { name = "ruff", specifier = ">=0.5" },
+    { name = "ty", specifier = ">=0.0.1a1" },
+]
+
+[[package]]
+name = "ertir-ir"
+version = "1.0.0"
+source = { editable = "packages/ir" }
+dependencies = [
+    { name = "pydantic" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-xdist" },
+    { name = "ruff" },
+    { name = "ty" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pydantic", specifier = ">=2.6" }]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-xdist", specifier = ">=3" },
+    { name = "ruff", specifier = ">=0.5" },
+    { name = "ty", specifier = ">=0.0.1a1" },
+]
+
+[[package]]
+name = "ertir-mcp"
+version = "1.0.0"
+source = { editable = "apps/mcp-server" }
+dependencies = [
+    { name = "ertir-ir" },
+    { name = "fastmcp" },
+    { name = "httpx" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "pytest-xdist" },
+    { name = "ruff" },
+    { name = "ty" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "ertir-ir", editable = "packages/ir" },
+    { name = "fastmcp", specifier = ">=3.4.4" },
+    { name = "httpx", specifier = ">=0.27" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-asyncio", specifier = ">=0.23" },
+    { name = "pytest-xdist", specifier = ">=3" },
+    { name = "ruff", specifier = ">=0.5" },
+    { name = "ty", specifier = ">=0.0.1a1" },
+]
+
+[[package]]
+name = "ertir-worker"
+version = "1.0.0"
+source = { editable = "apps/worker" }
+dependencies = [
+    { name = "dbos" },
+    { name = "ertir-control-plane" },
+    { name = "ertir-gateway-client" },
+    { name = "ertir-ir" },
+]
+
+[package.optional-dependencies]
+otlp = [
+    { name = "ertir-control-plane", extra = ["otlp"] },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "ruff" },
+    { name = "ty" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "dbos", specifier = ">=2" },
+    { name = "ertir-control-plane", editable = "apps/control-plane" },
+    { name = "ertir-control-plane", extras = ["otlp"], marker = "extra == 'otlp'", editable = "apps/control-plane" },
+    { name = "ertir-gateway-client", editable = "packages/gateway-client" },
+    { name = "ertir-ir", editable = "packages/ir" },
+]
+provides-extras = ["otlp"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-asyncio", specifier = ">=0.23" },
+    { name = "ruff", specifier = ">=0.5" },
+    { name = "ty", specifier = ">=0.0.1a1" },
 ]
 
 [[package]]
@@ -3557,268 +3819,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/ca/ac/a597c3a0e02b26cbed6dd07df68be1e57684766fd1c381dee9b170a99690/testcontainers-4.14.2.tar.gz", hash = "sha256:1340ccf16fe3acd9389a6c9e1d9ab21d9fe99a8afdf8165f89c3e69c1967d239", size = 166841, upload-time = "2026-03-18T05:19:16.696Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/13/2d/26b8b30067d94339afee62c3edc9b803a6eb9332f521ba77d8aaab5de873/testcontainers-4.14.2-py3-none-any.whl", hash = "sha256:0d0522c3cd8f8d9627cda41f7a6b51b639fa57bdc492923c045117933c668d68", size = 125712, upload-time = "2026-03-18T05:19:15.29Z" },
-]
-
-[[package]]
-name = "ertir-control-plane"
-version = "1.0.0"
-source = { editable = "apps/control-plane" }
-dependencies = [
-    { name = "alembic" },
-    { name = "asyncpg" },
-    { name = "crawlee", extra = ["beautifulsoup", "playwright"] },
-    { name = "croniter" },
-    { name = "cryptography" },
-    { name = "dbos" },
-    { name = "fastapi" },
-    { name = "fastmcp" },
-    { name = "graphql-core" },
-    { name = "httpx" },
-    { name = "markitdown", extra = ["docx", "pdf", "pptx", "xlsx"] },
-    { name = "mcp" },
-    { name = "pgvector" },
-    { name = "python-ulid" },
-    { name = "pyyaml" },
-    { name = "sqlalchemy", extra = ["asyncio"] },
-    { name = "ertir-gateway-client" },
-    { name = "ertir-ir" },
-    { name = "trafilatura" },
-    { name = "uvicorn", extra = ["standard"] },
-]
-
-[package.optional-dependencies]
-otlp = [
-    { name = "opentelemetry-exporter-otlp-proto-http" },
-    { name = "opentelemetry-sdk" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "httpx" },
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "pytest-xdist" },
-    { name = "ruff" },
-    { name = "testcontainers" },
-    { name = "ty" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "alembic", specifier = ">=1.13" },
-    { name = "asyncpg", specifier = ">=0.29" },
-    { name = "crawlee", extras = ["beautifulsoup", "playwright"], specifier = ">=1.8.2" },
-    { name = "croniter", specifier = ">=2" },
-    { name = "cryptography", specifier = ">=50.0.0" },
-    { name = "dbos", specifier = ">=1" },
-    { name = "fastapi", specifier = ">=0.110" },
-    { name = "fastmcp", specifier = ">=3.4.4" },
-    { name = "graphql-core", specifier = ">=3.2.11" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "markitdown", extras = ["docx", "pdf", "pptx", "xlsx"], specifier = ">=0.1.6" },
-    { name = "mcp", specifier = ">=1.30.0" },
-    { name = "opentelemetry-exporter-otlp-proto-http", marker = "extra == 'otlp'", specifier = ">=1.25" },
-    { name = "opentelemetry-sdk", marker = "extra == 'otlp'", specifier = ">=1.25" },
-    { name = "pgvector", specifier = ">=0.5.0" },
-    { name = "python-ulid", specifier = ">=2" },
-    { name = "pyyaml", specifier = ">=6" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2" },
-    { name = "ertir-gateway-client", editable = "packages/gateway-client" },
-    { name = "ertir-ir", editable = "packages/ir" },
-    { name = "trafilatura", specifier = ">=2.1.0" },
-    { name = "uvicorn", extras = ["standard"], specifier = ">=0.29" },
-]
-provides-extras = ["otlp"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "pytest", specifier = ">=8" },
-    { name = "pytest-asyncio", specifier = ">=0.23" },
-    { name = "pytest-xdist", specifier = ">=3" },
-    { name = "ruff", specifier = ">=0.5" },
-    { name = "testcontainers", extras = ["postgresql"], specifier = ">=4" },
-    { name = "ty", specifier = ">=0.0.1a1" },
-]
-
-[[package]]
-name = "ertir-gateway-client"
-version = "1.0.0"
-source = { editable = "packages/gateway-client" }
-dependencies = [
-    { name = "httpx" },
-    { name = "openai" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "ruff" },
-    { name = "ty" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "openai", specifier = ">=1.40" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest", specifier = ">=8" },
-    { name = "pytest-asyncio", specifier = ">=0.23" },
-    { name = "ruff", specifier = ">=0.5" },
-    { name = "ty", specifier = ">=0.0.1a1" },
-]
-
-[[package]]
-name = "ertir-inference-plane"
-version = "1.0.0"
-source = { editable = "apps/inference-plane" }
-dependencies = [
-    { name = "fastapi" },
-    { name = "httpx" },
-    { name = "huggingface-hub" },
-    { name = "litellm" },
-    { name = "psutil" },
-    { name = "python-multipart" },
-    { name = "ertir-ir" },
-    { name = "uvicorn", extra = ["standard"] },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "pytest-xdist" },
-    { name = "ruff" },
-    { name = "ty" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "fastapi", specifier = ">=0.110" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "huggingface-hub", specifier = ">=0.23" },
-    { name = "litellm", specifier = ">=1.89.7" },
-    { name = "psutil", specifier = ">=5.9" },
-    { name = "python-multipart", specifier = ">=0.0.9" },
-    { name = "ertir-ir", editable = "packages/ir" },
-    { name = "uvicorn", extras = ["standard"], specifier = ">=0.29" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest", specifier = ">=8" },
-    { name = "pytest-asyncio", specifier = ">=0.23" },
-    { name = "pytest-xdist", specifier = ">=3" },
-    { name = "ruff", specifier = ">=0.5" },
-    { name = "ty", specifier = ">=0.0.1a1" },
-]
-
-[[package]]
-name = "ertir-ir"
-version = "1.0.0"
-source = { editable = "packages/ir" }
-dependencies = [
-    { name = "pydantic" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-    { name = "pytest-xdist" },
-    { name = "ruff" },
-    { name = "ty" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "pydantic", specifier = ">=2.6" }]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest", specifier = ">=8" },
-    { name = "pytest-xdist", specifier = ">=3" },
-    { name = "ruff", specifier = ">=0.5" },
-    { name = "ty", specifier = ">=0.0.1a1" },
-]
-
-[[package]]
-name = "ertir-mcp"
-version = "1.0.0"
-source = { editable = "apps/mcp-server" }
-dependencies = [
-    { name = "fastmcp" },
-    { name = "httpx" },
-    { name = "ertir-ir" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "pytest-xdist" },
-    { name = "ruff" },
-    { name = "ty" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "fastmcp", specifier = ">=3.4.4" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "ertir-ir", editable = "packages/ir" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest", specifier = ">=8" },
-    { name = "pytest-asyncio", specifier = ">=0.23" },
-    { name = "pytest-xdist", specifier = ">=3" },
-    { name = "ruff", specifier = ">=0.5" },
-    { name = "ty", specifier = ">=0.0.1a1" },
-]
-
-[[package]]
-name = "ertir-worker"
-version = "1.0.0"
-source = { editable = "apps/worker" }
-dependencies = [
-    { name = "dbos" },
-    { name = "ertir-control-plane" },
-    { name = "ertir-gateway-client" },
-    { name = "ertir-ir" },
-]
-
-[package.optional-dependencies]
-otlp = [
-    { name = "ertir-control-plane", extra = ["otlp"] },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "ruff" },
-    { name = "ty" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "dbos", specifier = ">=2" },
-    { name = "ertir-control-plane", editable = "apps/control-plane" },
-    { name = "ertir-control-plane", extras = ["otlp"], marker = "extra == 'otlp'", editable = "apps/control-plane" },
-    { name = "ertir-gateway-client", editable = "packages/gateway-client" },
-    { name = "ertir-ir", editable = "packages/ir" },
-]
-provides-extras = ["otlp"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest", specifier = ">=8" },
-    { name = "pytest-asyncio", specifier = ">=0.23" },
-    { name = "ruff", specifier = ">=0.5" },
-    { name = "ty", specifier = ">=0.0.1a1" },
 ]
 
 [[package]]
