@@ -23,7 +23,7 @@ because the page uses root-relative `/styles.css` and `/assets/...` paths.
 ## Deploy
 
 Deployment is automatic via `.github/workflows/web.yml`, to a Cloudflare Pages project
-named `theygent-web` (reusing the same `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`
+named `ertir-web` (reusing the same `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`
 secrets as the docs pipeline):
 
 - **Pull request** touching `apps/web/**` → the reference-checker
@@ -33,7 +33,7 @@ secrets as the docs pipeline):
 
 ### One-time setup (outside this repo)
 
-1. Create a Cloudflare Pages project named `theygent-web` (direct upload / no framework).
+1. Create a Cloudflare Pages project named `ertir-web` (direct upload / no framework).
 2. Point the `ertir.dev` apex (and `www`) DNS at that Pages project.
 
 ## Files
