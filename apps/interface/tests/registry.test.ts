@@ -2,7 +2,7 @@
 // what the palette derives and catch an accidental hand-edit of the generated JSON. The CI
 // type-drift guard (regenerate + git diff) is the real lockstep check; this is the in-suite sanity.
 
-import { NODE_TYPES, NODE_TYPE_LIST, kindForType } from "@theygent/ir-types";
+import { NODE_TYPES, NODE_TYPE_LIST, kindForType } from "@ertir/ir-types";
 
 describe("node-type registry (derived from packages/ir)", () => {
   it("includes the built types and the additive-lowering types", () => {

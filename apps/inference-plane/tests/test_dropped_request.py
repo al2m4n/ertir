@@ -35,10 +35,10 @@ from _dropping_upstream import (
 )
 from _hosted_streams import HOSTED_REQUESTS, HOSTED_STREAMS
 from _payloads import managed_payload, reachable_payload
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.clock import ManualClock
+from ertir_inference_plane.gateway import EngineDroppedRequest, is_dropped_connection
 from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.clock import ManualClock
-from theygent_inference_plane.gateway import EngineDroppedRequest, is_dropped_connection
 
 _TOOLS = [
     {

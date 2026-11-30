@@ -1,4 +1,4 @@
-/* AUTO-GENERATED from packages/ir via pnpm --filter @theygent/ir-types generate. DO NOT EDIT. */
+/* AUTO-GENERATED from packages/ir via pnpm --filter @ertir/ir-types generate. DO NOT EDIT. */
 
 export type Contenthash = string | null;
 export type Channel = "data" | "control" | "tool";
@@ -92,13 +92,13 @@ export interface Models {
  *
  * Nodes never hardcode a provider; they name a key in ``IRDocument.models`` and the
  * ``binding`` resolves at runtime through the L0 gateway. ``binding`` names only the engines
- * theygent manages (``mlx``/``vllm``/``llamacpp``) plus the catch-all ``openai-compatible``;
+ * Ertir manages (``mlx``/``vllm``/``llamacpp``) plus the catch-all ``openai-compatible``;
  * ``source`` (where the *weights* come from) is orthogonal and never an engine.
  *
  * ``model`` is the id forwarded to the inference seam. The walker forwards ``model`` as the
  * logical id the inference plane already knows (the logical-id invariant holds — an engine
  * name here is rejected at the seam). ``source`` is optional: it answers a lifecycle question
- * (fetch the weights from where?) that only matters once theygent manages the engine.
+ * (fetch the weights from where?) that only matters once Ertir manages the engine.
  */
 export interface ModelBinding {
   binding: Binding;

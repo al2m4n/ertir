@@ -20,13 +20,13 @@ Changes to this layer must not break these invariants:
 
 | Path | Role |
 |---|---|
-| `apps/control-plane/src/theygent_control_plane/walker.py` | The interactive interpreter: `walk()` over `topological_order(ir)`, plus every runtime-agnostic piece both runtimes share — executor bodies (`execute_llm`, `execute_tool`, `execute_mcp_tool`, `execute_http_tool`, `execute_rag`, `execute_crawler`, `execute_guardrail_model`, `execute_ratelimit`, `execute_quota`, `execute_transform`, `execute_transcribe`, `execute_speak`, `execute_imagine`, …), the `$in` resolver, tool-schema builders, edge-liveness helpers, `finalize_empty_reason` |
-| `apps/control-plane/src/theygent_control_plane/durable/` | The durable runtime — imports the walker's executors and traversal helpers; see [Durable execution](./durable-execution.md) |
-| `apps/control-plane/src/theygent_control_plane/gates.py` | `GateBackend`: atomic fixed-window counter (`gate_counter` table) for ratelimit; token-usage summation over existing spans for quota |
-| `apps/control-plane/src/theygent_control_plane/tools/registry.py` | `ToolRegistry`: in-code name → async-callable map with optional OpenAI schemas; ships `echo` and `http_fetch` |
-| `apps/control-plane/src/theygent_control_plane/tool_resolve.py` | `DbConnectionResolver`: connection id → decrypted secret at step time; plaintext never enters spans or journals |
-| `apps/control-plane/src/theygent_control_plane/reasoning.py` | `ThinkSplitter`: engine-agnostic separation of thinking tokens from the answer |
-| `apps/control-plane/src/theygent_control_plane/governance.py` | `authorize(principal, permission, resource)` — the read-side authorization chokepoint (always-allow today; every sensitive endpoint already routes through it) |
+| `apps/control-plane/src/ertir_control_plane/walker.py` | The interactive interpreter: `walk()` over `topological_order(ir)`, plus every runtime-agnostic piece both runtimes share — executor bodies (`execute_llm`, `execute_tool`, `execute_mcp_tool`, `execute_http_tool`, `execute_rag`, `execute_crawler`, `execute_guardrail_model`, `execute_ratelimit`, `execute_quota`, `execute_transform`, `execute_transcribe`, `execute_speak`, `execute_imagine`, …), the `$in` resolver, tool-schema builders, edge-liveness helpers, `finalize_empty_reason` |
+| `apps/control-plane/src/ertir_control_plane/durable/` | The durable runtime — imports the walker's executors and traversal helpers; see [Durable execution](./durable-execution.md) |
+| `apps/control-plane/src/ertir_control_plane/gates.py` | `GateBackend`: atomic fixed-window counter (`gate_counter` table) for ratelimit; token-usage summation over existing spans for quota |
+| `apps/control-plane/src/ertir_control_plane/tools/registry.py` | `ToolRegistry`: in-code name → async-callable map with optional OpenAI schemas; ships `echo` and `http_fetch` |
+| `apps/control-plane/src/ertir_control_plane/tool_resolve.py` | `DbConnectionResolver`: connection id → decrypted secret at step time; plaintext never enters spans or journals |
+| `apps/control-plane/src/ertir_control_plane/reasoning.py` | `ThinkSplitter`: engine-agnostic separation of thinking tokens from the answer |
+| `apps/control-plane/src/ertir_control_plane/governance.py` | `authorize(principal, permission, resource)` — the read-side authorization chokepoint (always-allow today; every sensitive endpoint already routes through it) |
 
 ## How a run executes
 
@@ -45,7 +45,7 @@ flowchart LR
     F & G & H --> J["WalkResult.output = the output node's value"]
 ```
 
-The walker yields `Delta(node_id, content, kind)` values as it goes; only `kind="content"` accumulates into the visible answer, and the SSE relay maps kinds onto `event: delta` and `event: reasoning`. The canonical run output is *not* the accumulated deltas — it is the value that reached the `output` node, returned out-of-band as `WalkResult`. The stream path primes the walker before committing to a 200 SSE response, so a pre-stream failure (bad model, unknown tool, router miss on the first node) surfaces as a clean HTTP status rather than an error mid-stream. Every gateway call carries the `x-theygent-run-id` correlation header, and each node is wrapped in the one telemetry span/capture wrapper (best-effort — telemetry never fails the run it observes).
+The walker yields `Delta(node_id, content, kind)` values as it goes; only `kind="content"` accumulates into the visible answer, and the SSE relay maps kinds onto `event: delta` and `event: reasoning`. The canonical run output is *not* the accumulated deltas — it is the value that reached the `output` node, returned out-of-band as `WalkResult`. The stream path primes the walker before committing to a 200 SSE response, so a pre-stream failure (bad model, unknown tool, router miss on the first node) surfaces as a clean HTTP status rather than an error mid-stream. Every gateway call carries the `x-ertir-run-id` correlation header, and each node is wrapped in the one telemetry span/capture wrapper (best-effort — telemetry never fails the run it observes).
 
 ## The node set
 
@@ -124,7 +124,7 @@ Every tool result reaches the model through one helper, `tool_result_message`, w
 
 ### Crawler capabilities
 
-A crawler capability's function schema is its stored `parameterSchema` — generated from the actor's input schema when the node was configured, so a run fetches nothing to describe the tool — with the `x-theygent-coerce` markers stripped. At call time `crawler_call_input` builds the actor input: the fixed `input`, then the model's arguments for exposed fields only (anything else is dropped, so a model can't reach result counts or paid add-ons), reshaped for the actor — a URL becomes `[{"url": …}]` for a field marked `url_objects`, a `scalar` field's single value is wrapped into a list, and a JSON-encoded list a model wrote into a string is unpacked. The tool result is `crawlers.schema.budget`: the chosen `fields` of each item, each item given an equal share of `resultChars` — a budget applied before, and beneath, the general tool-result cap above. Per-call facts (`crawler.actor`, `crawler.items`, `crawler.max_charge_usd`, and on durable runs `crawler.run_id` and `crawler.usage_total_usd`) ride `ActivityOutcome.meta` onto the node span (step mode) or the `tool.<name>` phase span (capability mode); the synchronous provider call names no run, so the interactive path reports no cost rather than a fake zero.
+A crawler capability's function schema is its stored `parameterSchema` — generated from the actor's input schema when the node was configured, so a run fetches nothing to describe the tool — with the `x-ertir-coerce` markers stripped. At call time `crawler_call_input` builds the actor input: the fixed `input`, then the model's arguments for exposed fields only (anything else is dropped, so a model can't reach result counts or paid add-ons), reshaped for the actor — a URL becomes `[{"url": …}]` for a field marked `url_objects`, a `scalar` field's single value is wrapped into a list, and a JSON-encoded list a model wrote into a string is unpacked. The tool result is `crawlers.schema.budget`: the chosen `fields` of each item, each item given an equal share of `resultChars` — a budget applied before, and beneath, the general tool-result cap above. Per-call facts (`crawler.actor`, `crawler.items`, `crawler.max_charge_usd`, and on durable runs `crawler.run_id` and `crawler.usage_total_usd`) ride `ActivityOutcome.meta` onto the node span (step mode) or the `tool.<name>` phase span (capability mode); the synchronous provider call names no run, so the interactive path reports no cost rather than a fake zero.
 
 The token is the connection's secret, resolved by the backend through the same `ConnectionResolver` http tools use, at call time. Every run's `maxTotalChargeUsd` is `min(limits.maxChargeUsd, crawler.max_charge_usd)` — the platform ceiling is a live accessor, so lowering it applies to the next call.
 
@@ -145,8 +145,8 @@ Run-initiating endpoints (all in `app.py`; execution delegates to this layer):
 | `POST /runs` | Prompt mode (no graph) |
 | `POST /graphs/runs` | An inline IR document |
 | `POST /agents/{agent_id}/runs` | A saved agent's pinned IR |
-| `POST /agents/{agent_id}/invoke` | Same, gated by a bearer token (`THEYGENT_INVOKE_TOKEN`; unset = deny) |
-| `POST /hooks/{trigger_id}` | Webhook fire, HMAC-verified (`X-TheYgent-Signature: sha256=…`) |
+| `POST /agents/{agent_id}/invoke` | Same, gated by a bearer token (`ERTIR_INVOKE_TOKEN`; unset = deny) |
+| `POST /hooks/{trigger_id}` | Webhook fire, HMAC-verified (`X-Ertir-Signature: sha256=…`) |
 | `POST /agents/{agent_id}/durable-runs` | 202 `{run_id}` on the durable queue; 400 `durable_required` when the process is not in durable mode |
 | `POST /runs/{run_id}/resume` | Delivers input to a waiting `human` node (durable runs only) |
 
@@ -156,10 +156,10 @@ Postgres tables this layer touches: `run` (status incl. `waiting`, `awaiting_nod
 
 | Env var | Effect |
 |---|---|
-| `THEYGENT_DURABLE=1` | Opt the process into durable mode (interactive streaming endpoints stay on the walker in both modes) |
+| `ERTIR_DURABLE=1` | Opt the process into durable mode (interactive streaming endpoints stay on the walker in both modes) |
 | `DATABASE_URL` | The shared Postgres (asyncpg for the app) |
-| `THEYGENT_SECRET_KEY` | Comma-separated Fernet keys for connection secrets; unset → ephemeral key + loud warning |
-| `THEYGENT_INVOKE_TOKEN` | Bearer token gating `/invoke`; unset = deny-by-default |
+| `ERTIR_SECRET_KEY` | Comma-separated Fernet keys for connection secrets; unset → ephemeral key + loud warning |
+| `ERTIR_INVOKE_TOKEN` | Bearer token gating `/invoke`; unset = deny-by-default |
 
 Stream vocabulary: SSE `event: delta` `{runId, delta}` and `event: reasoning` `{runId, reasoning}`. Reserved node-io capture keys: `__reasoning__`, `__tool_calls__` (records `{name, arguments, ok, result, iteration, index}`), and the internal `__dropped_error__`.
 
@@ -168,12 +168,12 @@ Stream vocabulary: SSE `event: delta` `{runId, delta}` and `event: reasoning` `{
 The fast suite runs the control plane against a real ephemeral Postgres (a testcontainers pgvector image, schema applied through the real Alembic chain — never SQLite, never `create_all`) and a fake-model inference plane over the real HTTP seam. It skips cleanly when Docker is unavailable; CI always provides it.
 
 ```sh
-uv run --package theygent-control-plane pytest apps/control-plane/tests -m "not integration"
+uv run --package ertir-control-plane pytest apps/control-plane/tests -m "not integration"
 ```
 
 Suites most relevant to this layer: `test_substitution.py` (the `$in` language), `test_graph_runs.py` (the walker end to end), `test_tool_router.py` / `test_multi_input.py` (liveness, ports), `test_tool_calling.py` / `test_tool_wiring.py` (config tools and capability nodes), `test_guardrail.py`, `test_gates.py`, `test_transform.py`, `test_http_tool.py`, `test_boundary_nodes.py`, and `test_inline_think.py` / `test_reasoning_and_interrupt.py` (the think-splitter). Runtime parity is guarded directly: `test_llm_parity.py` and `test_lowering_nodes.py` run the same graphs on both the walker and the durable runtime and compare results.
 
-Env-gated integration tests (`-m integration`) close each feature on the real surface: `test_integration_mlx.py` needs a local model server on PATH plus `THEYGENT_MLX_MODEL`; `test_integration_durable.py` needs `DATABASE_URL` and `THEYGENT_INFERENCE_PLANE_BASE_URL` (optionally `THEYGENT_LOGICAL_MODEL`). The house rule is to extend these rather than trusting fixtures — see [Testing](./testing.md).
+Env-gated integration tests (`-m integration`) close each feature on the real surface: `test_integration_mlx.py` needs a local model server on PATH plus `ERTIR_MLX_MODEL`; `test_integration_durable.py` needs `DATABASE_URL` and `ERTIR_INFERENCE_PLANE_BASE_URL` (optionally `ERTIR_LOGICAL_MODEL`). The house rule is to extend these rather than trusting fixtures — see [Testing](./testing.md).
 
 ## See also
 

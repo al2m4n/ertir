@@ -2,6 +2,7 @@
 // body derived from the published IR's `$in.<port>.<field>` references, durable-only gating, and a
 // triggers section that only renders for callers allowed to list triggers (a viewer's 403 hides it).
 
+import type { IRDocument } from "@ertir/ir-types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   RouterProvider,
@@ -11,7 +12,6 @@ import {
 } from "@tanstack/react-router";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { IRDocument } from "@theygent/ir-types";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const HOUR_AGO = new Date(Date.now() - 3_600_000).toISOString();
@@ -270,7 +270,7 @@ describe("Agents page API access dialog", () => {
     expect(screen.getByText(/agents\/agent\.pub\/invoke/)).toBeInTheDocument();
     // The example body carries the input fields drilled out of the IR.
     expect(screen.getAllByText(/"path":\s*"<path>"/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/THEYGENT_INVOKE_TOKEN/)).toBeInTheDocument();
+    expect(screen.getByText(/ERTIR_INVOKE_TOKEN/)).toBeInTheDocument();
     // The pin hint names the latest published version.
     expect(screen.getByText(/omitted means latest/)).toBeInTheDocument();
   });
@@ -346,7 +346,7 @@ describe("Agents page API access dialog", () => {
     ]);
     await openDialog();
     await screen.findByText(/hooks\/trg_1/);
-    expect(screen.getAllByText(/X-TheYgent-Signature/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/X-Ertir-Signature/).length).toBeGreaterThan(0);
     // Another agent's trigger never leaks into this dialog.
     expect(screen.queryByText(/trg_other/)).not.toBeInTheDocument();
   });

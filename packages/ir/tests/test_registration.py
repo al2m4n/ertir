@@ -15,8 +15,8 @@ declared task is the only signal the chat/bench surfaces have to route their UI)
 from __future__ import annotations
 
 import pytest
+from ertir_ir import ManagedBinding, ReachableBinding, parse_registration
 from pydantic import ValidationError
-from theygent_ir import ManagedBinding, ReachableBinding, parse_registration
 
 # ── backward compatibility: a payload without modality defaults to "chat" ─────
 

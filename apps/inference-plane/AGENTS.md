@@ -1,8 +1,8 @@
 # AGENTS.md — inference plane
 
-`apps/inference-plane` (`theygent_inference_plane`) runs models. It is one FastAPI service on
+`apps/inference-plane` (`ertir_inference_plane`) runs models. It is one FastAPI service on
 :8081, in the user's trust domain, with two surfaces: an OpenAI-compatible data plane (`/v1/*`)
-addressed by logical model id, and a TheYgent-native management plane (`/admin/*`) for the model
+addressed by logical model id, and a Ertir-native management plane (`/admin/*`) for the model
 registry, engine lifecycle, the Hugging Face catalog and downloads, credentials, settings and
 diagnostics. It spawns and supervises local engine servers (llama.cpp, MLX, vLLM) per
 `(engine, modality)` and proxies `openai-compatible` bindings straight to their URL. The
@@ -19,40 +19,40 @@ file layout.
   `ask_model`.
 - **Calls:** the engine processes it spawns on `127.0.0.1` ports; hosted OpenAI-compatible APIs
   the user registered; the Hugging Face Hub (catalog and downloads).
-- **State (local files, never Postgres):** under `THEYGENT_INFERENCE_PLANE_STATE_DIR`
-  (default `~/.theygent/inference`): `registry.json`, `installs.json`, `credentials.json`,
-  `settings.json`, `logs/`; weights under `THEYGENT_INFERENCE_PLANE_MODEL_DIR` (default
+- **State (local files, never Postgres):** under `ERTIR_INFERENCE_PLANE_STATE_DIR`
+  (default `~/.ertir/inference`): `registry.json`, `installs.json`, `credentials.json`,
+  `settings.json`, `logs/`; weights under `ERTIR_INFERENCE_PLANE_MODEL_DIR` (default
   `…/models`) and the HF cache.
 - **Wire types:** `ManagedBinding`, `ReachableBinding`, `Capabilities`, `Modality` come from
-  `theygent_ir.registration` in [packages/ir](../../packages/ir/AGENTS.md). Never redefine them here.
+  `ertir_ir.registration` in [packages/ir](../../packages/ir/AGENTS.md). Never redefine them here.
 
 ## Map
 
-<!-- agents-map: covers=src/theygent_inference_plane -->
+<!-- agents-map: covers=src/ertir_inference_plane -->
 
-All paths under [`src/theygent_inference_plane/`](src/theygent_inference_plane):
+All paths under [`src/ertir_inference_plane/`](src/ertir_inference_plane):
 
 | Module | What it does |
 |--------|--------------|
-| [`app.py`](src/theygent_inference_plane/app.py) | `create_app` with injectable seams (launcher, clock, probe, policy, catalog, downloader); the `(engine, modality)` launcher table; `/admin/*` and `/v1/*` routes; OpenAI-style error mapping; guarded SSE; the idle reaper |
-| [`registry.py`](src/theygent_inference_plane/registry.py) | Logical id → binding, persisted atomically to `registry.json`; `UnknownLogicalId` is why an engine name is a 404 on `/v1/*` |
-| [`manager.py`](src/theygent_inference_plane/manager.py) | `EngineManager`: lazy spawn, leases and in-flight counts, draining, idle teardown, eviction at admission; returns an `Upstream` (`api_base`, `needs_tool_parse`, …) |
-| [`launcher.py`](src/theygent_inference_plane/launcher.py) | `EngineLauncher` protocol, the subprocess lifecycle, per-engine launchers (`LlamaCppLauncher`, `WhisperCppLauncher`, `MlxLauncher`, `MlxVlmLauncher`, `MlxAudioLauncher`, `ImageServerLauncher`), capability probes, `ManagedLauncherSet` (exact `(engine, modality)` dispatch), engine logs |
-| [`vllm_engine.py`](src/theygent_inference_plane/vllm_engine.py) | `VllmLauncher` — CUDA-only and unverified here; every CUDA assumption stays in this file |
-| [`eviction.py`](src/theygent_inference_plane/eviction.py), [`clock.py`](src/theygent_inference_plane/clock.py) | The eviction policy (count ceiling, priority then LRU) and the injectable clock |
-| [`gateway.py`](src/theygent_inference_plane/gateway.py) | The L0 dispatch on LiteLLM: `complete`, `stream`, `embed`, transcription; speech and images as direct POSTs; param merging; dropped-request detection (`EngineDroppedRequest`) |
-| [`tool_parse.py`](src/theygent_inference_plane/tool_parse.py), [`harmony.py`](src/theygent_inference_plane/harmony.py) | MLX chat output normalized to OpenAI `tool_calls` and `reasoning_content` (Llama text tool calls, gpt-oss harmony); applied only when `Upstream.needs_tool_parse` |
-| [`capabilities.py`](src/theygent_inference_plane/capabilities.py) | Pure capability detection from a chat template and config (reasoning, tools, vision, context) |
-| [`catalog.py`](src/theygent_inference_plane/catalog.py) | `CatalogProvider` and the Hugging Face provider: listing, variants, RAM fit, MoE hints, browse-time capabilities |
-| [`downloader.py`](src/theygent_inference_plane/downloader.py), [`installs.py`](src/theygent_inference_plane/installs.py) | In-plane downloads with progress and cancel, register-on-complete; `installs.json` provenance (repo + variant) |
-| [`weights.py`](src/theygent_inference_plane/weights.py) | GGUF header reader that refuses an incomplete diffusion checkpoint before `sd-cli` fails deep inside |
-| [`credentials.py`](src/theygent_inference_plane/credentials.py) | Write-only credential store (`0600`) and `secret://NAME` resolution (store, then env); the reserved `HF_TOKEN` |
-| [`settings.py`](src/theygent_inference_plane/settings.py) | `settings.json` and `maxResident` resolution (env > stored > default) |
-| [`transfer.py`](src/theygent_inference_plane/transfer.py) | `GET /admin/export`, `POST /admin/import`: bindings and provenance only, never weights or credential values |
-| [`binary.py`](src/theygent_inference_plane/binary.py) | Engine binary resolution: `THEYGENT_*_BIN` → `PATH` → `python -m` → not found (a `/readyz` reason) |
-| [`image_server.py`](src/theygent_inference_plane/image_server.py) | Stdlib-only OpenAI images server wrapping `sd-cli` / `mflux-generate`; spawned as a module |
-| [`mlx_expert_stream.py`](src/theygent_inference_plane/mlx_expert_stream.py) | `mlx_lm.server` with routed MoE experts streamed from disk through a per-layer GPU slot bank; runs in mlx-lm's interpreter and imports nothing from this package |
-| [`__main__.py`](src/theygent_inference_plane/__main__.py), [`asgi.py`](src/theygent_inference_plane/asgi.py) | Dev entrypoint (env, state dir, uvicorn) and the side-effect-free ASGI module |
+| [`app.py`](src/ertir_inference_plane/app.py) | `create_app` with injectable seams (launcher, clock, probe, policy, catalog, downloader); the `(engine, modality)` launcher table; `/admin/*` and `/v1/*` routes; OpenAI-style error mapping; guarded SSE; the idle reaper |
+| [`registry.py`](src/ertir_inference_plane/registry.py) | Logical id → binding, persisted atomically to `registry.json`; `UnknownLogicalId` is why an engine name is a 404 on `/v1/*` |
+| [`manager.py`](src/ertir_inference_plane/manager.py) | `EngineManager`: lazy spawn, leases and in-flight counts, draining, idle teardown, eviction at admission; returns an `Upstream` (`api_base`, `needs_tool_parse`, …) |
+| [`launcher.py`](src/ertir_inference_plane/launcher.py) | `EngineLauncher` protocol, the subprocess lifecycle, per-engine launchers (`LlamaCppLauncher`, `WhisperCppLauncher`, `MlxLauncher`, `MlxVlmLauncher`, `MlxAudioLauncher`, `ImageServerLauncher`), capability probes, `ManagedLauncherSet` (exact `(engine, modality)` dispatch), engine logs |
+| [`vllm_engine.py`](src/ertir_inference_plane/vllm_engine.py) | `VllmLauncher` — CUDA-only and unverified here; every CUDA assumption stays in this file |
+| [`eviction.py`](src/ertir_inference_plane/eviction.py), [`clock.py`](src/ertir_inference_plane/clock.py) | The eviction policy (count ceiling, priority then LRU) and the injectable clock |
+| [`gateway.py`](src/ertir_inference_plane/gateway.py) | The L0 dispatch on LiteLLM: `complete`, `stream`, `embed`, transcription; speech and images as direct POSTs; param merging; dropped-request detection (`EngineDroppedRequest`) |
+| [`tool_parse.py`](src/ertir_inference_plane/tool_parse.py), [`harmony.py`](src/ertir_inference_plane/harmony.py) | MLX chat output normalized to OpenAI `tool_calls` and `reasoning_content` (Llama text tool calls, gpt-oss harmony); applied only when `Upstream.needs_tool_parse` |
+| [`capabilities.py`](src/ertir_inference_plane/capabilities.py) | Pure capability detection from a chat template and config (reasoning, tools, vision, context) |
+| [`catalog.py`](src/ertir_inference_plane/catalog.py) | `CatalogProvider` and the Hugging Face provider: listing, variants, RAM fit, MoE hints, browse-time capabilities |
+| [`downloader.py`](src/ertir_inference_plane/downloader.py), [`installs.py`](src/ertir_inference_plane/installs.py) | In-plane downloads with progress and cancel, register-on-complete; `installs.json` provenance (repo + variant) |
+| [`weights.py`](src/ertir_inference_plane/weights.py) | GGUF header reader that refuses an incomplete diffusion checkpoint before `sd-cli` fails deep inside |
+| [`credentials.py`](src/ertir_inference_plane/credentials.py) | Write-only credential store (`0600`) and `secret://NAME` resolution (store, then env); the reserved `HF_TOKEN` |
+| [`settings.py`](src/ertir_inference_plane/settings.py) | `settings.json` and `maxResident` resolution (env > stored > default) |
+| [`transfer.py`](src/ertir_inference_plane/transfer.py) | `GET /admin/export`, `POST /admin/import`: bindings and provenance only, never weights or credential values |
+| [`binary.py`](src/ertir_inference_plane/binary.py) | Engine binary resolution: `ERTIR_*_BIN` → `PATH` → `python -m` → not found (a `/readyz` reason) |
+| [`image_server.py`](src/ertir_inference_plane/image_server.py) | Stdlib-only OpenAI images server wrapping `sd-cli` / `mflux-generate`; spawned as a module |
+| [`mlx_expert_stream.py`](src/ertir_inference_plane/mlx_expert_stream.py) | `mlx_lm.server` with routed MoE experts streamed from disk through a per-layer GPU slot bank; runs in mlx-lm's interpreter and imports nothing from this package |
+| [`__main__.py`](src/ertir_inference_plane/__main__.py), [`asgi.py`](src/ertir_inference_plane/asgi.py) | Dev entrypoint (env, state dir, uvicorn) and the side-effect-free ASGI module |
 | [`spikes/`](spikes) | Measurement spikes (`llamacpp_moe`, `mlx_expert_streaming`) with results; not product code |
 
 ## The `(engine, modality)` table
@@ -95,7 +95,7 @@ Built in `app.py`. One launcher per key; an unlisted pair is a 503 `engine_unava
 ## The contract
 
 - **Two HTTP surfaces, never conflated.** `/v1/*` is the OpenAI-compatible data plane —
-  conform to OpenAI's shapes. `/admin/*` is the theygent-native management plane. Engine
+  conform to OpenAI's shapes. `/admin/*` is the Ertir-native management plane. Engine
   names exist only on `/admin/*`; on `/v1/*` an engine name is simply not a registered
   logical id and returns `model_not_found`. There is a negative test for this; keep it
   green.
@@ -127,7 +127,7 @@ Built in `app.py`. One launcher per key; an unlisted pair is a 503 `engine_unava
 ## Boundaries
 
 - **State is local.** `registry.json`, `credentials.json`, and `settings.json` live in the
-  plane's own state dir (`~/.theygent/inference` by default), written atomically —
+  plane's own state dir (`~/.ertir/inference` by default), written atomically —
   never the control plane's Postgres. `registry.py`/`catalog.py`/`downloader.py` import no
   SQLAlchemy/asyncpg/control-plane code (a fast-suite guard asserts this).
 - **Credentials never leave the user's trust domain.** `credentialRef` resolves locally
@@ -155,8 +155,8 @@ confined to `vllm_engine.py`.
 ## Tests
 
 ```bash
-uv run --package theygent-inference-plane pytest                  # fast suite (fake launchers, no binaries)
-uv run --package theygent-inference-plane pytest -m integration   # opt-in; env-gated per engine, skips clean
+uv run --package ertir-inference-plane pytest                  # fast suite (fake launchers, no binaries)
+uv run --package ertir-inference-plane pytest -m integration   # opt-in; env-gated per engine, skips clean
 ```
 
 The fast suite must run on any machine with no engine installed. Real-engine integration

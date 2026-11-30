@@ -22,15 +22,15 @@ All examples target the control plane at `http://localhost:8080`. Managing trigg
 
 The simplest unattended entry point: a single endpoint, `POST /agents/{id}/invoke`, gated by a bearer token. Nothing to register — it accepts two kinds of credential:
 
-- **A personal API key** (`tyk_…`) — the recommended, per-user way; mint one from your profile menu. See [API keys](users.md#personal-api-keys).
-- **The shared `THEYGENT_INVOKE_TOKEN`** — one per-deploy secret set in the control plane's environment (see [Environment variables](../reference/environment.md)):
+- **A personal API key** (`erk_…`) — the recommended, per-user way; mint one from your profile menu. See [API keys](users.md#personal-api-keys).
+- **The shared `ERTIR_INVOKE_TOKEN`** — one per-deploy secret set in the control plane's environment (see [Environment variables](../reference/environment.md)):
 
 ```bash
-THEYGENT_INVOKE_TOKEN=a-long-random-secret
+ERTIR_INVOKE_TOKEN=a-long-random-secret
 ```
 
 !!! warning "Deny by default"
-    With `THEYGENT_INVOKE_TOKEN` **unset** and no API key presented, the invoke endpoint is **closed** — every call returns `401`. This is deliberate: an open unattended surface is never the default. Interactive sign-in tokens (`tys_…`) deliberately do not open it either.
+    With `ERTIR_INVOKE_TOKEN` **unset** and no API key presented, the invoke endpoint is **closed** — every call returns `401`. This is deliberate: an open unattended surface is never the default. Interactive sign-in tokens (`ers_…`) deliberately do not open it either.
 
 **Call it** with either credential in the `Authorization` header:
 
@@ -72,7 +72,7 @@ This returns `201` with the trigger, including its **id** (which you need for th
 
 ### 2. Sign and send the payload
 
-The caller POSTs the raw JSON payload to `POST /hooks/{trigger_id}` with header **`X-TheYgent-Signature`** set to the **HMAC-SHA256** of the **raw request body**, keyed by the `config.secret`. Both `sha256=<hex>` (a common convention) and a bare `<hex>` digest are accepted, and the comparison is constant-time.
+The caller POSTs the raw JSON payload to `POST /hooks/{trigger_id}` with header **`X-Ertir-Signature`** set to the **HMAC-SHA256** of the **raw request body**, keyed by the `config.secret`. Both `sha256=<hex>` (a common convention) and a bare `<hex>` digest are accepted, and the comparison is constant-time.
 
 ```bash
 SECRET='shared-signing-secret'
@@ -81,7 +81,7 @@ SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$SECRET" | sed 's/^.* //
 
 curl -X POST http://localhost:8080/hooks/TRIGGER_ID \
   -H "Content-Type: application/json" \
-  -H "X-TheYgent-Signature: sha256=$SIG" \
+  -H "X-Ertir-Signature: sha256=$SIG" \
   -d "$BODY"
 ```
 
@@ -182,4 +182,4 @@ curl -X PATCH http://localhost:8080/triggers/TRIGGER_ID \
 - [Referencing inputs](../building/input-references.md) — how a webhook payload maps into the graph.
 - [Runs](index.md) — every fire produces a run you can inspect.
 - [Users, roles & sign-in](users.md) — API keys, the per-user credential for the invoke endpoint.
-- [Environment variables](../reference/environment.md) — `THEYGENT_INVOKE_TOKEN` and the rest.
+- [Environment variables](../reference/environment.md) — `ERTIR_INVOKE_TOKEN` and the rest.

@@ -11,8 +11,8 @@ import asyncio
 
 from _db import count_all_messages
 from _fake_inference import FULL_MESSAGE, FakeInference
+from ertir_control_plane.app import create_app
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
 
 
 def test_run_survives_restart(fake_inference: FakeInference, pg_url: str) -> None:

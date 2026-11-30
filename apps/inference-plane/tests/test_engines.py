@@ -13,10 +13,10 @@ import json
 import pytest
 from _fake_upstream import FULL_MESSAGE, FakeUpstreamLauncher
 from _payloads import managed_payload
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.launcher import ManagedLauncherSet
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.launcher import ManagedLauncherSet
 
 _MESSAGES = [{"role": "user", "content": "hi"}]
 _MANAGED_BINDINGS = ["llamacpp", "mlx", "vllm"]

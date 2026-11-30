@@ -11,7 +11,7 @@ The interface uses these same endpoints, so anything you can do in the UI you ca
     Control-plane **request bodies and stored run/session records use `snake_case`** (`session_id`, `content_hash`). The immediate run **result** envelope and streaming (SSE) frames use `camelCase` (`runId`). The **inference plane** (`/v1/*` and `/admin/*`) is `camelCase` throughout. The graph document (`ir`) is always `camelCase`. Keep them straight when you assemble a body.
 
 !!! warning "Authentication"
-    Every control-plane endpoint below requires a bearer token — `Authorization: Bearer <token>` — where the token is either your interactive session or, for scripts and your own frontends, an **API key** minted from your profile. Endpoints are gated by role (viewer / editor / admin); see [Users, roles & sign-in](../running/users.md). Three surfaces differ: `/healthz` + `/readyz` are open, webhook delivery `POST /hooks/{id}` carries an HMAC signature instead, and `POST /agents/{id}/invoke` accepts an API key or the shared [`THEYGENT_INVOKE_TOKEN`](environment.md). The inference plane is a separate, locally-trusted service — still do not expose either plane to an untrusted network.
+    Every control-plane endpoint below requires a bearer token — `Authorization: Bearer <token>` — where the token is either your interactive session or, for scripts and your own frontends, an **API key** minted from your profile. Endpoints are gated by role (viewer / editor / admin); see [Users, roles & sign-in](../running/users.md). Three surfaces differ: `/healthz` + `/readyz` are open, webhook delivery `POST /hooks/{id}` carries an HMAC signature instead, and `POST /agents/{id}/invoke` accepts an API key or the shared [`ERTIR_INVOKE_TOKEN`](environment.md). The inference plane is a separate, locally-trusted service — still do not expose either plane to an untrusted network.
 
 ---
 
@@ -134,7 +134,7 @@ A trigger deploys a published, pinned agent behind an unattended entry point. Se
 | POST | `/triggers` | Create a trigger. Body `{agent_id, kind, version?|content_hash?, config, enabled?}`. Pin exactly one of `version`/`content_hash`. |
 | GET | `/triggers` | List triggers (webhook secrets redacted to `"***"`). |
 | GET / PATCH / DELETE | `/triggers/{id}` | Read / update (`enabled`, `config` only — kind and pin are immutable) / delete a trigger. |
-| POST | `/hooks/{id}` | Fire a `webhook` trigger. The raw JSON body is the run input; requires the `X-TheYgent-Signature` header. Returns `202`. |
+| POST | `/hooks/{id}` | Fire a `webhook` trigger. The raw JSON body is the run input; requires the `X-Ertir-Signature` header. Returns `202`. |
 
 Trigger `config` keys: `schedule` needs `config.cron` (a valid cron expression) and takes optional `config.input`; `webhook` needs `config.secret` (the inbound signing secret).
 
@@ -144,7 +144,7 @@ Trigger `config` keys: `schedule` needs `config.cron` (a valid cron expression) 
 BODY='{"question":"Where is my order?"}'
 SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "YOUR_WEBHOOK_SECRET" | awk '{print $2}')
 curl -X POST http://localhost:8080/hooks/TRIGGER_ID \
-  -H "X-TheYgent-Signature: sha256=$SIG" \
+  -H "X-Ertir-Signature: sha256=$SIG" \
   -H 'Content-Type: application/json' \
   -d "$BODY"
 ```
@@ -248,7 +248,7 @@ Browse MCP registries and install published servers. Bodies and responses on thi
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/admin/mcp/registries` | The browsable registries: the two built-ins plus any from [`THEYGENT_MCP_REGISTRIES`](environment.md). |
+| GET | `/admin/mcp/registries` | The browsable registries: the two built-ins plus any from [`ERTIR_MCP_REGISTRIES`](environment.md). |
 | GET | `/admin/mcp/catalog` | One page of a registry's servers (`registry`, `search`, `limit` 1–100, `cursor`); entries carry installed-state stamps. A registry that can't be reached → `502 mcp_registry_error`. |
 | GET | `/admin/mcp/catalog/entry` | One server (`registry`, `name`, `version` default `latest`) with its install candidates and their declared inputs. |
 | POST | `/admin/mcp/catalog/install` | Install a candidate as an `mcp_server` connection. Body `{registry, name, version?, candidateId, connectionName, values, useOauth?}`. Secret-flagged values go to the encrypted store server-side. Returns `201` with the connection. |
@@ -351,6 +351,6 @@ curl http://localhost:8081/readyz
 
 ## Related pages
 
-- [Environment variables](environment.md) — the `THEYGENT_*` knobs these services read.
+- [Environment variables](environment.md) — the `ERTIR_*` knobs these services read.
 - [Troubleshooting](troubleshooting.md) — what the error codes mean and how to fix them.
 - [Glossary](glossary.md) — terms used above (logical id, binding, run, trigger, artifact).

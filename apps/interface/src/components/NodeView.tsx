@@ -5,9 +5,9 @@
 // display only. This component lives behind the adapter boundary (it is the canvas's view of a
 // node), so its knowledge of React Flow is allowed.
 
-import { kindForType } from "@theygent/ir-types";
+import { kindForType } from "@ertir/ir-types";
 import { Handle, type NodeProps, Position } from "@xyflow/react";
-import type { TheYgentRFNode } from "../adapter";
+import type { ErtirRFNode } from "../adapter";
 import { NodeIcon, resolveIcon } from "../lib/icons";
 
 // Label colours are semantic (not on the inverted slate ramp), so each pairs a light + dark shade —
@@ -34,7 +34,7 @@ function handlePos(index: number, count: number): string {
   return `${((index + 1) / (count + 1)) * 100}%`;
 }
 
-export function TheYgentNode({ data, selected }: NodeProps<TheYgentRFNode>) {
+export function ErtirNode({ data, selected }: NodeProps<ErtirRFNode>) {
   const kind = kindForType(data.nodeType) ?? "activity";
   const style = KIND_STYLE[kind] ?? KIND_STYLE.activity;
   // Data handles sit on the node SIDES (round), control handles on TOP/BOTTOM (square), so the two

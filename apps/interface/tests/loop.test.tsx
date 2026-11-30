@@ -2,9 +2,9 @@
 // surfaces that it's durable-only + lets you pin the body by a real version. A loop runs a saved
 // body agent a bounded number of times, feeding each output into the next input.
 
+import type { IRDocument } from "@ertir/ir-types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
-import type { IRDocument } from "@theygent/ir-types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { validateGraph } from "../src/lib/validate";
 

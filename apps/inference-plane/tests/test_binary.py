@@ -6,9 +6,9 @@ import shutil
 from pathlib import Path
 
 import pytest
-from theygent_inference_plane import binary
-from theygent_inference_plane.binary import LlamaServerNotFound, resolve_llama_server_binary
-from theygent_inference_plane.launcher import LlamaCppLauncher
+from ertir_inference_plane import binary
+from ertir_inference_plane.binary import LlamaServerNotFound, resolve_llama_server_binary
+from ertir_inference_plane.launcher import LlamaCppLauncher
 
 
 def test_resolve_prefers_explicit_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

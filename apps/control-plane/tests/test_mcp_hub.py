@@ -27,16 +27,16 @@ from urllib.parse import unquote
 import httpx
 import pytest
 from cryptography.fernet import Fernet
+from ertir_control_plane import db
+from ertir_control_plane.app import create_app
+from ertir_control_plane.mcp import McpConnectionError
+from ertir_control_plane.mcp.oauth import DbTokenStorage, OAuthBroker
+from ertir_control_plane.mcp.registry import McpRegistryClient, RegistryInfo
+from ertir_control_plane.secrets import SecretStore
+from ertir_control_plane.store import ConnectionStore
+from ertir_control_plane.walker import ResolvedConnection, mcp_config_from_connection
 from fastapi.testclient import TestClient
 from mcp.shared.auth import OAuthClientInformationFull, OAuthToken
-from theygent_control_plane import db
-from theygent_control_plane.app import create_app
-from theygent_control_plane.mcp import McpConnectionError
-from theygent_control_plane.mcp.oauth import DbTokenStorage, OAuthBroker
-from theygent_control_plane.mcp.registry import McpRegistryClient, RegistryInfo
-from theygent_control_plane.secrets import SecretStore
-from theygent_control_plane.store import ConnectionStore
-from theygent_control_plane.walker import ResolvedConnection, mcp_config_from_connection
 
 _FAKE_SERVER = str(Path(__file__).parent / "_fake_mcp_server.py")
 _FIXTURES = Path(__file__).parent / "fixtures" / "mcp_registry"
@@ -294,9 +294,7 @@ def hub_client(  # type: ignore[no-untyped-def]
     # command is missing on the HOST, and these tests must not depend on whether the
     # machine running them happens to carry node/uv. The dedicated launcher test
     # re-patches this to exercise the unavailable path.
-    monkeypatch.setattr(
-        "theygent_control_plane.app._stdio_launcher_available", lambda command: True
-    )
+    monkeypatch.setattr("ertir_control_plane.app._stdio_launcher_available", lambda command: True)
     registry = McpRegistryClient(
         [RegistryInfo(id="official", label="Official MCP Registry", url="http://reg.test")],
         http_factory=lambda: httpx.AsyncClient(transport=_registry_transport()),
@@ -400,9 +398,7 @@ def test_install_stdio_without_its_launcher_is_a_clear_400(
     """A stdio install whose launch command can't run HERE (a container image without
     docker/dnx, a host without node) must fail AT INSTALL with an actionable error — never
     201-then-err-on-every-run."""
-    monkeypatch.setattr(
-        "theygent_control_plane.app._stdio_launcher_available", lambda command: False
-    )
+    monkeypatch.setattr("ertir_control_plane.app._stdio_launcher_available", lambda command: False)
     detail = hub_client.get(
         "/admin/mcp/catalog/entry",
         params={"registry": "official", "name": "com.pulsemcp/remote-filesystem"},

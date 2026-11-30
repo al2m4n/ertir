@@ -3,11 +3,11 @@
 MLX is "supported" only because this runs green. Skipped by
 default (`-m 'not integration'`) and skips clean when prerequisites are absent. Run::
 
-    THEYGENT_MLX_MODEL=mlx-community/Qwen2.5-0.5B-Instruct-4bit \
-    THEYGENT_MLX_REASONING_MODEL=mlx-community/Qwen3-0.6B-4bit \
+    ERTIR_MLX_MODEL=mlx-community/Qwen2.5-0.5B-Instruct-4bit \
+    ERTIR_MLX_REASONING_MODEL=mlx-community/Qwen3-0.6B-4bit \
         uv run pytest -m integration apps/inference-plane/tests/test_integration_mlx.py -n0
 
-Prereqs: `mlx_lm.server` resolvable (PATH or THEYGENT_MLX_BIN) + the models cached. The
+Prereqs: `mlx_lm.server` resolvable (PATH or ERTIR_MLX_BIN) + the models cached. The
 reasoning model must have think tokens (Qwen3); each test skips clean when its model is unset.
 """
 
@@ -23,25 +23,25 @@ import httpx
 import pytest
 from _fake_upstream import FakeUpstreamHandle, serve_on_uvicorn
 from _payloads import reachable_payload
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.launcher import MlxLauncher
+from ertir_ir import Capabilities
 from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.launcher import MlxLauncher
-from theygent_ir import Capabilities
 
 pytestmark = pytest.mark.integration
 
-_MLX_MODEL = os.environ.get("THEYGENT_MLX_MODEL")
-_MLX_REASONING_MODEL = os.environ.get("THEYGENT_MLX_REASONING_MODEL")
+_MLX_MODEL = os.environ.get("ERTIR_MLX_MODEL")
+_MLX_REASONING_MODEL = os.environ.get("ERTIR_MLX_REASONING_MODEL")
 _HAVE_MLX = MlxLauncher().ready
 
 _skip = pytest.mark.skipif(
     not _MLX_MODEL or not _HAVE_MLX,
-    reason="needs THEYGENT_MLX_MODEL set and mlx_lm.server on PATH/THEYGENT_MLX_BIN",
+    reason="needs ERTIR_MLX_MODEL set and mlx_lm.server on PATH/ERTIR_MLX_BIN",
 )
 _skip_reasoning = pytest.mark.skipif(
     not _MLX_REASONING_MODEL or not _HAVE_MLX,
-    reason="needs THEYGENT_MLX_REASONING_MODEL (a think-token model, e.g. Qwen3) and "
-    "mlx_lm.server on PATH/THEYGENT_MLX_BIN",
+    reason="needs ERTIR_MLX_REASONING_MODEL (a think-token model, e.g. Qwen3) and "
+    "mlx_lm.server on PATH/ERTIR_MLX_BIN",
 )
 
 

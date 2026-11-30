@@ -16,16 +16,16 @@ from typing import Any
 
 import pytest
 from _fake_upstream import FakeUpstreamLauncher
-from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.catalog import (
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.catalog import (
     CatalogQuery,
     HuggingFaceProvider,
     InstallPlan,
     UninstallableVariant,
     fit_for,
 )
-from theygent_inference_plane.downloader import Downloader
+from ertir_inference_plane.downloader import Downloader
+from fastapi.testclient import TestClient
 
 GB = 1_000_000_000
 
@@ -289,7 +289,7 @@ def test_install_plan_mlx_snapshots_the_repo() -> None:
 
 
 def test_downloader_completes_and_registers(tmp_path: Path) -> None:
-    from theygent_inference_plane.registry import Registry
+    from ertir_inference_plane.registry import Registry
 
     registry = Registry()
     written: dict[str, Path] = {}
@@ -327,7 +327,7 @@ def test_downloader_completes_and_registers(tmp_path: Path) -> None:
 
 
 def test_downloader_reports_fetch_failure(tmp_path: Path) -> None:
-    from theygent_inference_plane.registry import Registry
+    from ertir_inference_plane.registry import Registry
 
     registry = Registry()
 
@@ -582,7 +582,7 @@ def _nomic_embed_gguf() -> FakeModelInfo:
 def test_modality_for_pipeline_maps_only_the_frozen_vocab(
     pipeline_tag: str | None, expected: str
 ) -> None:
-    from theygent_inference_plane.catalog import _modality_for_pipeline
+    from ertir_inference_plane.catalog import _modality_for_pipeline
 
     mod = _modality_for_pipeline(pipeline_tag)
     assert mod == expected
@@ -634,7 +634,7 @@ def test_get_stamps_variant_modality_from_pipeline_tag() -> None:
 
 def test_downloader_registers_modality(tmp_path: Path) -> None:
     import anyio
-    from theygent_inference_plane.registry import Registry
+    from ertir_inference_plane.registry import Registry
 
     registry = Registry()
 
@@ -664,7 +664,7 @@ def test_downloader_registers_modality(tmp_path: Path) -> None:
 
 def test_cancel_download(tmp_path: Path) -> None:
     import anyio
-    from theygent_inference_plane.registry import Registry
+    from ertir_inference_plane.registry import Registry
 
     registry = Registry()
 

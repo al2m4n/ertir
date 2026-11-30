@@ -3,6 +3,7 @@
 // takes, whether the turn is server-recorded, and how a media answer comes back. These encodings
 // had no coverage at all before the boundary seam existed.
 
+import type { IRDocument } from "@ertir/ir-types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   RouterProvider,
@@ -12,7 +13,6 @@ import {
 } from "@tanstack/react-router";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { IRDocument } from "@theygent/ir-types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/lib/api", () => ({

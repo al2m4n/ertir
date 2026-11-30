@@ -1,11 +1,11 @@
-# The control-plane API. Horizontally scalable (HPA below): with THEYGENT_DURABLE=1 (see
-# theygent-config) cron schedules run on DBOS, which dedupes firing cluster-wide — the
+# The control-plane API. Horizontally scalable (HPA below): with ERTIR_DURABLE=1 (see
+# ertir-config) cron schedules run on DBOS, which dedupes firing cluster-wide — the
 # single-instance in-process dispatcher is bypassed, so N replicas never double-fire.
 apiVersion: v1
 kind: Service
 metadata:
   name: control-plane
-  namespace: theygent
+  namespace: ertir
   labels:
     app.kubernetes.io/name: control-plane
 spec:
@@ -20,7 +20,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: control-plane
-  namespace: theygent
+  namespace: ertir
   labels:
     app.kubernetes.io/name: control-plane
 spec:
@@ -44,7 +44,7 @@ spec:
         # PVCs (unlike Docker named volumes) never copy the image's /data skeleton — create
         # it explicitly. HOME=/data/home is where stdio MCP launchers put their caches.
         - name: init-data-dirs
-          image: theygent/control-plane:dev
+          image: ertir/control-plane:dev
           imagePullPolicy: IfNotPresent
           command: ["sh", "-c", "mkdir -p /data/home /data/artifacts"]
           volumeMounts:
@@ -62,14 +62,14 @@ spec:
         # fresh deploy applies DDL. (If two surge pods race a REAL migration during a rollout,
         # Postgres's transactional DDL fails one cleanly and its init retry no-ops.)
         - name: migrate
-          image: theygent/control-plane:dev
+          image: ertir/control-plane:dev
           imagePullPolicy: IfNotPresent
           command: ["alembic", "-c", "/app/alembic.ini", "upgrade", "head"]
           env:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: theygent-secrets
+                  name: ertir-secrets
                   key: DATABASE_URL
           resources:
             requests:
@@ -80,31 +80,31 @@ spec:
               memory: 512Mi
       containers:
         - name: control-plane
-          image: theygent/control-plane:dev
+          image: ertir/control-plane:dev
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8080
           envFrom:
             - configMapRef:
-                name: theygent-config
+                name: ertir-config
           env:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: theygent-secrets
+                  name: ertir-secrets
                   key: DATABASE_URL
-            - name: THEYGENT_SECRET_KEY
+            - name: ERTIR_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: theygent-secrets
-                  key: THEYGENT_SECRET_KEY
+                  name: ertir-secrets
+                  key: ERTIR_SECRET_KEY
                   optional: true
-            - name: THEYGENT_INVOKE_TOKEN
+            - name: ERTIR_INVOKE_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: theygent-secrets
-                  key: THEYGENT_INVOKE_TOKEN
+                  name: ertir-secrets
+                  key: ERTIR_INVOKE_TOKEN
                   optional: true
           volumeMounts:
             - name: data
@@ -135,13 +135,13 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: theygent-data
+            claimName: ertir-data
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: control-plane
-  namespace: theygent
+  namespace: ertir
 spec:
   scaleTargetRef:
     apiVersion: apps/v1

@@ -107,12 +107,12 @@ Every tool error says what to do next:
 
 | Message says | Fix |
 |---|---|
-| `THEYGENT_API_KEY is not set` | Add your key to the server's environment, then restart the coding tool. |
+| `ERTIR_API_KEY is not set` | Add your key to the server's environment, then restart the coding tool. |
 | `rejected the API key (401)` | The key was revoked or mistyped. Create a new one under **API keys**. |
 | `refused this action (403)` | Your role can't do this. Publishing agents needs **editor** or above. |
 | `is not reachable at …` | Ertir isn't running, or isn't at that address. Start it with `make up`, or set the plane URL variables. |
 | `No chat model is registered` | Install a model from **Registries → Add model**. |
-| `did not answer in time` | A run took longer than `THEYGENT_MCP_RUN_TIMEOUT_S`. Raise it, and the coding tool's own tool timeout. |
+| `did not answer in time` | A run took longer than `ERTIR_MCP_RUN_TIMEOUT_S`. Raise it, and the coding tool's own tool timeout. |
 
 Errors from Ertir itself pass through with their code, for example `agent_exists` when
 publishing an id that is taken (use `publish_agent_version`), or `unsupported_document` for a

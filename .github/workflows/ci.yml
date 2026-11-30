@@ -54,21 +54,21 @@ jobs:
         run: uv run ty check apps/inference-plane apps/control-plane apps/worker apps/mcp-server packages/ir packages/gateway-client
         continue-on-error: true
       - name: pytest ir (pure-unit — graph validation, content-hash, topo order)
-        run: uv run --package theygent-ir pytest packages/ir/tests
+        run: uv run --package ertir-ir pytest packages/ir/tests
       - name: pytest inference (fast suite — everything real except the weights)
-        run: uv run --package theygent-inference-plane pytest apps/inference-plane/tests -m "not integration"
+        run: uv run --package ertir-inference-plane pytest apps/inference-plane/tests -m "not integration"
       - name: pytest control-plane (fast suite — real HTTP seam, fake model)
-        run: uv run --package theygent-control-plane pytest apps/control-plane/tests -m "not integration"
+        run: uv run --package ertir-control-plane pytest apps/control-plane/tests -m "not integration"
       - name: pytest mcp-server (fast suite — an in-memory MCP client against fake planes)
-        run: uv run --package theygent-mcp pytest apps/mcp-server/tests -m "not integration"
+        run: uv run --package ertir-mcp pytest apps/mcp-server/tests -m "not integration"
       # Static contract guards for the containerized way of running the stack (Dockerfiles ·
       # docker-compose · deploy/k8s). The docker-CLI sub-checks run here too (runners ship
       # Docker); kubectl checks skip when absent.
       - name: pytest deploy (containerization contract guards)
-        run: uv run --package theygent-control-plane pytest deploy/tests
+        run: uv run --package ertir-control-plane pytest deploy/tests
 
   # Gates PRs touching the TS workspace: the IR type-drift guard + the interface SPA
-  # (Biome · tsc · Vitest · build). The drift guard regenerates @theygent/ir-types from the
+  # (Biome · tsc · Vitest · build). The drift guard regenerates @ertir/ir-types from the
   # Pydantic IR and fails if the checked-in generated types moved — FE/BE IR stay in lockstep.
   frontend:
     name: frontend (ir-types drift + interface)
@@ -88,11 +88,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: regenerate ir-types from packages/ir (the source of truth)
-        run: pnpm --filter @theygent/ir-types generate
+        run: pnpm --filter @ertir/ir-types generate
       - name: type-drift guard — generated IR types must match the committed ones
         run: |
           git diff --exit-code -- packages/ir-types/src \
-            || (echo "::error::packages/ir changed but ir-types was not regenerated — run 'pnpm --filter @theygent/ir-types generate' and commit." && exit 1)
+            || (echo "::error::packages/ir changed but ir-types was not regenerated — run 'pnpm --filter @ertir/ir-types generate' and commit." && exit 1)
           # `git diff` only sees tracked files — also fail if the generator emitted a NEW output
           # file that nobody committed (an untracked output would otherwise false-pass forever).
           untracked="$(git ls-files --others --exclude-standard -- packages/ir-types/src)"
@@ -101,18 +101,18 @@ jobs:
             exit 1
           fi
       - name: ir-types type-check
-        run: pnpm --filter @theygent/ir-types typecheck
+        run: pnpm --filter @ertir/ir-types typecheck
       - name: interface — biome check
-        run: pnpm --filter @theygent/interface check
+        run: pnpm --filter @ertir/interface check
       - name: interface — type-check + build
-        run: pnpm --filter @theygent/interface build
+        run: pnpm --filter @ertir/interface build
       - name: interface — vitest
-        run: pnpm --filter @theygent/interface test
+        run: pnpm --filter @ertir/interface test
 
   # Non-blocking (mirrors the ty hedge): runs the real llama-server loop against a
   # tiny GGUF. Job-level continue-on-error so a slow/flaky model fetch never blocks
   # a merge. Cache the GGUF so we don't re-download 101MB every run; the test skips
-  # clean when THEYGENT_GGUF_PATH is unset (cache miss + fetch failure).
+  # clean when ERTIR_GGUF_PATH is unset (cache miss + fetch failure).
   integration:
     name: integration (non-blocking, real llama-server)
     # macOS 26+ is REQUIRED, not just a version bump: the published mlx / mlx-metal wheels target
@@ -130,11 +130,11 @@ jobs:
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_ENV_HINTS: "1"
       # The MLX (Tier A) real path runs on this Apple-Silicon runner (see the macOS-26 note above).
-      THEYGENT_MLX_MODEL: mlx-community/Qwen2.5-0.5B-Instruct-4bit
+      ERTIR_MLX_MODEL: mlx-community/Qwen2.5-0.5B-Instruct-4bit
       # The control-plane integration tests need a REAL Postgres + real migrations.
       # macOS runners have no Docker (so no testcontainers) — use a brew-installed PG over
       # a local trust-auth DSN (superuser = the `runner` OS user). Tests skip if unset.
-      DATABASE_URL: postgresql+asyncpg://runner@127.0.0.1:5432/theygent
+      DATABASE_URL: postgresql+asyncpg://runner@127.0.0.1:5432/ertir
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
@@ -169,7 +169,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface/hub
-          key: hf-${{ env.THEYGENT_MLX_MODEL }}-v1
+          key: hf-${{ env.ERTIR_MLX_MODEL }}-v1
       - name: start Postgres (brew; macOS runners have no Docker for testcontainers)
         run: |
           brew install postgresql@16
@@ -185,30 +185,30 @@ jobs:
             if "$PGBIN/pg_isready" -h 127.0.0.1 -q; then break; fi
             sleep 1
           done
-          "$PGBIN/createdb" -h 127.0.0.1 theygent
+          "$PGBIN/createdb" -h 127.0.0.1 ertir
       - name: integration tests (real llama.cpp + MLX; each skips clean if absent)
         run: |
           MODEL="$GGUF_DIR/$GGUF_FILE"
           if [ -f "$MODEL" ]; then
-            export THEYGENT_GGUF_PATH="$MODEL"
+            export ERTIR_GGUF_PATH="$MODEL"
           else
             echo "GGUF absent — llama.cpp integration will skip"
           fi
-          # THEYGENT_MLX_MODEL is set in job env; the MLX test gates on mlx_lm.server too.
+          # ERTIR_MLX_MODEL is set in job env; the MLX test gates on mlx_lm.server too.
           # -n0: these spawn real llama-server/mlx_lm.server processes against a shared HF cache
           # dir and real unified memory — parallelizing them races real engine spawns, not just
           # test code, so they must stay serial. Root addopts sets `-n auto` for the fast suite;
           # `-n0` overrides it to run in the main process. Do NOT use `-p no:xdist`: disabling the
           # plugin unregisters the `-n` option that addopts still passes, so pytest then aborts with
           # "unrecognized arguments: -n".
-          uv run --package theygent-inference-plane pytest apps/inference-plane/tests -m integration -n0
+          uv run --package ertir-inference-plane pytest apps/inference-plane/tests -m integration -n0
       - name: integration test (control-plane -> real inference -> real MLX, cross-process)
         run: |
-          # Same MLX env (THEYGENT_MLX_MODEL + mlx_lm.server on PATH); skips clean if absent.
+          # Same MLX env (ERTIR_MLX_MODEL + mlx_lm.server on PATH); skips clean if absent.
           # The control-plane spawns the real inference plane as a subprocess and drives /runs.
           # -n0 (not -p no:xdist): stay serial while keeping the xdist plugin loaded — see the
           # note in the inference-plane integration step above.
-          uv run --package theygent-control-plane pytest apps/control-plane/tests -m integration -n0
+          uv run --package ertir-control-plane pytest apps/control-plane/tests -m integration -n0
 
   # TODO: vLLM real-path job — UNVERIFIED until run on a CUDA host.
   # We don't have a CUDA runner, so this is intentionally NOT wired. To enable it,
@@ -219,14 +219,14 @@ jobs:
   #     runs-on: [self-hosted, linux, gpu, cuda]   # a runner we do not have yet
   #     continue-on-error: true
   #     env:
-  #       THEYGENT_VLLM_CUDA: "1"
-  #       THEYGENT_VLLM_MODEL: Qwen/Qwen2.5-0.5B-Instruct
+  #       ERTIR_VLLM_CUDA: "1"
+  #       ERTIR_VLLM_MODEL: Qwen/Qwen2.5-0.5B-Instruct
   #     steps:
   #       - uses: actions/checkout@v4
   #       - uses: astral-sh/setup-uv@v5
   #       - run: uv sync
   #       - run: pip install vllm            # CUDA build
-  #       - run: uv run --package theygent-inference-plane pytest apps/inference-plane/tests -m integration
+  #       - run: uv run --package ertir-inference-plane pytest apps/inference-plane/tests -m integration
   #
   # Do NOT satisfy this with vllm-metal on a Mac runner — that is MLX underneath and
   # proves nothing about the CUDA slot (a false green; see vllm_engine.py).

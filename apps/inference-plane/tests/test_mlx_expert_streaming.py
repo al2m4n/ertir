@@ -17,19 +17,19 @@ from pathlib import Path
 import pytest
 from _fake_upstream import FakeUpstreamLauncher
 from _payloads import managed_payload
-from fastapi.testclient import TestClient
-from theygent_inference_plane.binary import (
+from ertir_inference_plane.binary import (
     MLX_PYTHON_ENV_VAR,
     EngineBinaryNotFound,
     resolve_mlx_python,
 )
-from theygent_inference_plane.launcher import (
+from ertir_inference_plane.launcher import (
     EXPERT_STREAM_SERVER,
     LAUNCH_PARAMS,
     MlxLauncher,
     launch_params_defect,
 )
-from theygent_ir import ManagedBinding
+from ertir_ir import ManagedBinding
+from fastapi.testclient import TestClient
 
 
 def _binding(engine: str = "mlx", modality: str = "chat", **params: object) -> ManagedBinding:

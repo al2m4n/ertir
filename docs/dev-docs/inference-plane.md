@@ -1,18 +1,18 @@
 # The inference plane
 
-The inference plane (`apps/inference-plane`, Python package `theygent_inference_plane`) is the standalone, user-controlled HTTP service that runs models. It lazily spawns and supervises local engine servers (llama.cpp, MLX, vLLM, plus their non-chat siblings), proxies OpenAI-compatible requests to them or to reachable hosted APIs, and manages the logical-model registry, credentials, settings, and Hugging Face model discovery and download — all in the user's trust domain.
+The inference plane (`apps/inference-plane`, Python package `ertir_inference_plane`) is the standalone, user-controlled HTTP service that runs models. It lazily spawns and supervises local engine servers (llama.cpp, MLX, vLLM, plus their non-chat siblings), proxies OpenAI-compatible requests to them or to reachable hosted APIs, and manages the logical-model registry, credentials, settings, and Hugging Face model discovery and download — all in the user's trust domain.
 
-It is its own process for a concrete reason: inference pins an accelerator, holds multi-GB weights, and is already an HTTP server. The hosted control plane depends only on this plane's HTTP contract and never imports engine code — the anti-lock-in plane split made concrete. TheYgent-the-vendor is never an involuntary man-in-the-middle: raw payloads, credentials, the model registry, and downloaded weights all stay here.
+It is its own process for a concrete reason: inference pins an accelerator, holds multi-GB weights, and is already an HTTP server. The hosted control plane depends only on this plane's HTTP contract and never imports engine code — the anti-lock-in plane split made concrete. Ertir-the-vendor is never an involuntary man-in-the-middle: raw payloads, credentials, the model registry, and downloaded weights all stay here.
 
 ## Design rules
 
 These are the invariants a change must not break:
 
-- **Two HTTP surfaces, never conflated.** `/v1/*` is the OpenAI-compatible data plane, where `model` always carries a *logical id* (e.g. `"triage-fast"`). `/admin/*` is the TheYgent-native management plane (camelCase wire). Engine names (`mlx`/`vllm`/`llamacpp`) exist only on `/admin/*`; on `/v1/*` an engine name is simply not a registered logical id and returns `404 model_not_found` (there is a negative test — keep it green).
+- **Two HTTP surfaces, never conflated.** `/v1/*` is the OpenAI-compatible data plane, where `model` always carries a *logical id* (e.g. `"triage-fast"`). `/admin/*` is the Ertir-native management plane (camelCase wire). Engine names (`mlx`/`vllm`/`llamacpp`) exist only on `/admin/*`; on `/v1/*` an engine name is simply not a registered logical id and returns `404 model_not_found` (there is a negative test — keep it green).
 - **Three orthogonal axes.** The binding enum is frozen: `mlx | vllm | llamacpp` (lifecycle-managed) `| openai-compatible` (reachable passthrough — every other local server or hosted API is reached as `openai-compatible` + a URL). `source` (`hf | local-path | url`) is orthogonal to binding — Hugging Face is a weights *source*, not an engine. `modality` (`chat | vision | embeddings | audio.transcription | audio.speech | images.generation`; `rerank` reserved) is the third orthogonal axis and is *not* a binding value — a vision model on Apple Silicon is still the `mlx` engine.
 - **Fail-closed (engine, modality) dispatch.** The launcher set looks up the *exact* `(engine, modality)` key with no chat fallback. An unregistered pair is rejected `503 engine_unavailable`, never silently served by the chat launcher (which would return a wrong-shaped answer with no error).
 - **Never evict a busy engine.** Only engines with `inflight == 0` and not draining are offered to the eviction policy. `:evict` on a busy engine marks it draining; it tears down on idle. If nothing is evictable and there is no room, the load is refused (`503 no_capacity`) — never resolved by killing a live stream. Lease release is `asyncio.shield`'ed so a client disconnect mid-stream cannot leak the inflight count and pin an engine forever.
-- **The plane boundary.** `registry.json`, `credentials.json`, `settings.json`, and `installs.json` live in the plane's own local state dir (`~/.theygent/inference`), never the control plane's Postgres. `registry.py`, `catalog.py`, and `downloader.py` import no SQLAlchemy/asyncpg/control-plane code (guarded by tests). Model weights download *here*, on the user's machine, and register locally.
+- **The plane boundary.** `registry.json`, `credentials.json`, `settings.json`, and `installs.json` live in the plane's own local state dir (`~/.ertir/inference`), never the control plane's Postgres. `registry.py`, `catalog.py`, and `downloader.py` import no SQLAlchemy/asyncpg/control-plane code (guarded by tests). Model weights download *here*, on the user's machine, and register locally.
 - **Credentials stay in the user trust domain.** `credentialRef` (`secret://NAME`) resolves against the local credential store first, then process env — never a cloud boundary. Values are write-only over the wire: listings return names plus `hasValue`, never values. `credentials.json` is chmod `0600`. The Hugging Face token is written browser → this plane directly and must never be proxied through the control plane.
 - **Seams stay seams.** The manager never calls `subprocess.Popen` (only `EngineLauncher.launch`) and never contains eviction logic (only `EvictionPolicy.select_victims`). If a new engine or modality would require changing `EngineManager` callers, the seam is wrong — stop and fix the seam.
 - **Reachable bindings bypass the manager.** `openai-compatible` bindings never enter the `EngineManager`; the gateway proxies them directly with the locally resolved credential (`api_key` falls back to `"sk-noauth"`).
@@ -25,7 +25,7 @@ These are the invariants a change must not break:
 
 ## Layout
 
-| Path (under `apps/inference-plane/src/theygent_inference_plane/`) | Role |
+| Path (under `apps/inference-plane/src/ertir_inference_plane/`) | Role |
 |---|---|
 | `app.py` | `create_app` factory: both HTTP surfaces, all injectable seams, the launcher-set wiring, OpenAI-style error mapping, guarded SSE, client-disconnect cancellation of non-streaming data-plane calls, CORS, the 30s reaper loop |
 | `manager.py` | `EngineManager`: lazy spawn on first use, lease/inflight tracking, draining, idle reap, admission-time eviction, live ceiling enforcement; hands the gateway an `Upstream` (`api_base`, `model`, `api_key`, `needs_tool_parse`, `effort_in_template`) |
@@ -39,8 +39,8 @@ These are the invariants a change must not break:
 | `transfer.py` | `GET /admin/export` / `POST /admin/import`: strict camelCase wire models, bindings verbatim minus runtime state, credential names only, per-model import semantics (skip / register / re-download / `weights_unavailable`) |
 | `eviction.py` | `EvictionPolicy` protocol + the count-ceiling, priority-then-LRU policy; `ResourceProbe` seam for a future byte-accounting policy |
 | `capabilities.py` | Pure, network-free capability detectors (reasoning/tool/vision/context) shared by the live probe and the catalog |
-| `binary.py` | `resolve_engine_command`: env var → `PATH` → `python -m` → not-found, resolved once at construction; `resolve_mlx_python`: the interpreter mlx-lm is installed in (`THEYGENT_MLX_PYTHON`, else the resolved `mlx_lm.server` command's `python -m` form or `#!` line), resolved at launch |
-| `image_server.py` | Bundled stdlib-only OpenAI images wrapper around one-shot CLI diffusion generators, serialized behind a lock; kills a render whose caller hangs up, and the render in flight when it is terminated. Spawned as `python -m theygent_inference_plane.image_server`, which runs the package `__init__` first — so the package root re-exports `create_app` lazily and a cold image-engine spawn never imports the app or LiteLLM (a fast-suite guard spawns the launcher's command and checks) |
+| `binary.py` | `resolve_engine_command`: env var → `PATH` → `python -m` → not-found, resolved once at construction; `resolve_mlx_python`: the interpreter mlx-lm is installed in (`ERTIR_MLX_PYTHON`, else the resolved `mlx_lm.server` command's `python -m` form or `#!` line), resolved at launch |
+| `image_server.py` | Bundled stdlib-only OpenAI images wrapper around one-shot CLI diffusion generators, serialized behind a lock; kills a render whose caller hangs up, and the render in flight when it is terminated. Spawned as `python -m ertir_inference_plane.image_server`, which runs the package `__init__` first — so the package root re-exports `create_app` lazily and a cold image-engine spawn never imports the app or LiteLLM (a fast-suite guard spawns the launcher's command and checks) |
 | `mlx_expert_stream.py` | Expert streaming: `mlx_lm.server` with its loader swapped so a mixture-of-experts model's routed experts stay on disk. Each MoE layer host-syncs on its router's top-k, reads only those experts' byte ranges from the safetensors files, and gathers them from a per-layer GPU slot bank (LRU, in-place slice updates; a call routing to more experts than slots is served from a compact set). Runs in mlx-lm's interpreter by file path with `-I`, so it imports only the stdlib, mlx, mlx-lm and mlx-lm's dependencies numpy and huggingface_hub (a fast-suite AST guard pins this); refuses a model it cannot stream before the server starts; exits if mlx-lm's startup load fails rather than leaving a server that never answers; `--selftest` checks streamed logits against the loaded model bit for bit |
 | `weights.py` | Stdlib GGUF header reader: is a local diffusion file a whole checkpoint or one component of one; the `IncompleteWeights` refusal and the architecture predicate the catalog spends before a download |
 | `credentials.py` | `CredentialStore` (write-only over the wire, `0600`) + `resolve_credential` for `secret://` refs |
@@ -50,7 +50,7 @@ These are the invariants a change must not break:
 | `clock.py` | Injectable time seam (`RealClock`/`ManualClock`) for deterministic eviction tests |
 | `__main__.py` / `asgi.py` | Dev entrypoint (env parsing, state-dir resolution, uvicorn) / production ASGI module kept separate so importing `create_app` has no side effects |
 
-Registration wire types (`ManagedBinding`, `ReachableBinding`, `Capabilities`, `Modality`, `parse_registration`) come from `packages/ir` (`theygent_ir.registration`) — the single source of truth, never redefined locally. See [IR and packages](./ir-and-packages.md).
+Registration wire types (`ManagedBinding`, `ReachableBinding`, `Capabilities`, `Modality`, `parse_registration`) come from `packages/ir` (`ertir_ir.registration`) — the single source of truth, never redefined locally. See [IR and packages](./ir-and-packages.md).
 
 ## The two HTTP surfaces
 
@@ -69,9 +69,9 @@ This is the frozen cross-plane contract. Request models use `extra="allow"` so u
 
 The control plane and durable worker call only this surface, through `packages/gateway-client`, with logical ids. Swapping a Mac for a GPU box is one `/admin/models` re-registration with every call site untouched.
 
-### Management plane `/admin/*` — TheYgent-native, camelCase
+### Management plane `/admin/*` — Ertir-native, camelCase
 
-Write models are strict (`extra="forbid"`). The interface SPA calls this surface *directly from the browser* — the plane is user-controlled and reachable, deliberately not proxied through the control plane (hence the narrow dev-origin CORS default, overridable via `THEYGENT_CORS_ORIGINS`).
+Write models are strict (`extra="forbid"`). The interface SPA calls this surface *directly from the browser* — the plane is user-controlled and reachable, deliberately not proxied through the control plane (hence the narrow dev-origin CORS default, overridable via `ERTIR_CORS_ORIGINS`).
 
 | Group | Endpoints |
 |---|---|
@@ -116,7 +116,7 @@ Every engine implements the same `EngineLauncher` protocol: `ready` / `not_ready
 
 **MLX launch settings** are a named extension of the registration contract too: `promptCacheSize` (positive integer → `mlx_lm.server --prompt-cache-size`, `MLX_LAUNCH_FLAGS`), for `mlx` chat bindings only, applied to the plain and the expert-streaming server alike (the latter passes unknown flags through) and refused otherwise (`422 invalid_binding`). mlx-lm reuses the cached state of an earlier prompt whose start matches a new one; plain-attention caches are trimmed back to the shared prefix, while hybrid models (Qwen3.5/3.6, whose linear-attention state can't be trimmed) rely on the checkpoints mlx-lm's batched path saves at message boundaries — a request with `seed` takes the unbatched path, which saves none, and measured on Qwen3.6-35B-A3B it reused nothing at all (0 cached tokens on every step). Measured on Qwen3.6-35B-A3B on an M3 Pro, with agent requests built by the walker's own message helpers: reuse cuts the time to first token across a three-step tool loop from 7.8 s to 4.0 s, and to 2.0 s on a repeat run of the same agent; 10 cached states took 0.88 GB.
 
-**MLX expert streaming** is a second named extension of the registration contract: `streamExperts` (bool) and `expertCacheGb` (positive number, only with `streamExperts: true`), valid on `mlx` chat bindings only and refused otherwise (`422 invalid_binding`). They are `LAUNCH_PARAMS` too. The binding enum and the `(engine, modality)` dispatch are unchanged: `MlxLauncher` itself launches `mlx_expert_stream.py` in mlx-lm's interpreter instead of `mlx_lm.server` when `streamExperts` is true, and the handle, capability probe and OpenAI surface are mlx-lm's. Without `expertCacheGb` the server sizes the cache at half the machine's memory less the dense weights, at least top-k slots per layer and at most every expert. This is TheYgent-owned engine code, like `image_server`: the plane builds and ships it rather than resolving a third-party binary, and it depends on mlx-lm internals (`mlx_lm.server.load`, `ModelProvider.load_default`, `switch_layers.SwitchGLU`), so the server checks them at startup and fails with the mlx-lm version when one is missing. Design numbers and the rejected alternatives (a per-expert LRU of separate arrays, pinning whole layers, an expert-major repack) are in `apps/inference-plane/spikes/mlx_expert_streaming/RESULTS.md`.
+**MLX expert streaming** is a second named extension of the registration contract: `streamExperts` (bool) and `expertCacheGb` (positive number, only with `streamExperts: true`), valid on `mlx` chat bindings only and refused otherwise (`422 invalid_binding`). They are `LAUNCH_PARAMS` too. The binding enum and the `(engine, modality)` dispatch are unchanged: `MlxLauncher` itself launches `mlx_expert_stream.py` in mlx-lm's interpreter instead of `mlx_lm.server` when `streamExperts` is true, and the handle, capability probe and OpenAI surface are mlx-lm's. Without `expertCacheGb` the server sizes the cache at half the machine's memory less the dense weights, at least top-k slots per layer and at most every expert. This is Ertir-owned engine code, like `image_server`: the plane builds and ships it rather than resolving a third-party binary, and it depends on mlx-lm internals (`mlx_lm.server.load`, `ModelProvider.load_default`, `switch_layers.SwitchGLU`), so the server checks them at startup and fails with the mlx-lm version when one is missing. Design numbers and the rejected alternatives (a per-expert LRU of separate arrays, pinning whole layers, an expert-major repack) are in `apps/inference-plane/spikes/mlx_expert_streaming/RESULTS.md`.
 
 Dispatch is fail-closed on the exact key — reachable bindings never reach it, and a missing pair is an error, not a chat fallback:
 
@@ -195,35 +195,35 @@ control plane.
 
 | Env var | Purpose | Default |
 |---|---|---|
-| `THEYGENT_INFERENCE_PLANE_HOST` / `_PORT` | Bind address | `127.0.0.1:8081` |
-| `THEYGENT_INFERENCE_PLANE_STATE_DIR` | Local state dir (registry/credentials/settings) | `~/.theygent/inference` |
-| `THEYGENT_INFERENCE_PLANE_MODEL_DIR` | Downloaded weights | `<state>/models` |
-| `THEYGENT_MAX_RESIDENT` | Pins `maxResident` (1–16) | unset |
-| `THEYGENT_CORS_ORIGINS` | Comma-separated browser origins; `""` disables | localhost dev ports |
-| `THEYGENT_MLX_PYTHON` | The interpreter mlx-lm is installed in, for expert streaming (otherwise found from the resolved `mlx_lm.server`) | unset |
-| `THEYGENT_LLAMACPP_BIN`, `THEYGENT_MLX_BIN`, `THEYGENT_MLX_VLM_BIN`, `THEYGENT_VLLM_BIN`, `THEYGENT_WHISPERCPP_BIN`, `THEYGENT_MLX_AUDIO_BIN`, `THEYGENT_SDCPP_BIN`, `THEYGENT_MFLUX_BIN` | Explicit engine binary paths (otherwise `PATH`, then `python -m` where applicable) | unset |
+| `ERTIR_INFERENCE_PLANE_HOST` / `_PORT` | Bind address | `127.0.0.1:8081` |
+| `ERTIR_INFERENCE_PLANE_STATE_DIR` | Local state dir (registry/credentials/settings) | `~/.ertir/inference` |
+| `ERTIR_INFERENCE_PLANE_MODEL_DIR` | Downloaded weights | `<state>/models` |
+| `ERTIR_MAX_RESIDENT` | Pins `maxResident` (1–16) | unset |
+| `ERTIR_CORS_ORIGINS` | Comma-separated browser origins; `""` disables | localhost dev ports |
+| `ERTIR_MLX_PYTHON` | The interpreter mlx-lm is installed in, for expert streaming (otherwise found from the resolved `mlx_lm.server`) | unset |
+| `ERTIR_LLAMACPP_BIN`, `ERTIR_MLX_BIN`, `ERTIR_MLX_VLM_BIN`, `ERTIR_VLLM_BIN`, `ERTIR_WHISPERCPP_BIN`, `ERTIR_MLX_AUDIO_BIN`, `ERTIR_SDCPP_BIN`, `ERTIR_MFLUX_BIN` | Explicit engine binary paths (otherwise `PATH`, then `python -m` where applicable) | unset |
 | `HF_TOKEN` | Env fallback for the reserved Hugging Face credential | unset |
 | `HUGGINGFACE_HUB_CACHE` / `HF_HOME` | Hub cache location | library default |
 
 All env reads in the entrypoint treat an empty value exactly like an absent one, so `${VAR:-}` compose pass-throughs never crash-loop a container.
 
-Entry points: the `theygent-inference-plane` console script or `python -m theygent_inference_plane` for development; `uvicorn theygent_inference_plane.asgi:app` in production.
+Entry points: the `ertir-inference-plane` console script or `python -m ertir_inference_plane` for development; `uvicorn ertir_inference_plane.asgi:app` in production.
 
 ## Testing
 
 The fast suite is the default and touches no network, disk, or binaries:
 
 ```sh
-uv run --package theygent-inference-plane pytest
+uv run --package ertir-inference-plane pytest
 ```
 
 The root pytest config applies `-n auto -m 'not integration'`. The suite's philosophy is "everything real except the weights": `tests/_fake_upstream.py` boots a *real* uvicorn OpenAI-compatible server on an ephemeral port, so the manager really spawns, LiteLLM really proxies HTTP, and SSE really streams — only the model is fake. `conftest.py` injects the fake launcher and a `ManualClock` and builds `create_app(enable_reaper=False, state_path=None)` so eviction and idle tests drive the reaper deterministically and all stores are in-memory.
 
-Real-engine tests are marked `@integration` and env-gated (`THEYGENT_GGUF_PATH`, `THEYGENT_MLX_MODEL`, `THEYGENT_MLX_STREAM_MODEL`, `THEYGENT_VLLM_CUDA`, …); they must skip cleanly when prerequisites are absent. Expert streaming's exactness check needs no model: `test_integration_mlx_expert_streaming.py` runs the server's `--selftest` on a tiny random MoE under mlx-lm's interpreter, and compares a real streamed model's reply with the fully loaded one when `THEYGENT_MLX_STREAM_MODEL` names a cached MLX MoE checkpoint:
+Real-engine tests are marked `@integration` and env-gated (`ERTIR_GGUF_PATH`, `ERTIR_MLX_MODEL`, `ERTIR_MLX_STREAM_MODEL`, `ERTIR_VLLM_CUDA`, …); they must skip cleanly when prerequisites are absent. Expert streaming's exactness check needs no model: `test_integration_mlx_expert_streaming.py` runs the server's `--selftest` on a tiny random MoE under mlx-lm's interpreter, and compares a real streamed model's reply with the fully loaded one when `ERTIR_MLX_STREAM_MODEL` names a cached MLX MoE checkpoint:
 
 ```sh
-THEYGENT_GGUF_PATH=/path/to/model.gguf \
-  uv run --package theygent-inference-plane pytest -m integration
+ERTIR_GGUF_PATH=/path/to/model.gguf \
+  uv run --package ertir-inference-plane pytest -m integration
 ```
 
 Two suites guard the plane boundary specifically: `tests/test_registry_persistence.py` and `tests/test_catalog_plane.py` fail if registry/catalog/downloader code grows a database import. See [Testing](./testing.md) for the repo-wide conventions.
@@ -232,7 +232,7 @@ Two suites guard the plane boundary specifically: `tests/test_registry_persisten
 
 - [Architecture overview](./architecture.md) — the two-plane split and why it is permanent
 - [Control plane](./control-plane.md) — the other side of the `/v1/*` seam
-- [IR and packages](./ir-and-packages.md) — `theygent_ir.registration`, the registration wire types
+- [IR and packages](./ir-and-packages.md) — `ertir_ir.registration`, the registration wire types
 - [Interface](./interface.md) — the SPA that talks to `/admin/*` directly from the browser
 - [Durable execution](./durable-execution.md) — the worker, another `/v1/*`-only consumer
 - [Deployment](./deployment.md) — desktop sidecar vs. cloud deployable, same code both ways

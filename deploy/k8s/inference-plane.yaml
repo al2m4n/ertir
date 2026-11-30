@@ -1,12 +1,12 @@
 # The inference plane — deliberately NOT horizontally scaled. An instance pins model weights
 # in memory and owns its local registry state; scale it vertically (resources below), or run
-# it OUTSIDE the cluster (a Metal/CUDA host) and point THEYGENT_INFERENCE_PLANE_URL in
-# theygent-config at that host instead of this Service.
+# it OUTSIDE the cluster (a Metal/CUDA host) and point ERTIR_INFERENCE_PLANE_URL in
+# ertir-config at that host instead of this Service.
 apiVersion: v1
 kind: Service
 metadata:
   name: inference-plane
-  namespace: theygent
+  namespace: ertir
   labels:
     app.kubernetes.io/name: inference-plane
 spec:
@@ -21,7 +21,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: inference-plane
-  namespace: theygent
+  namespace: ertir
   labels:
     app.kubernetes.io/name: inference-plane
 spec:
@@ -45,14 +45,14 @@ spec:
         fsGroup: 10001
       containers:
         - name: inference-plane
-          image: theygent/inference-plane:dev
+          image: ertir/inference-plane:dev
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8081
           envFrom:
             - configMapRef:
-                name: theygent-config
+                name: ertir-config
           volumeMounts:
             - name: data
               mountPath: /data

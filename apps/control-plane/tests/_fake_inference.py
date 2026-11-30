@@ -90,7 +90,7 @@ def _build_app(
     async def models() -> dict[str, object]:
         return {
             "object": "list",
-            "data": [{"id": "triage-fast", "object": "model", "owned_by": "theygent"}],
+            "data": [{"id": "triage-fast", "object": "model", "owned_by": "ertir"}],
         }
 
     # The audio data-plane endpoints (the control-plane's transcribe/speak nodes call
@@ -183,7 +183,7 @@ def _build_app(
     async def chat(request: Request):
         body = await request.json()
         # Prove the control-plane forwards the run-id header and the logical id verbatim.
-        captured["run_id_header"] = request.headers.get("x-theygent-run-id")
+        captured["run_id_header"] = request.headers.get("x-ertir-run-id")
         captured["model"] = body.get("model")
         # Capture the full messages array so session-replay tests can assert the prior
         # turns (in order) were prepended to the new input.

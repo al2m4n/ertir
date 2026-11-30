@@ -18,10 +18,10 @@ from dataclasses import dataclass, field
 
 import httpx
 import uvicorn
+from ertir_inference_plane.launcher import EngineHandle
+from ertir_ir import Capabilities, ManagedBinding
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
-from theygent_inference_plane.launcher import EngineHandle
-from theygent_ir import Capabilities, ManagedBinding
 
 # Deterministic completion; streamed as the two chunks below.
 FULL_MESSAGE = "hello world"

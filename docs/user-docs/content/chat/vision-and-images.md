@@ -70,14 +70,14 @@ Both image engines are command-line generators wrapped by a small bundled OpenAI
 
 | Engine | Backed by | Binary | Defaults |
 |---|---|---|---|
-| `(llamacpp, images.generation)` | stable-diffusion.cpp's `sd-cli` | `THEYGENT_SDCPP_BIN` or on `PATH` | 20 steps |
-| `(mlx, images.generation)` | `mflux-generate` (FLUX, Apple Silicon) | `THEYGENT_MFLUX_BIN` (e.g. `uv tool install mflux`) | 3 steps |
+| `(llamacpp, images.generation)` | stable-diffusion.cpp's `sd-cli` | `ERTIR_SDCPP_BIN` or on `PATH` | 20 steps |
+| `(mlx, images.generation)` | `mflux-generate` (FLUX, Apple Silicon) | `ERTIR_MFLUX_BIN` (e.g. `uv tool install mflux`) | 3 steps |
 
 `sd-cli` runs anywhere its binary exists; the FLUX path is Apple Silicon only. If the underlying CLI is missing, the model shows as not-ready on `GET /readyz` with an install hint rather than failing with a 500. See [the engines page](../models/engines.md) for the full matrix.
 
 ## Artifact storage
 
-Images (and audio) produced by **agents** are stored as local artifacts on the machine running the control plane, under `THEYGENT_ARTIFACT_DIR` (default: a `theygent-artifacts` folder in the system temp directory). Artifact ids look like `art_<ULID>`, and `GET /artifacts/{ref}` serves only stored `art_…` ids — passing anything else returns `400 invalid_artifact_ref`, and an unknown id returns `404 artifact_not_found`, so the route cannot read arbitrary files. The bytes are never journaled into run history or exported with telemetry, which is why a resumed durable run replays the reference instead of the image.
+Images (and audio) produced by **agents** are stored as local artifacts on the machine running the control plane, under `ERTIR_ARTIFACT_DIR` (default: a `ertir-artifacts` folder in the system temp directory). Artifact ids look like `art_<ULID>`, and `GET /artifacts/{ref}` serves only stored `art_…` ids — passing anything else returns `400 invalid_artifact_ref`, and an unknown id returns `404 artifact_not_found`, so the route cannot read arbitrary files. The bytes are never journaled into run history or exported with telemetry, which is why a resumed durable run replays the reference instead of the image.
 
 Direct image-**model** generation creates no artifact: the bytes come back inline and the reply renders straight from them.
 

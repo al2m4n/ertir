@@ -1,9 +1,9 @@
 // Editor work: handle roles + data/control connect rules, the http-tool connection
 // binding (id, never the secret), and the graph-level connections panel (secret write-only).
 
+import type { IRDocument } from "@ertir/ir-types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { IRDocument } from "@theygent/ir-types";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { connect, setHttpToolBinding } from "../src/adapter";

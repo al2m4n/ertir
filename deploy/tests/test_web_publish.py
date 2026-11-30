@@ -132,7 +132,7 @@ def test_the_stamped_site_still_resolves_every_reference(tmp_path: Path) -> None
     home = (site / "index.html").read_text()
     for asset in (
         "/styles.css",
-        "/assets/logo/theygent-lockup.svg",
+        "/assets/logo/ertir-lockup.svg",
         "https://ertir.dev/assets/og-image.png",
     ):
         assert f"{asset}?v=" in home, asset

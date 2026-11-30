@@ -10,8 +10,8 @@
 //   inference/models.json  the camelCase inference bundle
 //   artifacts/<ref>        raw artifact bytes, one file per exported ref
 
+import type { IRDocument } from "@ertir/ir-types";
 import type { QueryClient } from "@tanstack/react-query";
-import type { IRDocument } from "@theygent/ir-types";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import {
   ApiError,
@@ -133,7 +133,7 @@ function finishZip(
   for (const a of artifacts) files[`artifacts/${a.ref.ref}`] = a.bytes;
 
   const blob = new Blob([zipSync(files)], { type: "application/zip" });
-  const filename = `theygent-export-${new Date().toISOString().slice(0, 10)}.zip`;
+  const filename = `ertir-export-${new Date().toISOString().slice(0, 10)}.zip`;
   saveBlob(blob, filename);
   return { filename, blob, counts, notes };
 }
@@ -356,7 +356,7 @@ export async function parseImportFile(file: File): Promise<ImportPreview> {
   const control = readJson<ControlBundle>("control-plane.json");
   const inference = readJson<InferenceBundle>("inference/models.json");
   if (!control && !inference) {
-    throw new Error("The archive contains no theygent bundle (no control or inference part).");
+    throw new Error("The archive contains no Ertir bundle (no control or inference part).");
   }
 
   const typeByRef = new Map(

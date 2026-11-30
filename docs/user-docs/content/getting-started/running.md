@@ -77,12 +77,12 @@ Most agents run on the normal interactive path and need nothing beyond the three
 
 There are two ways to enable it:
 
-- **On your own machine:** set `THEYGENT_DURABLE=1` in your `.env` and restart. The control plane then runs the durable runtime in-process — no separate program.
-- **In a server or air-gapped deployment:** run the standalone worker, `uv run --package theygent-worker theygent-worker`. It is **not** started by `make up`.
+- **On your own machine:** set `ERTIR_DURABLE=1` in your `.env` and restart. The control plane then runs the durable runtime in-process — no separate program.
+- **In a server or air-gapped deployment:** run the standalone worker, `uv run --package ertir-worker ertir-worker`. It is **not** started by `make up`.
 
 The durable runtime keeps its bookkeeping in a separate `dbos` schema inside the same Postgres, and migrates it automatically — there is no extra migration step to remember.
 
-Without durable mode, running a durable-only agent returns a `durable_required` error (the interface shows a note telling you to set `THEYGENT_DURABLE=1`). See [Durable runs](../running/durable.md) for the full story.
+Without durable mode, running a durable-only agent returns a `durable_required` error (the interface shows a note telling you to set `ERTIR_DURABLE=1`). See [Durable runs](../running/durable.md) for the full story.
 
 ## Make targets at a glance
 

@@ -2,9 +2,9 @@
 // debounce-creates one; later divergences update it; flush saves immediately; publishing deletes
 // the draft and resets the baseline; a draft discarded elsewhere (404) is re-minted.
 
+import type { IRDocument } from "@ertir/ir-types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import type { IRDocument } from "@theygent/ir-types";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

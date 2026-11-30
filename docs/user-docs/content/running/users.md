@@ -18,7 +18,7 @@ curl -X POST http://localhost:8080/auth/setup \
   -d '{"username": "ada", "password": "correct-horse-battery", "display_name": "Ada"}'
 ```
 
-It returns `201` with `{"token": "tys_…", "user": {…}}` — you are already signed in. Once **any** account exists, setup is permanently closed: further calls return `409 setup_already_complete`.
+It returns `201` with `{"token": "ers_…", "user": {…}}` — you are already signed in. Once **any** account exists, setup is permanently closed: further calls return `409 setup_already_complete`.
 
 ## Signing in
 
@@ -27,7 +27,7 @@ Local accounts sign in with a username and password:
 - **Usernames are lowercase handles** — letters and digits, with `.` `_` `-` allowed after the first character. Sign-in is case-insensitive (`Ada` and `ada` are the same account); the display name is free text.
 - **Passwords are at least 8 characters** and are stored only as a memory-hard hash — never recoverable, by anyone.
 
-`POST /auth/login` returns `{token, user}`. The token is an opaque `tys_…` bearer that you present on every subsequent call as `Authorization: Bearer tys_…`; the server stores only its hash. A wrong password and an unknown username get one indistinguishable answer — `401 invalid_credentials` — while a disabled account is its own honest `403 account_disabled`.
+`POST /auth/login` returns `{token, user}`. The token is an opaque `ers_…` bearer that you present on every subsequent call as `Authorization: Bearer ers_…`; the server stores only its hash. A wrong password and an unknown username get one indistinguishable answer — `401 invalid_credentials` — while a disabled account is its own honest `403 account_disabled`.
 
 !!! note "Session lifetime"
     A sign-in lasts **168 hours (7 days)** by default. Admins change this with the `auth.session_ttl_hours` platform setting on the Settings page; the new value applies to sessions minted after the change — existing sessions keep the expiry they were issued with. **Sign out** (in the profile menu) revokes the presented session immediately.
@@ -78,12 +78,12 @@ An API key is a long-lived programmatic bearer — the recommended way for **you
 
 ```bash
 curl -X POST http://localhost:8080/auth/api-keys \
-  -H "Authorization: Bearer tys_your-session-token" \
+  -H "Authorization: Bearer ers_your-session-token" \
   -H "Content-Type: application/json" \
   -d '{"name": "deploy-script"}'
 ```
 
-The `201` response contains the raw `tyk_…` token **exactly once** — it is stored hashed and can never be shown again. Afterwards, only the key's first characters identify it in the list.
+The `201` response contains the raw `erk_…` token **exactly once** — it is stored hashed and can never be shown again. Afterwards, only the key's first characters identify it in the list.
 
 The rules that keep keys safe:
 
@@ -94,20 +94,20 @@ A key opens **both** the regular API surface and the unattended invoke endpoint.
 
 ```bash
 curl http://localhost:8080/agents \
-  -H "Authorization: Bearer tyk_your-api-key"
+  -H "Authorization: Bearer erk_your-api-key"
 ```
 
 Calling a published agent's [unattended invoke endpoint](triggers.md#token-invoke):
 
 ```bash
 curl -X POST http://localhost:8080/agents/agent.my-agent/invoke \
-  -H "Authorization: Bearer tyk_your-api-key" \
+  -H "Authorization: Bearer erk_your-api-key" \
   -H "Content-Type: application/json" \
   -d '{"input": "summarize today'\''s incidents"}'
 ```
 
 !!! note "What opens `/invoke`"
-    `POST /agents/{id}/invoke` accepts an API key **or** the per-deploy `THEYGENT_INVOKE_TOKEN` (see [Triggers](triggers.md#token-invoke)). Interactive `tys_…` session tokens deliberately do **not** open it — it is the unattended surface. With neither credential configured nor any key presented, the endpoint stays closed (`401`).
+    `POST /agents/{id}/invoke` accepts an API key **or** the per-deploy `ERTIR_INVOKE_TOKEN` (see [Triggers](triggers.md#token-invoke)). Interactive `ers_…` session tokens deliberately do **not** open it — it is the unattended surface. With neither credential configured nor any key presented, the endpoint stays closed (`401`).
 
 ## Single sign-on
 
@@ -121,7 +121,7 @@ A provider comes in two shapes:
 Common to both: `client_id`, a **client secret** (write-only — encrypted at rest, never echoed back; sending a new one rotates it in place), `scopes` (default `openid profile email`), and the provisioning policy below.
 
 !!! warning "Set a persistent secret key first"
-    The client secret is encrypted with `THEYGENT_SECRET_KEY`. If that variable is unset, the control plane falls back to an **ephemeral key that does not survive a restart** — so after the next restart the stored secret can no longer be decrypted and sign-in fails until you re-enter it. Set a stable [`THEYGENT_SECRET_KEY`](../reference/environment.md) *before* configuring a provider (generate one with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`).
+    The client secret is encrypted with `ERTIR_SECRET_KEY`. If that variable is unset, the control plane falls back to an **ephemeral key that does not survive a restart** — so after the next restart the stored secret can no longer be decrypted and sign-in fails until you re-enter it. Set a stable [`ERTIR_SECRET_KEY`](../reference/environment.md) *before* configuring a provider (generate one with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`).
 
 ### The redirect URL
 
@@ -131,7 +131,7 @@ When you register the app with your provider, the redirect / callback URL to ent
 http://localhost:8080/auth/oidc/callback
 ```
 
-— that is, `{control-plane}/auth/oidc/callback`. If your control plane is reached at a different address (a reverse proxy, a non-default bind), change it with the `auth.oidc_redirect_url` platform setting or pin it with the `THEYGENT_OIDC_REDIRECT_URL` [environment variable](../reference/environment.md).
+— that is, `{control-plane}/auth/oidc/callback`. If your control plane is reached at a different address (a reverse proxy, a non-default bind), change it with the `auth.oidc_redirect_url` platform setting or pin it with the `ERTIR_OIDC_REDIRECT_URL` [environment variable](../reference/environment.md).
 
 ### Worked example: an OIDC provider (Google-style)
 
@@ -140,7 +140,7 @@ http://localhost:8080/auth/oidc/callback
 
 ```bash
 curl -X POST http://localhost:8080/auth/providers \
-  -H "Authorization: Bearer tys_your-admin-session" \
+  -H "Authorization: Bearer ers_your-admin-session" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Google",
@@ -191,6 +191,6 @@ Deleting a provider removes the sign-in button and its stored secret; accounts c
 ## Related pages
 
 - [Triggers & webhooks](triggers.md) — the unattended entry points API keys open.
-- [Environment variables](../reference/environment.md) — `THEYGENT_OIDC_REDIRECT_URL`, `THEYGENT_INVOKE_TOKEN`.
+- [Environment variables](../reference/environment.md) — `ERTIR_OIDC_REDIRECT_URL`, `ERTIR_INVOKE_TOKEN`.
 - [Import & export](../import-export/index.md) — admin-only, like everything that moves the whole install.
 - [Runs & sessions](../concepts/runs-and-sessions.md) — the history that outlives accounts.

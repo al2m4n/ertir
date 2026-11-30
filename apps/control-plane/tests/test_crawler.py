@@ -16,17 +16,17 @@ import pytest
 from _fake_apify import SCHEMAS, FakeApify
 from _fake_inference import FakeInference
 from cryptography.fernet import Fernet
-from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
-from theygent_control_plane.crawlers import CrawlerCatalog
-from theygent_control_plane.crawlers.catalog import card, headline_price
-from theygent_control_plane.crawlers.schema import (
+from ertir_control_plane.app import create_app
+from ertir_control_plane.crawlers import CrawlerCatalog
+from ertir_control_plane.crawlers.catalog import card, headline_price
+from ertir_control_plane.crawlers.schema import (
     budget,
     build_run_input,
     convert,
     form_fields,
     model_parameters,
 )
+from fastapi.testclient import TestClient
 
 _RAG = SCHEMAS["apify~rag-web-browser"]
 _PLACES = SCHEMAS["compass~crawler-google-places"]
@@ -98,8 +98,8 @@ def test_model_values_are_reshaped_for_the_actor() -> None:
 
 def test_the_coercion_marker_never_reaches_the_model() -> None:
     schema = convert(_SITE).parameter_schema
-    assert "x-theygent-coerce" in json.dumps(schema)
-    assert "x-theygent-coerce" not in json.dumps(model_parameters(schema))
+    assert "x-ertir-coerce" in json.dumps(schema)
+    assert "x-ertir-coerce" not in json.dumps(model_parameters(schema))
 
 
 def test_budget_shares_the_characters_across_items() -> None:
@@ -509,14 +509,14 @@ def test_catalog_errors_are_named(
 
 async def _durable(pg_url: str, inference_url: str, ir: dict[str, Any], input_value: Any) -> Any:
     from _durable import reset_dbos_schema, save_agent
-    from theygent_control_plane import db
-    from theygent_control_plane.crawlers import CrawlerBackend
-    from theygent_control_plane.durable.runtime import DurableRuntime
-    from theygent_control_plane.mcp import McpManager
-    from theygent_control_plane.secrets import SecretStore
-    from theygent_control_plane.store import AgentStore, ConnectionStore, RunStore, TriggerStore
-    from theygent_control_plane.tool_resolve import DbConnectionResolver
-    from theygent_gateway_client import GatewayClient
+    from ertir_control_plane import db
+    from ertir_control_plane.crawlers import CrawlerBackend
+    from ertir_control_plane.durable.runtime import DurableRuntime
+    from ertir_control_plane.mcp import McpManager
+    from ertir_control_plane.secrets import SecretStore
+    from ertir_control_plane.store import AgentStore, ConnectionStore, RunStore, TriggerStore
+    from ertir_control_plane.tool_resolve import DbConnectionResolver
+    from ertir_gateway_client import GatewayClient
 
     await reset_dbos_schema(pg_url)
     engine = db.create_engine(pg_url)

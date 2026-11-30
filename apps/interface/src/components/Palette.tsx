@@ -7,7 +7,7 @@
 // Both the category set and the per-category items are derived from the registry; nothing is
 // hardcoded, so a new kind/type just appears.
 
-import { NODE_TYPE_LIST, type NodeTypeSpec } from "@theygent/ir-types";
+import { NODE_TYPE_LIST, type NodeTypeSpec } from "@ertir/ir-types";
 import { ChevronRight, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toneOf } from "../lib/categories";
@@ -185,7 +185,7 @@ export function Palette({ onAdd }: { onAdd?: (type: string) => void } = {}) {
                         type="button"
                         draggable
                         onDragStart={(e) => {
-                          e.dataTransfer.setData("application/theygent-node-type", spec.type);
+                          e.dataTransfer.setData("application/ertir-node-type", spec.type);
                           e.dataTransfer.effectAllowed = "move";
                         }}
                         onClick={() => onAdd?.(spec.type)}

@@ -1,14 +1,14 @@
 [project]
-name = "theygent-control-plane"
+name = "ertir-control-plane"
 version = "1.0.0"
-description = "theygent control-plane — the cockpit API. Owns a single run end to end over the inference HTTP seam."
+description = "Ertir control-plane — the cockpit API. Owns a single run end to end over the inference HTTP seam."
 requires-python = ">=3.12"
 license = { text = "Sustainable Use License 1.0; see LICENSE.md" }
 dependencies = [
-    "theygent-gateway-client",
+    "ertir-gateway-client",
     # The control-plane imports the Agent Graph IR — the walker validates + executes an IRDocument.
     # The IR package stays pure (no engine SDK).
-    "theygent-ir",
+    "ertir-ir",
     "fastapi>=0.110",
     "uvicorn[standard]>=0.29",
     "python-ulid>=2",
@@ -59,7 +59,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # Span export to the user's own collector (observability/otlp.py). Deliberately optional and
-# lazily imported — the in-UI waterfall reads theygent's own span store and needs none of this;
+# lazily imported — the in-UI waterfall reads Ertir's own span store and needs none of this;
 # the settings page's export section degrades to an honest "SDK not installed" without it.
 otlp = [
     "opentelemetry-sdk>=1.25",
@@ -67,14 +67,14 @@ otlp = [
 ]
 
 [project.scripts]
-theygent-control-plane = "theygent_control_plane.__main__:main"
+ertir-control-plane = "ertir_control_plane.__main__:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/theygent_control_plane"]
+packages = ["src/ertir_control_plane"]
 
 [dependency-groups]
 dev = [
@@ -90,5 +90,5 @@ dev = [
 ]
 
 [tool.uv.sources]
-theygent-gateway-client = { workspace = true }
-theygent-ir = { workspace = true }
+ertir-gateway-client = { workspace = true }
+ertir-ir = { workspace = true }

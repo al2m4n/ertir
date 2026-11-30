@@ -8,7 +8,7 @@ MLX underneath and would be a false green for the CUDA coupling this is meant to
 
 Run on a CUDA host::
 
-    THEYGENT_VLLM_CUDA=1 THEYGENT_VLLM_MODEL=Qwen/Qwen2.5-0.5B-Instruct \
+    ERTIR_VLLM_CUDA=1 ERTIR_VLLM_MODEL=Qwen/Qwen2.5-0.5B-Instruct \
         uv run pytest -m integration apps/inference-plane/tests/test_integration_vllm.py
 """
 
@@ -19,21 +19,19 @@ import shutil
 import socket
 
 import pytest
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.vllm_engine import VllmLauncher
 from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.vllm_engine import VllmLauncher
 
 pytestmark = pytest.mark.integration
 
-_VLLM_MODEL = os.environ.get("THEYGENT_VLLM_MODEL")
-_CUDA_PRESENT = (
-    shutil.which("nvidia-smi") is not None or os.environ.get("THEYGENT_VLLM_CUDA") == "1"
-)
+_VLLM_MODEL = os.environ.get("ERTIR_VLLM_MODEL")
+_CUDA_PRESENT = shutil.which("nvidia-smi") is not None or os.environ.get("ERTIR_VLLM_CUDA") == "1"
 _HAVE_VLLM = VllmLauncher().ready
 
 _skip = pytest.mark.skipif(
     not (_CUDA_PRESENT and _HAVE_VLLM and _VLLM_MODEL),
-    reason="UNVERIFIED: needs a real CUDA host with vLLM + THEYGENT_VLLM_MODEL",
+    reason="UNVERIFIED: needs a real CUDA host with vLLM + ERTIR_VLLM_MODEL",
 )
 
 

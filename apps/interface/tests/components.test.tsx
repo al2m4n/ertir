@@ -3,10 +3,10 @@
 // inspector (schema-driven config editing → valid IR mutations).
 
 import type { CompletionContext } from "@codemirror/autocomplete";
+import { NODE_TYPE_LIST } from "@ertir/ir-types";
+import type { IRDocument } from "@ertir/ir-types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { NODE_TYPE_LIST } from "@theygent/ir-types";
-import type { IRDocument } from "@theygent/ir-types";
 import { EditorView } from "@uiw/react-codemirror";
 import { type ReactNode, useState } from "react";
 import { IRCodeEditor, irCompletions } from "../src/components/IRCodeEditor";

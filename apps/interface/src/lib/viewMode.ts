@@ -7,7 +7,7 @@ import { useCallback, useState } from "react";
 
 export type ViewMode = "grid" | "list";
 
-const KEY_PREFIX = "theygent.view.";
+const KEY_PREFIX = "ertir.view.";
 
 function read(page: string, initial: ViewMode): ViewMode {
   try {

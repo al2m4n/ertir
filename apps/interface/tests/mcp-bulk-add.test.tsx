@@ -2,10 +2,10 @@
 // configured mcp_tool nodes wired into the target llm — the one-gesture path that replaces the
 // per-tool create → configure → drag cycle. Already-wired tools are shown but not re-addable.
 
+import type { IRDocument } from "@ertir/ir-types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { IRDocument } from "@theygent/ir-types";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

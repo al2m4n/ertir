@@ -8,7 +8,7 @@ import { type ReactNode, createContext, useContext, useEffect, useState } from "
 export type ThemePref = "dark" | "light" | "system";
 export type Resolved = "dark" | "light";
 
-const KEY = "theygent.theme";
+const KEY = "ertir.theme";
 
 function systemResolved(): Resolved {
   try {

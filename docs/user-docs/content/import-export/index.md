@@ -32,7 +32,7 @@ The Export card offers seven sections; each maps to a slice of your install:
 
 1. Open **Settings** from the sidebar and switch to the **Import / Export** tab.
 2. In the **Export** card, tick the sections you want — **All** is pre-selected. Ticking **Traces** pulls **Runs** along automatically (and unticking Runs drops Traces).
-3. Click **Export**. Your browser downloads one file, named like `theygent-export-2026-07-18.zip`.
+3. Click **Export**. Your browser downloads one file, named like `ertir-export-2026-07-18.zip`.
 
 If an artifact referenced by a trace no longer exists on disk, the export skips it and tells you in a toast — the zip still completes.
 
@@ -56,7 +56,7 @@ curl http://localhost:8081/admin/export -o models.json
 
 ## Importing
 
-1. In the **Import** card, click **Choose file…** and pick a theygent export zip — or a single exported agent `.json`.
+1. In the **Import** card, click **Choose file…** and pick a Ertir export zip — or a single exported agent `.json`.
 2. Read the **preview**: per-section counts plus prominent warnings — how many models will download weights from Hugging Face, how many connections will need credentials re-entered or re-authorized, which MCP servers need env values, which RAG sources need re-crawling or re-uploading, and the credential **names** the source inference plane had (values never travel — re-enter them on the target). **Nothing is written at this point.**
 3. Click **Import…** and confirm in the dialog.
 4. The report shows what was created, what was skipped, and every warning. Any model weight downloads the import kicked off appear as progress cards in the notification center (bottom-right), exactly like a catalog install.

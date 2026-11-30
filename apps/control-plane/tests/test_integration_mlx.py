@@ -9,11 +9,11 @@ register a tiny MLX model over its ``/admin`` surface, then drive ``/runs``.
 Skipped by default (``-m 'not integration'``) and skips clean when prerequisites are
 absent. Run (Apple Silicon)::
 
-    THEYGENT_MLX_MODEL=mlx-community/Qwen2.5-0.5B-Instruct-4bit \
-        uv run --package theygent-control-plane pytest -m integration \
+    ERTIR_MLX_MODEL=mlx-community/Qwen2.5-0.5B-Instruct-4bit \
+        uv run --package ertir-control-plane pytest -m integration \
         apps/control-plane/tests/test_integration_mlx.py
 
-Prereqs: ``mlx_lm.server`` resolvable (PATH or ``THEYGENT_MLX_BIN``) + the model cached.
+Prereqs: ``mlx_lm.server`` resolvable (PATH or ``ERTIR_MLX_BIN``) + the model cached.
 """
 
 from __future__ import annotations
@@ -36,14 +36,14 @@ from _db import fetch_messages, truncate
 from _http import ThreadedHTTP
 from alembic import command
 from alembic.config import Config
+from ertir_control_plane.app import create_app
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
 from ulid import ULID
 
 pytestmark = pytest.mark.integration
 
-_MLX_MODEL = os.environ.get("THEYGENT_MLX_MODEL")
-_HAVE_MLX = bool(shutil.which("mlx_lm.server") or os.environ.get("THEYGENT_MLX_BIN"))
+_MLX_MODEL = os.environ.get("ERTIR_MLX_MODEL")
+_HAVE_MLX = bool(shutil.which("mlx_lm.server") or os.environ.get("ERTIR_MLX_BIN"))
 _HAVE_NPX = bool(shutil.which("npx"))
 # The real cross-process proof now includes real Postgres. On the macOS MLX job (no
 # Docker, so no testcontainers) the DB comes from a brew-installed PG via DATABASE_URL.
@@ -51,7 +51,7 @@ _DATABASE_URL = os.environ.get("DATABASE_URL")
 
 _skip = pytest.mark.skipif(
     not _MLX_MODEL or not _HAVE_MLX or not _DATABASE_URL,
-    reason=("needs THEYGENT_MLX_MODEL, mlx_lm.server on PATH/THEYGENT_MLX_BIN, and DATABASE_URL"),
+    reason=("needs ERTIR_MLX_MODEL, mlx_lm.server on PATH/ERTIR_MLX_BIN, and DATABASE_URL"),
 )
 
 
@@ -100,11 +100,11 @@ def test_runs_against_real_mlx_subprocess() -> None:
     base = f"http://127.0.0.1:{port}"
     env = {
         **os.environ,
-        "THEYGENT_INFERENCE_PLANE_PORT": str(port),
-        "THEYGENT_INFERENCE_PLANE_HOST": "127.0.0.1",
+        "ERTIR_INFERENCE_PLANE_PORT": str(port),
+        "ERTIR_INFERENCE_PLANE_HOST": "127.0.0.1",
     }
     proc = subprocess.Popen(
-        [sys.executable, "-m", "theygent_inference_plane"],
+        [sys.executable, "-m", "ertir_inference_plane"],
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -166,11 +166,11 @@ def _real_inference_plane():
     base = f"http://127.0.0.1:{port}"
     env = {
         **os.environ,
-        "THEYGENT_INFERENCE_PLANE_PORT": str(port),
-        "THEYGENT_INFERENCE_PLANE_HOST": "127.0.0.1",
+        "ERTIR_INFERENCE_PLANE_PORT": str(port),
+        "ERTIR_INFERENCE_PLANE_HOST": "127.0.0.1",
     }
     proc = subprocess.Popen(
-        [sys.executable, "-m", "theygent_inference_plane"],
+        [sys.executable, "-m", "ertir_inference_plane"],
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -554,7 +554,7 @@ def _fs_agent_ir(read_tool: str) -> dict:
 
 @pytest.mark.skipif(
     not _HAVE_NPX or not _MLX_MODEL or not _HAVE_MLX or not _DATABASE_URL,
-    reason="needs npx, THEYGENT_MLX_MODEL, mlx_lm.server, and DATABASE_URL",
+    reason="needs npx, ERTIR_MLX_MODEL, mlx_lm.server, and DATABASE_URL",
 )
 def test_agent_reads_file_via_real_mcp_and_mlx() -> None:
     # A real agent reads a real file through the official filesystem MCP server, then a real MLX
@@ -723,7 +723,7 @@ def _fs_qa_agent_ir(read_tool: str) -> dict:
 
 @pytest.mark.skipif(
     not _HAVE_NPX or not _MLX_MODEL or not _HAVE_MLX or not _DATABASE_URL,
-    reason="needs npx, THEYGENT_MLX_MODEL, mlx_lm.server, and DATABASE_URL",
+    reason="needs npx, ERTIR_MLX_MODEL, mlx_lm.server, and DATABASE_URL",
 )
 def test_multi_input_file_and_question_against_real_mcp_and_mlx() -> None:
     # A graph reads a file on one in-port AND takes a question on another, composes BOTH into one
@@ -782,7 +782,7 @@ def test_multi_input_file_and_question_against_real_mcp_and_mlx() -> None:
 
 @pytest.mark.skipif(
     not _HAVE_NPX or not _MLX_MODEL or not _HAVE_MLX or not _DATABASE_URL,
-    reason="needs npx, THEYGENT_MLX_MODEL, mlx_lm.server, and DATABASE_URL",
+    reason="needs npx, ERTIR_MLX_MODEL, mlx_lm.server, and DATABASE_URL",
 )
 def test_save_agent_then_invoke_by_id_across_restart() -> None:
     # Save the multi-input file+question agent under a name, invoke it BY ID (never pasting the IR),

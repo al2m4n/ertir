@@ -22,8 +22,8 @@ from _ir import (
     router_multi_inport_ir,
     two_input_llm_ir,
 )
+from ertir_control_plane.walker import _PortInputs, _render_template, _resolve_ref
 from fastapi.testclient import TestClient
-from theygent_control_plane.walker import _PortInputs, _render_template, _resolve_ref
 
 
 def _run(client: TestClient, ir: dict, *, input_: str = "go") -> dict:
@@ -109,7 +109,7 @@ def test_multi_input_node_executes_exactly_once(
     # Topological-order regression: a node with two in-ports executes ONCE, after both producers —
     # multi-input is one node waiting on several producers, not concurrency.
     ir = two_input_llm_ir("$in.file / $in.question", file_value="a", question_value="b")
-    with caplog.at_level(logging.INFO, logger="theygent.control_plane.walker"):
+    with caplog.at_level(logging.INFO, logger="ertir.control_plane.walker"):
         body = _run(client, ir)
     assert body["status"] == "completed"
     ran = [

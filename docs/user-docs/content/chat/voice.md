@@ -72,8 +72,8 @@ Voice needs two kinds of engine, and Ertir forces a specific split for each:
 
 | Job | Engine | Binary | Notes |
 |---|---|---|---|
-| Speech-to-text (`audio.transcription`) | whisper.cpp's `whisper-server`, under the `(llamacpp, audio.transcription)` slot | `THEYGENT_WHISPERCPP_BIN` or on `PATH` (`brew install whisper-cpp`) | Needs whisper's native `ggml-*.bin` weights — a llama-style GGUF conversion will not load. With `ffmpeg` installed it transcodes browser webm/opus recordings; without it, only WAV works. |
-| Text-to-speech (`audio.speech`) | `mlx_audio.server`, under `(mlx, audio.speech)` | `THEYGENT_MLX_AUDIO_BIN` | Apple Silicon only; loads the voice model per request. |
+| Speech-to-text (`audio.transcription`) | whisper.cpp's `whisper-server`, under the `(llamacpp, audio.transcription)` slot | `ERTIR_WHISPERCPP_BIN` or on `PATH` (`brew install whisper-cpp`) | Needs whisper's native `ggml-*.bin` weights — a llama-style GGUF conversion will not load. With `ffmpeg` installed it transcodes browser webm/opus recordings; without it, only WAV works. |
+| Text-to-speech (`audio.speech`) | `mlx_audio.server`, under `(mlx, audio.speech)` | `ERTIR_MLX_AUDIO_BIN` | Apple Silicon only; loads the voice model per request. |
 
 There is **no** MLX transcription slot and **no** llama.cpp speech slot: transcription is whisper.cpp only, and speech is Apple-Silicon MLX only. Install both local servers with `make engines`, or point the env vars at binaries you already have. See [the engines page](../models/engines.md) for the full engine matrix, and [installing models](../models/installing.md) to add the actual weights.
 
@@ -81,7 +81,7 @@ If a required engine binary is missing, the model returns a clear `503 engine_un
 
 ## Where the audio lives
 
-Audio from **voice agents** — both your recorded input and the spoken output — is stored as local artifacts on the machine running the control plane, under `THEYGENT_ARTIFACT_DIR` (default: a `theygent-artifacts` folder in the system temp directory). Artifact ids look like `art_<ULID>`. The `GET /artifacts/{ref}` route serves only stored `art_…` ids, so it cannot be used to read arbitrary files. The bytes are never written into run history or exported with telemetry, which is why a durable run that resumes after a crash simply replays the reference.
+Audio from **voice agents** — both your recorded input and the spoken output — is stored as local artifacts on the machine running the control plane, under `ERTIR_ARTIFACT_DIR` (default: a `ertir-artifacts` folder in the system temp directory). Artifact ids look like `art_<ULID>`. The `GET /artifacts/{ref}` route serves only stored `art_…` ids, so it cannot be used to read arbitrary files. The bytes are never written into run history or exported with telemetry, which is why a durable run that resumes after a crash simply replays the reference.
 
 Direct voice **model** chats create no artifacts: a transcript is plain text, and text-to-speech audio plays from the bytes the request returned.
 

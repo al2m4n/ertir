@@ -8,7 +8,7 @@
 #
 # Bring up with `make otel-up`, point the control plane at http://127.0.0.1:4318/v1/traces
 # (Settings → Telemetry → OTLP export), then open http://localhost:3000.
-name: theygent-otel
+name: ertir-otel
 
 services:
   otel-collector:
@@ -17,7 +17,7 @@ services:
     volumes:
       - ./otel-collector.yaml:/etc/otelcol/config.yaml:ro
     ports:
-      - "4318:4318" # OTLP/HTTP — what theygent's exporter speaks
+      - "4318:4318" # OTLP/HTTP — what Ertir's exporter speaks
       - "4317:4317" # OTLP/gRPC — for anything else on this machine
     depends_on:
       - tempo

@@ -15,11 +15,11 @@ import pytest
 from _durable import BlockingInference, reset_dbos_schema, save_agent
 from _fake_inference import FakeInference
 from _ir import _doc, _edge, _node, llm_ir, trivial_ir
-from theygent_control_plane import db
-from theygent_control_plane.durable.runtime import DurableRuntime
-from theygent_control_plane.mcp import McpManager
-from theygent_control_plane.observability import NodeIoStore, TraceStore, now_ns
-from theygent_control_plane.store import AgentStore, RunStore, TriggerStore
+from ertir_control_plane import db
+from ertir_control_plane.durable.runtime import DurableRuntime
+from ertir_control_plane.mcp import McpManager
+from ertir_control_plane.observability import NodeIoStore, TraceStore, now_ns
+from ertir_control_plane.store import AgentStore, RunStore, TriggerStore
 
 
 def _set_executor(executor_id: str) -> None:
@@ -46,7 +46,7 @@ def _ensure_dbos_destroyed() -> Iterator[None]:
 def _build_runtime(
     pg_url: str, fake_url: str, agents: AgentStore, sm
 ) -> tuple[DurableRuntime, object]:
-    from theygent_gateway_client import GatewayClient
+    from ertir_gateway_client import GatewayClient
 
     gw = GatewayClient(fake_url, max_retries=0)
     rt = DurableRuntime(

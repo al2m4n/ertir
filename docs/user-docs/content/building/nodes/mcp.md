@@ -71,7 +71,7 @@ Two things make MCP capabilities especially convenient:
 - **Error contract.** A tool-level error the server reports, an unknown tool name, or a connection failure all bind the node's `err` port; the run continues. A tool error is structured output, not a run failure.
 - **Reconnect once, then fail honestly.** On a transport failure the manager retries the connection once; if it still fails, the node binds `err`.
 - **Lazy connect and reuse.** A server connects on first use and stays connected for the control plane's lifetime (there is no idle-timeout teardown — server processes are cheap). **Warm** pre-connects; **Close** tears the connection down but keeps the registration.
-- **Per-call timeout.** A single tool call is capped at 120 seconds by default, tunable with `THEYGENT_MCP_CALL_TIMEOUT_S` (see the [environment reference](../../reference/environment.md)).
+- **Per-call timeout.** A single tool call is capped at 120 seconds by default, tunable with `ERTIR_MCP_CALL_TIMEOUT_S` (see the [environment reference](../../reference/environment.md)).
 - **Wrong node type.** A plain `tool` node pointing at an MCP binding is rejected up front (`tool_binding_mismatch`) — use an `mcp_tool` node instead.
 
 ## Worked example — a filesystem tool as a capability

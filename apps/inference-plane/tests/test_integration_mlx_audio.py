@@ -5,11 +5,11 @@ The (mlx, audio.speech) slot is "supported" only because this runs green: the re
 synthesizes real audio through the OpenAI route. Skipped by default (``-m 'not integration'``)
 and skips clean when the prereqs are absent. Run::
 
-    THEYGENT_TTS_MODEL=mlx-community/Kokoro-82M-bf16 \
-        uv run --package theygent-inference-plane pytest -m integration \
+    ERTIR_TTS_MODEL=mlx-community/Kokoro-82M-bf16 \
+        uv run --package ertir-inference-plane pytest -m integration \
         apps/inference-plane/tests/test_integration_mlx_audio.py
 
-Prereqs: ``mlx_audio.server`` resolvable (PATH / THEYGENT_MLX_AUDIO_BIN / importable module) with
+Prereqs: ``mlx_audio.server`` resolvable (PATH / ERTIR_MLX_AUDIO_BIN / importable module) with
 its server extras installed, + a speech model reference (first run downloads it).
 """
 
@@ -18,19 +18,19 @@ from __future__ import annotations
 import os
 
 import pytest
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.launcher import MlxAudioLauncher
 from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.launcher import MlxAudioLauncher
 
 pytestmark = pytest.mark.integration
 
-_TTS_MODEL = os.environ.get("THEYGENT_TTS_MODEL")
+_TTS_MODEL = os.environ.get("ERTIR_TTS_MODEL")
 _HAVE_SERVER = MlxAudioLauncher().ready
 
 _skip = pytest.mark.skipif(
     not _TTS_MODEL or not _HAVE_SERVER,
-    reason="needs THEYGENT_TTS_MODEL (a speech model ref, e.g. an mlx-community Kokoro repo) + "
-    "mlx_audio.server resolvable (PATH/THEYGENT_MLX_AUDIO_BIN)",
+    reason="needs ERTIR_TTS_MODEL (a speech model ref, e.g. an mlx-community Kokoro repo) + "
+    "mlx_audio.server resolvable (PATH/ERTIR_MLX_AUDIO_BIN)",
 )
 
 
@@ -47,7 +47,7 @@ def test_real_mlx_audio_speech() -> None:
                 "source": "hf",
                 "model": _TTS_MODEL,
                 "modality": "audio.speech",
-                "params": {"voice": os.environ.get("THEYGENT_TTS_VOICE", "af_heart")},
+                "params": {"voice": os.environ.get("ERTIR_TTS_VOICE", "af_heart")},
             },
         )
 

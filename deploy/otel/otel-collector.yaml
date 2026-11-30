@@ -1,6 +1,6 @@
 # Collector pipeline for the sample stack: receive OTLP, batch, forward to Tempo.
 # The debug exporter prints a line per span so `make otel-logs` shows spans ARRIVING —
-# the honest middle checkpoint between "theygent says exported" and "Grafana shows it".
+# the honest middle checkpoint between "Ertir says exported" and "Grafana shows it".
 receivers:
   otlp:
     protocols:

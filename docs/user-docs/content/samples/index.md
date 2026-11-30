@@ -46,7 +46,7 @@ you typed (so don't paste sensitive data into the question itself).
 
 !!! note "The demo database"
     The installer writes a deterministic SQLite file (8 customers, 20 orders) under the
-    control plane's artifact directory (`THEYGENT_ARTIFACT_DIR`). Reinstalling never overwrites
+    control plane's artifact directory (`ERTIR_ARTIFACT_DIR`). Reinstalling never overwrites
     it. The stdio server needs `uvx` on the control plane's machine — the Docker images ship it.
 
 ### Expense approver — human in the loop
@@ -62,7 +62,7 @@ times out after **24 hours** (`timeout: 86400`, `onTimeout: "fail"`) — raise i
 `timeout` to `null` to wait forever, if your approvals take longer.
 
 !!! warning "Needs the durable runtime"
-    Human nodes run only on the durable runtime — start the stack with `THEYGENT_DURABLE=1`
+    Human nodes run only on the durable runtime — start the stack with `ERTIR_DURABLE=1`
     (the Kubernetes deploy enables it by default) and use **Run durably**. See
     [Durable runs](../running/durable.md) and
     [Human-in-the-loop](../running/human-in-the-loop.md) for the resume flow.

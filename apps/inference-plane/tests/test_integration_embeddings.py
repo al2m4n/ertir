@@ -5,11 +5,11 @@ llama.cpp is the "one binary, many modalities via flags" engine: the SAME ``llam
 because this runs green — skipped by default (``-m 'not integration'``) and skips clean when the
 prereqs are absent. Run::
 
-    THEYGENT_LLAMACPP_EMBED_GGUF=/path/nomic-embed-text-v1.5.Q4_K_M.gguf \
-        uv run --package theygent-inference-plane pytest -m integration \
+    ERTIR_LLAMACPP_EMBED_GGUF=/path/nomic-embed-text-v1.5.Q4_K_M.gguf \
+        uv run --package ertir-inference-plane pytest -m integration \
         apps/inference-plane/tests/test_integration_embeddings.py
 
-Prereqs: ``llama-server`` resolvable (PATH or THEYGENT_LLAMACPP_BIN) + a local embedding GGUF.
+Prereqs: ``llama-server`` resolvable (PATH or ERTIR_LLAMACPP_BIN) + a local embedding GGUF.
 """
 
 from __future__ import annotations
@@ -17,19 +17,19 @@ from __future__ import annotations
 import os
 
 import pytest
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.launcher import LlamaCppLauncher
 from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.launcher import LlamaCppLauncher
 
 pytestmark = pytest.mark.integration
 
-_EMBED_GGUF = os.environ.get("THEYGENT_LLAMACPP_EMBED_GGUF")
+_EMBED_GGUF = os.environ.get("ERTIR_LLAMACPP_EMBED_GGUF")
 _HAVE_LLAMA = LlamaCppLauncher().ready
 
 _skip = pytest.mark.skipif(
     not _EMBED_GGUF or not _HAVE_LLAMA,
-    reason="needs THEYGENT_LLAMACPP_EMBED_GGUF (an embedding GGUF) + llama-server on "
-    "PATH/THEYGENT_LLAMACPP_BIN",
+    reason="needs ERTIR_LLAMACPP_EMBED_GGUF (an embedding GGUF) + llama-server on "
+    "PATH/ERTIR_LLAMACPP_BIN",
 )
 
 
@@ -60,8 +60,8 @@ def test_real_llamacpp_embeddings() -> None:
         vec = data["data"][0]["embedding"]
         assert isinstance(vec, list)
         # Shape, not just presence: nomic-embed-text-v1.5 is a 768-dim model. (Override the env-var
-        # default via THEYGENT_EMBED_DIM for a different model.)
-        expected_dim = int(os.environ.get("THEYGENT_EMBED_DIM", "768"))
+        # default via ERTIR_EMBED_DIM for a different model.)
+        expected_dim = int(os.environ.get("ERTIR_EMBED_DIM", "768"))
         assert len(vec) == expected_dim, f"expected {expected_dim}-dim vector, got {len(vec)}"
         assert all(isinstance(x, (int, float)) for x in vec)
         assert app.state.manager.spawn_count == 1

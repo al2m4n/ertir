@@ -37,13 +37,13 @@ from _durable import (
 )
 from _fake_inference import FULL_MESSAGE, FakeInference
 from _ir import _doc, _edge, _node, trivial_ir, vision_llm_ir
+from ertir_control_plane import db
+from ertir_control_plane.app import create_app
+from ertir_control_plane.durable.runtime import DurableRuntime, _schedule_name
+from ertir_control_plane.mcp import McpManager
+from ertir_control_plane.store import AgentStore, RunStore, TriggerStore
+from ertir_ir import content_hash, parse_document
 from fastapi.testclient import TestClient
-from theygent_control_plane import db
-from theygent_control_plane.app import create_app
-from theygent_control_plane.durable.runtime import DurableRuntime, _schedule_name
-from theygent_control_plane.mcp import McpManager
-from theygent_control_plane.store import AgentStore, RunStore, TriggerStore
-from theygent_ir import content_hash, parse_document
 
 TOKEN = "durable-token"
 
@@ -95,7 +95,7 @@ def _two_step_ir(agent_id: str) -> dict:
 
 
 def _build_runtime(pg_url: str, fake_url: str, agents: AgentStore, triggers: TriggerStore, sm):
-    from theygent_gateway_client import GatewayClient
+    from ertir_gateway_client import GatewayClient
 
     gw = GatewayClient(fake_url, max_retries=0)
     rt = DurableRuntime(
@@ -116,7 +116,7 @@ def _build_runtime(pg_url: str, fake_url: str, agents: AgentStore, triggers: Tri
 
 async def test_durable_run_matches_the_walker(pg_url: str) -> None:
     # The same saved agent produces the same final output + Run record through the durable
-    # theygent_run as through the interactive walker (/graphs/runs) — proof the compiler re-targets
+    # ertir_run as through the interactive walker (/graphs/runs) — proof the compiler re-targets
     # lowering ONLY (the one rule: the IR seam is untouched; parity is structural).
     await reset_dbos_schema(pg_url)
     ir = trivial_ir()
@@ -172,7 +172,7 @@ async def test_durable_tool_loop_runs_to_a_final_answer(pg_url: str) -> None:
     # An llm with tools runs its bounded tool loop on the DURABLE runtime — each model
     # turn is a journaled `_llm_step`, each tool call a journaled step (`_durable_tool_call`).
     # The scripted fake calls `echo` once, then answers; the durable run completes with the
-    # post-tool answer. Same primitives as the interactive loop, here through theygent_run.
+    # post-tool answer. Same primitives as the interactive loop, here through ertir_run.
     await reset_dbos_schema(pg_url)
     ir = trivial_ir()
     ir["id"] = "agt_tool_loop"
@@ -208,7 +208,7 @@ async def test_durable_wired_capability_tool_then_answers(pg_url: str) -> None:
     # A tool node wired to the llm's `tools` port (NO config.tools) is callable on the
     # DURABLE runtime too — the model calls it by NODE id, `_durable_tool_call` resolves the binding
     # from the node's inline config and journals each step. Same primitives as the interactive
-    # wired-tool path (test_tool_wiring.py), here through theygent_run.
+    # wired-tool path (test_tool_wiring.py), here through ertir_run.
     await reset_dbos_schema(pg_url)
     ir = trivial_ir()
     ir["id"] = "agt_wired_capability"
@@ -560,13 +560,11 @@ def _agent_ir(prompt: str = "$in", agent_id: str = "agt_sched") -> dict:
 
 async def _fire_schedule(tid: str):
     # Fire a schedule deterministically (no cron wait): start the scheduled workflow directly. This
-    # is exactly what a DBOS cron tick invokes — theygent_scheduled_fire(scheduled_time, tid).
+    # is exactly what a DBOS cron tick invokes — ertir_scheduled_fire(scheduled_time, tid).
     from dbos import DBOS
-    from theygent_control_plane.durable.compiler import theygent_scheduled_fire
+    from ertir_control_plane.durable.compiler import ertir_scheduled_fire
 
-    h = await DBOS.start_workflow_async(
-        theygent_scheduled_fire, datetime(2026, 1, 1, tzinfo=UTC), tid
-    )
+    h = await DBOS.start_workflow_async(ertir_scheduled_fire, datetime(2026, 1, 1, tzinfo=UTC), tid)
     await h.get_result()
 
 
@@ -619,7 +617,7 @@ async def test_schedule_runs_via_dbos_and_disable_removes_it(pg_url: str) -> Non
 
 
 async def test_schedule_persists_and_reconciles_across_restart(pg_url: str) -> None:
-    # The schedule lives in theygent's `trigger` table (the frozen source of truth). A fresh
+    # The schedule lives in Ertir's `trigger` table (the frozen source of truth). A fresh
     # control-plane reconciles DBOS schedules to the enabled triggers on boot — so a schedule
     # registered by one instance is re-established (and still fires) by a restarted one.
     await reset_dbos_schema(pg_url)
@@ -710,7 +708,7 @@ async def test_webhook_fires_durably_with_lineage(pg_url: str) -> None:
                 resp = await ac.post(
                     f"/hooks/{tid}",
                     content=raw,
-                    headers={"X-TheYgent-Signature": sig, "Content-Type": "application/json"},
+                    headers={"X-Ertir-Signature": sig, "Content-Type": "application/json"},
                 )
                 assert resp.status_code == 202, resp.text
                 body = resp.json()
@@ -736,8 +734,8 @@ def test_alembic_and_dbos_schemas_coexist_and_roundtrip(_: int) -> None:
     import psycopg
     from alembic import command
     from alembic.config import Config
-    from theygent_control_plane.durable import run_dbos_migrations
-    from theygent_control_plane.durable.config import to_dbos_url
+    from ertir_control_plane.durable import run_dbos_migrations
+    from ertir_control_plane.durable.config import to_dbos_url
 
     try:
         # pgvector image: the migration chain includes CREATE EXTENSION vector (retrieval).

@@ -2,7 +2,7 @@
 # only globs apps/* and packages/*). Keeps the docs toolchain and its lock isolated from
 # the application dependency graph.
 [project]
-name = "theygent-user-docs"
+name = "ertir-user-docs"
 version = "1.0.0"
 description = "Ertir user documentation site (MkDocs Material, versioned with mike)"
 license = { text = "Sustainable Use License 1.0; see LICENSE.md" }

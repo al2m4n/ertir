@@ -44,12 +44,12 @@ afterEach(() => {
 describe("endpoint overrides", () => {
   it("persists to localStorage with the trailing slash stripped, and clears on null", () => {
     setEndpointOverride("control", "http://other-host:9999/");
-    expect(localStorage.getItem("theygent.url.control")).toBe("http://other-host:9999");
+    expect(localStorage.getItem("ertir.url.control")).toBe("http://other-host:9999");
     expect(getEndpointOverrides().control).toBe("http://other-host:9999");
     expect(controlPlaneUrl()).toBe("http://other-host:9999");
 
     setEndpointOverride("control", null);
-    expect(localStorage.getItem("theygent.url.control")).toBeNull();
+    expect(localStorage.getItem("ertir.url.control")).toBeNull();
     expect(getEndpointOverrides().control).toBeNull();
     expect(controlPlaneUrl()).toBe(CONTROL_PLANE_URL);
   });

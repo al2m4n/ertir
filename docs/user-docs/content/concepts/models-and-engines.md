@@ -44,7 +44,7 @@ For a managed engine, the **source** is orthogonal to the binding — it says wh
 
 Binding and source are independent: the same GGUF file on disk (`source: local-path`) or pulled from Hugging Face (`source: hf`) both run under `binding: llamacpp`. A `url` source is not the same as the `openai-compatible` binding — a source points at *weights an engine loads*, while `openai-compatible` points at *a server that already runs the model*. Reachable (`openai-compatible`) registrations have no source at all; they carry a base URL instead.
 
-Weights downloaded from Hugging Face land under `~/.theygent/inference/models/` on your machine. See [Installing models](../models/installing.md) for the browse-and-install flow.
+Weights downloaded from Hugging Face land under `~/.ertir/inference/models/` on your machine. See [Installing models](../models/installing.md) for the browse-and-install flow.
 
 ## Modalities: what a model does
 

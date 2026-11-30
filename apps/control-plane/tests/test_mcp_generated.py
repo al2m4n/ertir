@@ -30,8 +30,7 @@ from typing import Any
 
 import httpx
 import pytest
-from graphql import build_schema, graphql_sync
-from theygent_control_plane.mcp import (
+from ertir_control_plane.mcp import (
     HttpMcpClient,
     McpConnectionError,
     McpManager,
@@ -39,14 +38,15 @@ from theygent_control_plane.mcp import (
     SseMcpClient,
     StdioMcpClient,
 )
-from theygent_control_plane.mcp.factory import build_client_factory
-from theygent_control_plane.mcp.generated import (
+from ertir_control_plane.mcp.factory import build_client_factory
+from ertir_control_plane.mcp.generated import (
     GeneratedMcpClient,
     GeneratedServerError,
     build_graphql_server,
     build_openapi_server,
     preview_tools,
 )
+from graphql import build_schema, graphql_sync
 
 # ── the OpenAPI upstream: a tiny 3.1 spec + a mock transport that implements it ───────────────
 

@@ -105,7 +105,7 @@ function bundleZipFile(): File {
     "control-plane.json": strToU8(JSON.stringify(control)),
     "inference/models.json": strToU8(JSON.stringify(inference)),
   });
-  return new File([zipped.slice()], "theygent-export-2026-07-18.zip", {
+  return new File([zipped.slice()], "ertir-export-2026-07-18.zip", {
     type: "application/zip",
   });
 }
@@ -153,7 +153,7 @@ describe("Import / Export tab", () => {
     );
     expect(mocks.exportInferenceBundle).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(downloads).toHaveLength(1));
-    expect(downloads[0]).toMatch(/^theygent-export-\d{4}-\d{2}-\d{2}\.zip$/);
+    expect(downloads[0]).toMatch(/^ertir-export-\d{4}-\d{2}-\d{2}\.zip$/);
   });
 
   it("All unchecks everything; checking Traces auto-checks Runs", async () => {

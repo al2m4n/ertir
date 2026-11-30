@@ -252,8 +252,8 @@ function ImportCard() {
     <Card className="p-4">
       <SectionHeading>Import</SectionHeading>
       <p className="mt-1 text-xs text-muted-foreground">
-        Pick a theygent export zip, or a single exported agent .json. You get a preview first —
-        nothing is written until you confirm. Existing entities with matching ids are kept, never
+        Pick a Ertir export zip, or a single exported agent .json. You get a preview first — nothing
+        is written until you confirm. Existing entities with matching ids are kept, never
         overwritten.
       </p>
       <input

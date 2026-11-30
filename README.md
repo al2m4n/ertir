@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="apps/web/assets/logo/theygent-lockup-dark.svg">
-    <img src="apps/web/assets/logo/theygent-lockup.svg" alt="Ertir" width="260">
+    <source media="(prefers-color-scheme: dark)" srcset="apps/web/assets/logo/ertir-lockup-dark.svg">
+    <img src="apps/web/assets/logo/ertir-lockup.svg" alt="Ertir" width="260">
   </picture>
 </div>
 
@@ -9,8 +9,8 @@
 > **Ertir is the new name of TheYgent.** Same project, same code, same license. The website
 > is now [ertir.dev](https://ertir.dev) and the docs are at [docs.ertir.dev](https://docs.ertir.dev).
 > The repository is `al2m4n/ertir`, and GitHub redirects the old `al2m4n/TheYgent` links.
-> Technical names (`THEYGENT_*` variables, the `~/.theygent` folder) are unchanged, so
-> existing installs keep working. [What changed and what didn't](https://docs.ertir.dev/latest/name-change/).
+> Since version 4.0.0 the technical names say Ertir too (`ERTIR_*` variables, the `~/.ertir`
+> folder, `ertir_*` packages). [What changed and how to upgrade](https://docs.ertir.dev/latest/name-change/).
 
 <p align="center"><strong>Build agents on a canvas. Run them where you point.</strong></p>
 
@@ -164,7 +164,7 @@ make docker-down       # stop (data volumes survive; `docker compose down -v` dr
 The containerized inference plane bundles a CPU llama.cpp build (chat, embeddings, vision).
 MLX is Apple-Silicon-bare-metal only — to keep local MLX inference, run the inference plane
 on the host and overlay `docker-compose.host-inference.yml` (see that file's header). The
-standalone durable worker is opt-in: `THEYGENT_DURABLE=1 docker compose --profile worker up -d`.
+standalone durable worker is opt-in: `ERTIR_DURABLE=1 docker compose --profile worker up -d`.
 JS-rendered crawling for retrieval sources (`render_js`) needs a browser baked into the
 control-plane image — opt in with `WITH_JS_RENDER=1 docker compose build control-plane`
 (~500MB); without it, static fetch still works and a `render_js` ingest fails with the
@@ -177,7 +177,7 @@ Dev flow against minikube — images built locally, side-loaded, applied with ku
 ```bash
 make k8s-load          # docker compose build + minikube image load
 make k8s-apply         # kubectl apply -k deploy/k8s
-kubectl -n theygent port-forward svc/interface 5174:80       # then :8080 / :8081 likewise
+kubectl -n ertir port-forward svc/interface 5174:80       # then :8080 / :8081 likewise
 ```
 
 The control-plane and worker carry HorizontalPodAutoscalers (scale up/down with load);

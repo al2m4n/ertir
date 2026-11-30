@@ -9,9 +9,9 @@
 // Testing never leaves the canvas: the test panel runs the CURRENT document through the inline
 // graph-run path and the trace stream lights each node as it executes.
 
+import type { IRDocument } from "@ertir/ir-types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, useBlocker, useNavigate } from "@tanstack/react-router";
-import type { IRDocument } from "@theygent/ir-types";
 import { Check, ChevronLeft, ChevronRight, Play, TriangleAlert, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import {

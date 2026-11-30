@@ -43,7 +43,7 @@ Common problems, what causes them, and how to fix them. Most issues fall into on
 ```bash
 make migrate
 # or, directly:
-uv run --package theygent-control-plane alembic upgrade head
+uv run --package ertir-control-plane alembic upgrade head
 ```
 
 Durable-runtime tables live in a separate `dbos` schema on the same Postgres and are migrated automatically when durable mode starts — there is no separate step for them.
@@ -66,7 +66,7 @@ Durable-runtime tables live in a separate `dbos` schema on the same Postgres and
 
 **Cause.** That `(engine, modality)` combination has no runnable binary — for example `llamacpp:audio.transcription` needs `whisper-server`, and image generation needs `sd-cli` or `mflux-generate`, which `make engines` does **not** install.
 
-**Fix.** Install the named binary, or point the matching [binary-override variable](environment.md#engine-binary-overrides) (e.g. `THEYGENT_WHISPERCPP_BIN`, `THEYGENT_SDCPP_BIN`) at your build, then restart the inference plane. The service stays generally "ready" as long as any one engine works, so a single missing slot doesn't take everything down.
+**Fix.** Install the named binary, or point the matching [binary-override variable](environment.md#engine-binary-overrides) (e.g. `ERTIR_WHISPERCPP_BIN`, `ERTIR_SDCPP_BIN`) at your build, then restart the inference plane. The service stays generally "ready" as long as any one engine works, so a single missing slot doesn't take everything down.
 
 ### `incomplete_weights` (422 on install or registration, 503 on use)
 
@@ -76,9 +76,9 @@ Durable-runtime tables live in a separate `dbos` schema on the same Postgres and
 
 ### `no_capacity` (503)
 
-**Cause.** Every resident engine slot is full and busy — the inference plane keeps at most `THEYGENT_MAX_RESIDENT` engines loaded (default 2), and none could be evicted because they're all handling requests.
+**Cause.** Every resident engine slot is full and busy — the inference plane keeps at most `ERTIR_MAX_RESIDENT` engines loaded (default 2), and none could be evicted because they're all handling requests.
 
-**Fix.** Wait for an in-flight request to finish, evict a model you're not using (the **Evict** action on Registries, or `POST /admin/models/{id}:evict`), or raise `THEYGENT_MAX_RESIDENT` if you have the RAM.
+**Fix.** Wait for an in-flight request to finish, evict a model you're not using (the **Evict** action on Registries, or `POST /admin/models/{id}:evict`), or raise `ERTIR_MAX_RESIDENT` if you have the RAM.
 
 ### `engine_failed` (503)
 
@@ -142,7 +142,7 @@ For a [remote model](../models/remote.md), the server behind it closed the conne
 
 **Cause.** You tried to run an agent that contains a `human`, `subgraph`, `loop`, or `map` node — or you asked for a durable run — but the control plane isn't in durable mode.
 
-**Fix.** Set `THEYGENT_DURABLE=1` in `.env` and `make restart`, then run it with **Run durably** (or `POST /agents/{id}/durable-runs`). See [Durable runs](../running/durable.md).
+**Fix.** Set `ERTIR_DURABLE=1` in `.env` and `make restart`, then run it with **Run durably** (or `POST /agents/{id}/durable-runs`). See [Durable runs](../running/durable.md).
 
 ### A run failed with "interrupted: control-plane restarted while run was in-flight"
 
@@ -192,15 +192,15 @@ For a [remote model](../models/remote.md), the server behind it closed the conne
 
 ### Webhook returns `invalid_signature` (401)
 
-**Cause.** The `X-TheYgent-Signature` header didn't match. The signature must be the HMAC-SHA256 of the **exact raw request body**, keyed by the trigger's `config.secret`.
+**Cause.** The `X-Ertir-Signature` header didn't match. The signature must be the HMAC-SHA256 of the **exact raw request body**, keyed by the trigger's `config.secret`.
 
 **Fix.** Sign the raw bytes you send (any reformatting of the JSON changes the signature). Both `sha256=<hex>` and a bare hex digest are accepted. Confirm you're using the right secret. See [Triggers & webhooks](../running/triggers.md).
 
 ### `invoke` returns `unauthorized` (401)
 
-**Cause.** `POST /agents/{id}/invoke` requires the bearer token `THEYGENT_INVOKE_TOKEN`, and it's either unset (the endpoint is closed by default) or your `Authorization` header doesn't match.
+**Cause.** `POST /agents/{id}/invoke` requires the bearer token `ERTIR_INVOKE_TOKEN`, and it's either unset (the endpoint is closed by default) or your `Authorization` header doesn't match.
 
-**Fix.** Set `THEYGENT_INVOKE_TOKEN` in `.env`, restart, and send `Authorization: Bearer <that token>`.
+**Fix.** Set `ERTIR_INVOKE_TOKEN` in `.env`, restart, and send `Authorization: Bearer <that token>`.
 
 ### `trigger_disabled` (409) or `trigger_not_found` (404) on a webhook
 
@@ -212,9 +212,9 @@ For a [remote model](../models/remote.md), the server behind it closed the conne
 
 ### Connection secrets disappear after a restart
 
-**Cause.** `THEYGENT_SECRET_KEY` is unset, so the secret store uses an ephemeral in-memory key (you'll have seen a loud warning at startup). Encrypted secrets don't survive a restart with an ephemeral key.
+**Cause.** `ERTIR_SECRET_KEY` is unset, so the secret store uses an ephemeral in-memory key (you'll have seen a loud warning at startup). Encrypted secrets don't survive a restart with an ephemeral key.
 
-**Fix.** Generate a real Fernet key and set `THEYGENT_SECRET_KEY` in `.env`. To rotate later, supply a comma-separated list — the first key encrypts, all decrypt.
+**Fix.** Generate a real Fernet key and set `ERTIR_SECRET_KEY` in `.env`. To rotate later, supply a comma-separated list — the first key encrypts, all decrypt.
 
 ### `credential_error` (502) from a remote model
 
@@ -226,7 +226,7 @@ For a [remote model](../models/remote.md), the server behind it closed the conne
 
 **Cause.** The connection was deleted, disabled, or its secret can't be decrypted (for example after rotating away the key that encrypted it). Connections resolve at step time, not at save time, so this surfaces as a clean `err` — never a crash.
 
-**Fix.** Re-enable or re-create the connection, or set the correct `THEYGENT_SECRET_KEY`.
+**Fix.** Re-enable or re-create the connection, or set the correct `ERTIR_SECRET_KEY`.
 
 ## Import and export
 
@@ -284,7 +284,7 @@ For a [remote model](../models/remote.md), the server behind it closed the conne
 
 **Cause.** Your browser origin isn't in the allowed CORS list, or a plane is on a non-default port the interface wasn't built to call.
 
-**Fix.** Add your origin to `THEYGENT_CORS_ORIGINS` (comma-separated), and if you moved a plane's port, rebuild the interface with the matching `VITE_CONTROL_PLANE_URL` / `VITE_INFERENCE_URL`. See [Environment variables](environment.md).
+**Fix.** Add your origin to `ERTIR_CORS_ORIGINS` (comma-separated), and if you moved a plane's port, rebuild the interface with the matching `VITE_CONTROL_PLANE_URL` / `VITE_INFERENCE_URL`. See [Environment variables](environment.md).
 
 ### The model catalog is empty — "No local engine is ready"
 

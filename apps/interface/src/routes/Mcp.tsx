@@ -1804,7 +1804,7 @@ function RemoteForm({ onDone }: { onDone: () => void }) {
           rows={2}
           className="mono"
           value={headers}
-          placeholder={"X-Client=theygent"}
+          placeholder={"X-Client=ertir"}
           onChange={(e) => setHeaders(e.target.value)}
         />
       </Field>

@@ -80,7 +80,7 @@ A node that checks its input against a rule (regex, length, allow/deny list, JSO
 
 ### Hub (MCP registry)
 
-A catalog of published MCP servers you can browse and install from: the Official MCP Registry, the GitHub MCP Registry, or a self-hosted registry added via `THEYGENT_MCP_REGISTRIES` (which doubles as an allowlist for air-gapped setups). Installing an entry creates an `mcp_server` [connection](#connection) stamped with its origin (registry + version). See [MCP servers](../mcp/index.md).
+A catalog of published MCP servers you can browse and install from: the Official MCP Registry, the GitHub MCP Registry, or a self-hosted registry added via `ERTIR_MCP_REGISTRIES` (which doubles as an allowlist for air-gapped setups). Installing an entry creates an `mcp_server` [connection](#connection) stamped with its origin (registry + version). See [MCP servers](../mcp/index.md).
 
 ### Hybrid search
 
@@ -152,7 +152,7 @@ One node in a run's trace: a timed bar in the [observability](../running/observa
 
 ### Trigger
 
-A deployed entry point that fires a published, pinned agent unattended: a `schedule` (cron) or a `webhook` (an HTTP POST with an HMAC signature). A published agent can also be reached through the always-on token-invoke endpoint, which is gated by `THEYGENT_INVOKE_TOKEN` rather than created as a trigger. See [Triggers & webhooks](../running/triggers.md).
+A deployed entry point that fires a published, pinned agent unattended: a `schedule` (cron) or a `webhook` (an HTTP POST with an HMAC signature). A published agent can also be reached through the always-on token-invoke endpoint, which is gated by `ERTIR_INVOKE_TOKEN` rather than created as a trigger. See [Triggers & webhooks](../running/triggers.md).
 
 ### Version
 
@@ -164,7 +164,7 @@ A [trigger](#trigger) kind that runs an agent when an external system POSTs to `
 
 ### Worker
 
-The standalone process (`theygent-worker`) that runs the durable queue in a server or air-gapped deployment. On your own machine you don't need it — setting `THEYGENT_DURABLE=1` runs the same runtime inside the control plane. See [Durable runs](../running/durable.md).
+The standalone process (`ertir-worker`) that runs the durable queue in a server or air-gapped deployment. On your own machine you don't need it — setting `ERTIR_DURABLE=1` runs the same runtime inside the control plane. See [Durable runs](../running/durable.md).
 
 ## Related pages
 

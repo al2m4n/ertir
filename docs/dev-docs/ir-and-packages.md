@@ -1,13 +1,13 @@
 # The IR and shared packages
 
-Three small packages carry every contract that crosses a process boundary in Ertir. `packages/ir` (`theygent_ir`) is the pure-Pydantic single source of truth for the Agent Graph IR — the builder ↔ runtime seam — and for the inference-plane registration payload. `packages/ir-types` is the generated TypeScript mirror of the IR that keeps the frontend and backend in lockstep, enforced by a CI drift guard. `packages/gateway-client` is the one OpenAI-compatible HTTP client through which the control plane and worker reach the inference plane.
+Three small packages carry every contract that crosses a process boundary in Ertir. `packages/ir` (`ertir_ir`) is the pure-Pydantic single source of truth for the Agent Graph IR — the builder ↔ runtime seam — and for the inference-plane registration payload. `packages/ir-types` is the generated TypeScript mirror of the IR that keeps the frontend and backend in lockstep, enforced by a CI drift guard. `packages/gateway-client` is the one OpenAI-compatible HTTP client through which the control plane and worker reach the inference plane.
 
 They exist as separate packages because the things they define are the hard-to-reverse decisions: graph identity (the `contentHash` rule), the node `kind` taxonomy, the binding enum, and the shape of the inference seam. Keeping them small, dependency-light, and consumed-by-everyone means no two components can drift into disagreeing about what a graph *is* or how a model is reached.
 
 ## Design rules
 
 - **`packages/ir` stays pure.** Pydantic models and static graph algorithms only. It never imports an engine SDK, the gateway client, a database driver, or HTTP. Its dependency list is the rule made concrete: `pydantic>=2.6` and nothing else. Execution belongs to the control-plane runtimes.
-- **`content_hash` is one function.** The graph walker (which records the hash on every run) and the agent registry (which content-addresses versions) both call `theygent_ir.content_hash`. Because there is exactly one implementation, they can never disagree about identity.
+- **`content_hash` is one function.** The graph walker (which records the hash on every run) and the agent registry (which content-addresses versions) both call `ertir_ir.content_hash`. Because there is exactly one implementation, they can never disagree about identity.
 - **Layout is never hashed.** All React Flow layout (positions, zoom, collapsed state) lives in the opaque top-level `view` block, which is stripped before hashing. Dragging a node must never mint a new agent version.
 - **Dispatch is by `kind`, never by `type`.** `kind ∈ activity | orchestration | boundary` is the determinism class the runtime lowers on; `type` (`llm`, `tool`, `router`, …) selects the handler *within* a kind. `NODE_TYPE_KIND` pins the one correct kind per type, and `validate_graph` turns a mismatch into a validation error instead of a wrong lowering.
 - **The binding enum is frozen at four values:** `mlx | vllm | llamacpp | openai-compatible`. `source` (`hf | local-path | url`) is a weights-source axis, never an engine. `modality` is a third orthogonal axis that exists **only** on the registration payload, never on the graph's `ModelBinding` — a test guards its absence, because adding it would silently shift every saved agent's `contentHash`.
@@ -20,14 +20,14 @@ They exist as separate packages because the things they define are the hard-to-r
 
 | Path | Role |
 |---|---|
-| `packages/ir/src/theygent_ir/graph.py` | The Agent Graph IR: `NODE_TYPE_KIND`, `EXECUTABLE_TYPES`, the document envelope, `ModelBinding`, tool bindings, all per-type config models, `parse_document`, `validate_graph`, `topological_order` |
-| `packages/ir/src/theygent_ir/contenthash.py` | `content_hash(ir)` — the one identity function |
-| `packages/ir/src/theygent_ir/registration.py` | The inference-plane registration payload: `ManagedBinding`, `ReachableBinding`, `parse_registration`, the frozen `MODALITIES` vocabulary, `Capabilities` |
+| `packages/ir/src/ertir_ir/graph.py` | The Agent Graph IR: `NODE_TYPE_KIND`, `EXECUTABLE_TYPES`, the document envelope, `ModelBinding`, tool bindings, all per-type config models, `parse_document`, `validate_graph`, `topological_order` |
+| `packages/ir/src/ertir_ir/contenthash.py` | `content_hash(ir)` — the one identity function |
+| `packages/ir/src/ertir_ir/registration.py` | The inference-plane registration payload: `ManagedBinding`, `ReachableBinding`, `parse_registration`, the frozen `MODALITIES` vocabulary, `Capabilities` |
 | `packages/ir/tests/` | Pure-unit guards for both contracts (no DB, no HTTP) |
-| `packages/ir-types/scripts/generate.py` | One-way codegen: imports from `theygent_ir`, emits `ir.schema.json` and `node-types.json` |
+| `packages/ir-types/scripts/generate.py` | One-way codegen: imports from `ertir_ir`, emits `ir.schema.json` and `node-types.json` |
 | `packages/ir-types/src/index.ts` | The only hand-written file: re-exports generated types, wraps `node-types.json` as `NODE_TYPES` / `kindForType(type)` |
 | `packages/ir-types/src/{ir.d.ts, ir.schema.json, node-types.json}` | Generated output — committed, never edited |
-| `packages/gateway-client/src/theygent_gateway_client/client.py` | `GatewayClient` — the stateless OpenAI-compatible transport |
+| `packages/gateway-client/src/ertir_gateway_client/client.py` | `GatewayClient` — the stateless OpenAI-compatible transport |
 | `packages/gateway-client/tests/test_chat_params.py` | Pins the standard-kwargs / `extra_body` parameter split |
 
 ## The document envelope and `contentHash`
@@ -122,19 +122,19 @@ The frontend must agree with the backend about the IR without ever re-declaring 
 
 ```mermaid
 flowchart LR
-    IR["packages/ir<br/>Pydantic models"] -->|"scripts/generate.py<br/>(uv run --package theygent-ir)"| SCHEMA["src/ir.schema.json"]
+    IR["packages/ir<br/>Pydantic models"] -->|"scripts/generate.py<br/>(uv run --package ertir-ir)"| SCHEMA["src/ir.schema.json"]
     IR -->|generate.py| NT["src/node-types.json"]
     SCHEMA -->|"json2ts<br/>--no-additionalProperties"| DTS["src/ir.d.ts"]
     DTS --> IDX["src/index.ts (hand-written)"]
     NT --> IDX
-    IDX --> IFACE["apps/interface<br/>@theygent/ir-types"]
+    IDX --> IFACE["apps/interface<br/>@ertir/ir-types"]
 ```
 
 - `ir.schema.json` is `IRDocument.model_json_schema()` dumped verbatim.
 - `node-types.json` is the node-type registry the canvas palette *derives from*: per executable type it carries the `kind`, the config JSON Schema, a shaped-but-empty default config, and default ports (error ports typed `error`, the LLM `tools` in-port role `tool`/optional, capability out-ports role `tool`, guardrail `pass`/`block`, gate nodes `allow`/`deny`). A new node type added in Python appears on the canvas without any frontend hardcoding; canvas nodes never carry `kind` — they look it up via `kindForType`.
 - `index.ts` is the only hand-written file: `export type * from "./ir"` plus the typed wrappers around `node-types.json`.
 
-Commands: `pnpm --filter @theygent/ir-types generate` (runs the Python generator via uv, then json2ts) and `pnpm --filter @theygent/ir-types typecheck`. The package exports `"."`, `"./node-types"`, and `"./schema"`.
+Commands: `pnpm --filter @ertir/ir-types generate` (runs the Python generator via uv, then json2ts) and `pnpm --filter @ertir/ir-types typecheck`. The package exports `"."`, `"./node-types"`, and `"./schema"`.
 
 **The CI drift guard** (`frontend (ir-types drift + interface)` job in `.github/workflows/ci.yml`) regenerates the package from `packages/ir` and fails on `git diff --exit-code -- packages/ir-types/src`, plus a check for untracked generator output (a new emitted file nobody committed would otherwise false-pass forever). Any change to `packages/ir` models therefore requires regenerating and committing `ir-types` in the same change.
 
@@ -156,7 +156,7 @@ Two mechanics worth knowing:
 - **The parameter split.** The SDK's typed `create()` rejects unknown kwargs, so OpenAI-standard parameters stay named kwargs while engine knobs (e.g. `chat_template_kwargs`, which toggles hidden reasoning on servers that gate it in the chat template) ride `extra_body`. Caller-supplied `extra_body` merges and wins; reserved keys (`model`, `messages`, `stream`, `extra_headers`) are dropped. Tool-calling fields (`tools`, `tool_choice`) are forwarded only when set.
 - **Failures surface early.** A non-200 raises `openai.APIStatusError` at the initial `await`, *before* any chunk is yielded, so callers can map it to a clean status code before committing to a streaming response.
 
-**Retry policy differs by execution path.** The constructor's `max_retries` defaults to `None`, which leaves the OpenAI SDK's own retry behavior in place — that is what the control-plane API path uses. Both durable-runtime constructions — the worker's `build_runtime()` and the control plane's in-process durable runtime — pass `max_retries=0`: DBOS owns retry on the durable path, and an SDK provider-side retry stacked on top of a DBOS step retry is a double-retry hazard. Run identity rides only in opaque `extra_headers` (the control plane sets `x-theygent-run-id`); nothing run-shaped appears in the client's signatures.
+**Retry policy differs by execution path.** The constructor's `max_retries` defaults to `None`, which leaves the OpenAI SDK's own retry behavior in place — that is what the control-plane API path uses. Both durable-runtime constructions — the worker's `build_runtime()` and the control plane's in-process durable runtime — pass `max_retries=0`: DBOS owns retry on the durable path, and an SDK provider-side retry stacked on top of a DBOS step retry is a double-retry hazard. Run identity rides only in opaque `extra_headers` (the control plane sets `x-ertir-run-id`); nothing run-shaped appears in the client's signatures.
 
 ## Testing
 
@@ -164,10 +164,10 @@ All suites here are fast, pure-unit, and run from the repo root:
 
 | Suite | Command | What it pins |
 |---|---|---|
-| IR | `uv run --package theygent-ir pytest packages/ir/tests` | The pinned representative `contentHash`; view-strip / key-order / default-fill hash invariance; type/kind mismatch rejection; per-type config validation; multi-input rules (duplicate data edge, unfed required port); tool-channel capability rules; per-instance guardrail kind; cycle rejection; the guard that `graph.ModelBinding` has no `modality` field |
+| IR | `uv run --package ertir-ir pytest packages/ir/tests` | The pinned representative `contentHash`; view-strip / key-order / default-fill hash invariance; type/kind mismatch rejection; per-type config validation; multi-input rules (duplicate data edge, unfed required port); tool-channel capability rules; per-instance guardrail kind; cycle rejection; the guard that `graph.ModelBinding` has no `modality` field |
 | Registration | (same command — `test_registration.py`) | Additive back-compat (omitted modality ⇒ `"chat"` on both arms); the frozen vocabulary rejects unknowns; modality is not a `binding` value; the `model_dump(by_alias=True)` `registry.json` round-trip |
-| Gateway client | `uv run --package theygent-gateway-client pytest packages/gateway-client/tests` | The standard-kwargs / `extra_body` split, merge precedence, reserved-key stripping (pytest-asyncio) |
-| ir-types | `pnpm --filter @theygent/ir-types typecheck` + the CI drift guard | Generated output matches the committed files; no untracked generator output |
+| Gateway client | `uv run --package ertir-gateway-client pytest packages/gateway-client/tests` | The standard-kwargs / `extra_body` split, merge precedence, reserved-key stripping (pytest-asyncio) |
+| ir-types | `pnpm --filter @ertir/ir-types typecheck` + the CI drift guard | Generated output matches the committed files; no untracked generator output |
 
 The IR suite runs in the backend CI job; the ir-types drift guard runs in the frontend job. Test names state the invariant they pin (e.g. `test_content_hash_strips_view_dragging_a_node_is_not_a_new_version`), with a `_guard` suffix for pins of load-bearing lines. See [testing.md](./testing.md) for the full CI picture.
 
@@ -176,7 +176,7 @@ The IR suite runs in the backend CI job; the ir-types drift guard runs in the fr
 - [architecture.md](./architecture.md) — the two-plane split and where these seams sit
 - [control-plane.md](./control-plane.md) — the walker and registry, the two consumers of `content_hash`
 - [inference-plane.md](./inference-plane.md) — the server side of the gateway seam; where registration payloads land
-- [interface.md](./interface.md) — the canvas that consumes `@theygent/ir-types`
+- [interface.md](./interface.md) — the canvas that consumes `@ertir/ir-types`
 - [durable-execution.md](./durable-execution.md) — the durable runtime and the worker process that hosts it
 - [deployment.md](./deployment.md) — the two topologies these packages serve unchanged
 - [testing.md](./testing.md) — suites and CI jobs across the repo

@@ -1,6 +1,6 @@
 # The interface (React SPA)
 
-`apps/interface` is Ertir's single frontend: a Vite + React 19 SPA (TanStack Router/Query, Tailwind v4, shadcn/ui) that renders the visual agent builder — an agent's IR as a React Flow canvas — plus every operator surface: dashboard, agents grid, runs, sessions, unified chat, the bench, model registries, the MCP hub, RAG sources, and platform settings. It talks directly to **both** backend planes over HTTP — the control plane and the user-controlled inference plane — and never proxies one through the other. It consumes only generated IR types from `@theygent/ir-types`, so the frontend and the Pydantic IR stay in provable lockstep. The same bundle is intended for the browser and the desktop webview; an earlier separate cockpit app was folded into this one.
+`apps/interface` is Ertir's single frontend: a Vite + React 19 SPA (TanStack Router/Query, Tailwind v4, shadcn/ui) that renders the visual agent builder — an agent's IR as a React Flow canvas — plus every operator surface: dashboard, agents grid, runs, sessions, unified chat, the bench, model registries, the MCP hub, RAG sources, and platform settings. It talks directly to **both** backend planes over HTTP — the control plane and the user-controlled inference plane — and never proxies one through the other. It consumes only generated IR types from `@ertir/ir-types`, so the frontend and the Pydantic IR stay in provable lockstep. The same bundle is intended for the browser and the desktop webview; an earlier separate cockpit app was folded into this one.
 
 ## Design rules
 
@@ -9,7 +9,7 @@ Invariants a change must not break:
 - **The IR is the app state.** One `IRDocument` (including its `view` block) is the single source of truth in the editor. React Flow's node/edge shape exists *only* in `src/adapter/*` and the canvas components it backs. RF node data carries only `label`/`nodeType`/`ports` (plus an optional view-sourced icon) — never `kind`, `models`, or `contentHash`. `kind` is re-derived on save.
 - **Hashing is server-side only.** The frontend never computes a content hash or canonicalizes for version identity. `lib/canonical.ts` is a structural-equality helper (mirroring the server's `view`/`contentHash` exclusions) used for the editor's "modified" badge and tests — nothing more.
 - **The view block never affects logic.** Positions, icons, and viewport live in `view`, which is never hashed. Drag, Tidy, and icon-pick mutate `view` only; a pure layout change must leave `sameHashedContent()` true (asserted by the adapter tests). A view-less IR still renders via deterministic auto-layout.
-- **IR types are generated, never hand-written.** `pnpm --filter @theygent/ir-types generate` regenerates them from the Pydantic models; CI diffs the output so frontend and backend cannot drift (see [drift guard](#generated-types-and-the-drift-guard)).
+- **IR types are generated, never hand-written.** `pnpm --filter @ertir/ir-types generate` regenerates them from the Pydantic models; CI diffs the output so frontend and backend cannot drift (see [drift guard](#generated-types-and-the-drift-guard)).
 - **The palette is derived, not hardcoded.** Node types, per-type kind, config schema, default config, and default ports all come from the generated `NODE_TYPES` registry. A node type added in `packages/ir` appears on the canvas after a regenerate with zero frontend change.
 - **One HTTP module.** `src/lib/api.ts` is the only module that talks HTTP to the planes (`src/bench/dataplane.ts` is the one sanctioned sibling, for raw `/v1/*` data-plane calls). Base URLs resolve *per call* via `controlPlaneUrl()` / `inferenceUrl()` — never fetch against a captured constant.
 - **The plane split holds in the browser.** Raw inference payloads (prompts, images, audio) go directly to the inference plane. The control plane only ever receives run orchestration, session turn text, and bench metrics. Credentials such as the HF token PUT straight to the inference plane — proxying them through the control plane would make the vendor an involuntary middleman, which the architecture forbids.
@@ -87,12 +87,12 @@ The canvas is *seeded, not controlled*: RF persists measured dimensions and drag
 
 ## Generated types and the drift guard
 
-`packages/ir-types` (workspace dependency `@theygent/ir-types`) is generated *from* the Pydantic IR in `packages/ir`: `scripts/generate.py` emits `ir.schema.json` (compiled to `ir.d.ts`) and `node-types.json` (per-type kind, config JSON Schema, default config, default ports including tool-role overrides). The package exports the types, the runtime `NODE_TYPES` registry, `NODE_TYPE_LIST`, and `kindForType()`.
+`packages/ir-types` (workspace dependency `@ertir/ir-types`) is generated *from* the Pydantic IR in `packages/ir`: `scripts/generate.py` emits `ir.schema.json` (compiled to `ir.d.ts`) and `node-types.json` (per-type kind, config JSON Schema, default config, default ports including tool-role overrides). The package exports the types, the runtime `NODE_TYPES` registry, `NODE_TYPE_LIST`, and `kindForType()`.
 
 The CI `frontend` job regenerates the package and fails on any diff — including newly emitted untracked files — so a change to the Pydantic IR that isn't regenerated and committed cannot merge. Regenerate locally with:
 
 ```sh
-pnpm --filter @theygent/ir-types generate
+pnpm --filter @ertir/ir-types generate
 ```
 
 See [./ir-and-packages.md](./ir-and-packages.md) for the generator's backend side.
@@ -101,11 +101,11 @@ See [./ir-and-packages.md](./ir-and-packages.md) for the generator's backend sid
 
 `src/lib/api.ts` resolves base URLs **per call**, in priority order:
 
-1. `localStorage` override — `theygent.url.control` / `theygent.url.inference`
+1. `localStorage` override — `ertir.url.control` / `ertir.url.inference`
 2. Build-time env — `VITE_CONTROL_PLANE_URL` / `VITE_INFERENCE_URL`
 3. Defaults — `http://localhost:8080` (control) / `http://localhost:8081` (inference)
 
-Auth is one function: `Authorization: Bearer <localStorage theygent.token>`, the `tys_…` session token `/auth/login` or `/auth/setup` minted (or a pasted `tyk_…` API key); no token sends no header, and a 401 `unauthorized` fires `UNAUTHORIZED_EVENT`, which returns the app to the sign-in screen. Streaming rides fetch + `ReadableStream` rather than `EventSource` because the composer creates and streams from the same POST, needs custom headers, and needs programmatic abort.
+Auth is one function: `Authorization: Bearer <localStorage ertir.token>`, the `ers_…` session token `/auth/login` or `/auth/setup` minted (or a pasted `erk_…` API key); no token sends no header, and a 401 `unauthorized` fires `UNAUTHORIZED_EVENT`, which returns the app to the sign-in screen. Streaming rides fetch + `ReadableStream` rather than `EventSource` because the composer creates and streams from the same POST, needs custom headers, and needs programmatic abort.
 
 The two-plane split is concrete in the browser: the SPA holds two base URLs and routes each request to the plane that owns it.
 
@@ -134,7 +134,7 @@ Publish is the promotion boundary: it validates, POSTs to the agent registry (`P
 
 Four cooperating surfaces around the one `IRDocument`:
 
-- **Palette** — derived from the generated registry, grouped by kind (boundary/activity/orchestration), drag (`application/theygent-node-type`) or click-to-add.
+- **Palette** — derived from the generated registry, grouped by kind (boundary/activity/orchestration), drag (`application/ertir-node-type`) or click-to-add.
 - **Inspector** — per-node **Wizard** (schema-driven fields from each type's `configSchema`) ⇄ per-node **Code** (raw JSON), at full parity: port/handle editing, LLM messages (including vision content parts), tools and model params, the unified Tool node (builtin/REST/MCP), guardrail rule-vs-model checks, edge channel/condition, triggers on the input node, and a graph-level panel. The parity bar is the shipped sample set: every node, config field, port and edge across the thirteen samples is reachable from the forms and the canvas, with `contentHash` pinning the one deliberate Code-only exception. A generic `configSchema` object falls back to a guarded JSON box, so a key that deserves a real form needs a per-key case in the dispatch — `input.schema` and `human.inputSchema` (the field-list builder, `schemaToRows`/`rowsToSchema`) and `guardrail.onBlock`'s message are the current ones.
 - **Code view** — the whole document as JSON in CodeMirror, linted by `lib/ir-validate.ts` against the generated schema; invalid JSON gates Publish, Run, and the mode switch.
 - **Test panel** — streams the *current* document through `POST /graphs/runs` (inline IR — zero new backend), attaches the run's trace stream from the first frame, mirrors span open/close onto the canvas as node lighting, and reconciles from the persisted trace at the end. Durable-only graphs (human/subgraph/loop/map) are gated with an explanation. Its input control is the shared `RunInputField`, derived from the LIVE canvas document — retyping the input node's modality swaps the control with no fetch and no publish.
@@ -177,18 +177,18 @@ Four cooperating surfaces around the one `IRDocument`:
 
 | Command | What it does |
 |---------|--------------|
-| `pnpm --filter @theygent/interface dev` | Vite dev server on `:5174` (`PORT` overrides). |
-| `pnpm --filter @theygent/interface build` | `tsc --noEmit && vite build`. |
-| `pnpm --filter @theygent/interface check` | Biome lint/format check (Biome is not a type checker). |
-| `pnpm --filter @theygent/interface test` | Vitest, single run (`test:watch` for watch mode). |
-| `pnpm --filter @theygent/ir-types generate` | Regenerate the IR types from the Pydantic models. |
+| `pnpm --filter @ertir/interface dev` | Vite dev server on `:5174` (`PORT` overrides). |
+| `pnpm --filter @ertir/interface build` | `tsc --noEmit && vite build`. |
+| `pnpm --filter @ertir/interface check` | Biome lint/format check (Biome is not a type checker). |
+| `pnpm --filter @ertir/interface test` | Vitest, single run (`test:watch` for watch mode). |
+| `pnpm --filter @ertir/ir-types generate` | Regenerate the IR types from the Pydantic models. |
 
 | Env var (build-time) | Default | Meaning |
 |----------------------|---------|---------|
 | `VITE_CONTROL_PLANE_URL` | `http://localhost:8080` | Control-plane base URL baked into the bundle. |
 | `VITE_INFERENCE_URL` | `http://localhost:8081` | Inference-plane base URL baked into the bundle. |
 
-`localStorage` keys: `theygent.token` (dev bearer), `theygent.url.control` / `theygent.url.inference` (per-browser endpoint overrides that beat the env vars), `theygent.theme`, and UI prefs (`theygent.ui.navCollapsed`, `theygent.ui.runsOpen`, `theygent.ui.chatsOpen`, `theygent.view.<page>`). The `@/` import alias maps to `src/`.
+`localStorage` keys: `ertir.token` (dev bearer), `ertir.url.control` / `ertir.url.inference` (per-browser endpoint overrides that beat the env vars), `ertir.theme`, and UI prefs (`ertir.ui.navCollapsed`, `ertir.ui.runsOpen`, `ertir.ui.chatsOpen`, `ertir.view.<page>`). The `@/` import alias maps to `src/`.
 
 ## Testing
 
@@ -199,7 +199,7 @@ Vitest with jsdom, Testing Library, and user-event; suites live in `apps/interfa
 - **Component suites** (RTL) cover the editor, test panel, draft autosave, drafts strip, dashboard, registries, MCP pages, settings, model params, guardrail and loop panels, the waterfall, bench, and infinite scroll.
 - **Radix/RTL gotchas**: open menus with `userEvent.click` (not `fireEvent.click`); step sliders with `fireEvent.keyDown(ArrowRight)`; single-select toggle groups expose `role="radio"`.
 
-Run locally with `pnpm --filter @theygent/interface test`. CI's `frontend` job runs the ir-types regenerate + drift guard, `tsc`, Biome, the build, and Vitest — see [./testing.md](./testing.md) for the full CI picture.
+Run locally with `pnpm --filter @ertir/interface test`. CI's `frontend` job runs the ir-types regenerate + drift guard, `tsc`, Biome, the build, and Vitest — see [./testing.md](./testing.md) for the full CI picture.
 
 ## See also
 

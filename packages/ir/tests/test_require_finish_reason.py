@@ -14,8 +14,8 @@ guards:
 from __future__ import annotations
 
 import pytest
+from ertir_ir import ReachableBinding, parse_registration
 from pydantic import ValidationError
-from theygent_ir import ReachableBinding, parse_registration
 
 _REACHABLE = {
     "binding": "openai-compatible",

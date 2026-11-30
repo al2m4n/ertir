@@ -6,10 +6,10 @@ from collections.abc import Iterator
 
 import pytest
 from _fake_upstream import FakeUpstreamLauncher
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.clock import ManualClock
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.clock import ManualClock
 
 
 @pytest.fixture

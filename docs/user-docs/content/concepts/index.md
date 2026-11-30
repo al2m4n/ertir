@@ -44,14 +44,14 @@ It needs two things to be healthy: a reachable Postgres (`DATABASE_URL`) and the
 The inference plane is where models actually run. It manages the lifecycle of local engines — llama.cpp, MLX (Apple Silicon), and vLLM (CUDA GPUs) — and can also reach any OpenAI-compatible server or hosted API you register. Two rules define it:
 
 - **Callers use logical model ids.** An agent says `"triage-fast"`, never an engine name. Which engine or endpoint serves that id is a registration detail you can change at any time — see [Models and engines](models-and-engines.md).
-- **Its state is local files, never the control-plane database.** The model registry lives at `~/.theygent/inference/registry.json` and downloaded weights under `~/.theygent/inference/models/`.
+- **Its state is local files, never the control-plane database.** The model registry lives at `~/.ertir/inference/registry.json` and downloaded weights under `~/.ertir/inference/models/`.
 
 ### The durable worker (optional)
 
 Durable execution makes unattended runs survive a crash and resume from the last completed step, and it unlocks the durable-only node types (`human`, `subgraph`, `loop`, `map`). You get it in one of two ways:
 
-- **Embedded** — set `THEYGENT_DURABLE=1` and the control plane runs the durable runtime in-process. This is the normal desktop setup.
-- **Separate worker process** — `theygent-worker`, for server deployments. It consumes the durable queue and recovers crashed workflows.
+- **Embedded** — set `ERTIR_DURABLE=1` and the control plane runs the durable runtime in-process. This is the normal desktop setup.
+- **Separate worker process** — `ertir-worker`, for server deployments. It consumes the durable queue and recovers crashed workflows.
 
 Either way, durable checkpoints live in a separate `dbos` schema of the same Postgres. Details in [Durable runs](../running/durable.md).
 
@@ -61,9 +61,9 @@ Either way, durable checkpoints live in a separate `dbos` schema of the same Pos
 |---|---|
 | Agents, versions, runs, sessions, triggers, connections and encrypted secrets, observability spans | Postgres, at `DATABASE_URL` |
 | Durable run checkpoints | The `dbos` schema of that same Postgres |
-| The logical model registry | `~/.theygent/inference/registry.json` |
-| Downloaded model weights | `~/.theygent/inference/models/` |
-| Generated audio and images (artifacts) | `THEYGENT_ARTIFACT_DIR` (default: a `theygent-artifacts` folder in the system temp directory) |
+| The logical model registry | `~/.ertir/inference/registry.json` |
+| Downloaded model weights | `~/.ertir/inference/models/` |
+| Generated audio and images (artifacts) | `ERTIR_ARTIFACT_DIR` (default: a `ertir-artifacts` folder in the system temp directory) |
 
 The storage locations and listen addresses are all configurable — see the [environment variable reference](../reference/environment.md).
 
@@ -75,7 +75,7 @@ Ertir's promise is not "no data ever leaves your machine". The honest version is
 - Local models run on your hardware; weights download to your disk.
 - A hosted API is contacted **only when you register one** — as an `openai-compatible` model with a base URL you supply — and then only for calls routed to that model. Nothing is ever proxied through a vendor server. See [Remote models](../models/remote.md).
 - Because agents reference logical model ids, the local-versus-hosted choice is per model and per agent, and reversible: re-register the id, and every call site follows.
-- Credentials live in two separate stores, both on your machine and never written into agent documents. **Hosted-API keys** are inference-plane credentials, referenced as `secret://NAME` and never sent to the control plane (see [Remote models](../models/remote.md)). **Tool and MCP connection secrets** live in the control-plane store, encrypted with `THEYGENT_SECRET_KEY`.
+- Credentials live in two separate stores, both on your machine and never written into agent documents. **Hosted-API keys** are inference-plane credentials, referenced as `secret://NAME` and never sent to the control plane (see [Remote models](../models/remote.md)). **Tool and MCP connection secrets** live in the control-plane store, encrypted with `ERTIR_SECRET_KEY`.
 - Nothing is exported for telemetry unless you opt in by setting `OTEL_EXPORTER_OTLP_ENDPOINT`; otherwise all trace data stays in your Postgres. Every connection Ertir makes on its own, and how to run fully offline, is listed in [Privacy and data flow](privacy.md).
 
 !!! warning "Keep the inference plane on loopback"

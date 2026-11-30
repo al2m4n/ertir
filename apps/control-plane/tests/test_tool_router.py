@@ -16,9 +16,9 @@ import pytest
 from _fake_inference import FakeInference
 from _http import ThreadedHTTP
 from _ir import agent_ir, router_ir, tool_echo_ir, tool_http_ir, tool_ok_err_ir
+from ertir_control_plane.app import create_app
+from ertir_control_plane.walker import _PortInputs, _resolve_ref
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
-from theygent_control_plane.walker import _PortInputs, _resolve_ref
 
 
 def _ports(values: dict, declared: list[str] | None = None) -> _PortInputs:
@@ -78,7 +78,7 @@ def test_tool_raises_binds_err_branch_and_completes(
     # A transport failure (connection refused) RAISES inside the tool → the err handle is bound
     # with the message and the run COMPLETES (a tool error is a structured output, not a run
     # failure). Downstream err edges run; downstream ok edges are skipped.
-    with caplog.at_level(logging.INFO, logger="theygent.control_plane.walker"):
+    with caplog.at_level(logging.INFO, logger="ertir.control_plane.walker"):
         body = _post(client, tool_http_ir("http://127.0.0.1:1")).json()
     assert body["status"] == "completed"
     assert body["output"]  # the err message flowed to the output node
@@ -142,7 +142,7 @@ def test_router_happy_path_skips_untaken_branch(
 ) -> None:
     # Upstream emits {handle: "yes", ...} → only the yes-branch runs; the no-branch is SKIPPED
     # (asserted via the structured-log seam, not just absence of output).
-    with caplog.at_level(logging.INFO, logger="theygent.control_plane.walker"):
+    with caplog.at_level(logging.INFO, logger="ertir.control_plane.walker"):
         body = _post(client, router_ir({"handle": "yes", "payload": 42})).json()
     assert body["status"] == "completed"
     skipped = _skipped_nodes(caplog, body["runId"])
@@ -151,7 +151,7 @@ def test_router_happy_path_skips_untaken_branch(
 
 
 def test_router_selects_no_branch(client: TestClient, caplog: pytest.LogCaptureFixture) -> None:
-    with caplog.at_level(logging.INFO, logger="theygent.control_plane.walker"):
+    with caplog.at_level(logging.INFO, logger="ertir.control_plane.walker"):
         body = _post(client, router_ir({"handle": "no", "payload": 0})).json()
     assert body["status"] == "completed"
     skipped = _skipped_nodes(caplog, body["runId"])
@@ -198,7 +198,7 @@ def test_tool_missing_arg_ref_binds_err_branch(
     doc = tool_ok_err_ir(
         "echo", {"value": "$in.in.missing"}
     )  # input "go" str: in-port `in` has no .missing
-    with caplog.at_level(logging.INFO, logger="theygent.control_plane.walker"):
+    with caplog.at_level(logging.INFO, logger="ertir.control_plane.walker"):
         body = _post(client, doc).json()
     assert body["status"] == "completed"
     assert "cannot resolve" in body["output"]  # the clear error flowed to the err output node

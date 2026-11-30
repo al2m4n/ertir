@@ -16,7 +16,7 @@ the one-way generator: it imports the Pydantic models and emits
                                 its list from this file, so a new node type added in Python
                                 appears on the canvas for free — never hardcoded in the FE.
 
-Run via ``pnpm --filter @theygent/ir-types generate`` (which shells ``uv run`` then ``json2ts``).
+Run via ``pnpm --filter @ertir/ir-types generate`` (which shells ``uv run`` then ``json2ts``).
 The CI drift guard re-runs this and ``git diff --exit-code`` — if Python's IR moved and the
 checked-in artifacts didn't, the build fails (type-drift guard).
 """
@@ -27,7 +27,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from theygent_ir.graph import (
+from ertir_ir.graph import (
     _CONFIG_MODELS,
     EXECUTABLE_TYPES,
     NODE_TYPE_KIND,

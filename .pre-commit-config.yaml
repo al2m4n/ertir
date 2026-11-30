@@ -1,4 +1,4 @@
-# Pre-commit hooks for theygent — mirror the CI "fast" + "frontend" gates (.github/workflows/ci.yml)
+# Pre-commit hooks for ertir — mirror the CI "fast" + "frontend" gates (.github/workflows/ci.yml)
 # so the same checks run locally before a commit lands.
 #
 # All hooks are LOCAL (run via uv / pnpm) on purpose: they use the exact workspace-pinned tool
@@ -44,11 +44,11 @@ repos:
         require_serial: true
         verbose: true
 
-      # ── TS: Biome — gates the interface SPA, mirrors `pnpm --filter @theygent/interface check`.
+      # ── TS: Biome — gates the interface SPA, mirrors `pnpm --filter @ertir/interface check`.
       # Scoped by `files:` so it only runs when that app's sources change. ──
       - id: biome-interface
         name: biome check (apps/interface)
-        entry: pnpm --filter @theygent/interface check
+        entry: pnpm --filter @ertir/interface check
         language: system
         files: ^apps/interface/
         pass_filenames: false
@@ -59,7 +59,7 @@ repos:
       # so a type change there must type-check against the app before it lands. ──
       - id: tsc-interface
         name: tsc --noEmit (apps/interface)
-        entry: pnpm --filter @theygent/interface typecheck
+        entry: pnpm --filter @ertir/interface typecheck
         language: system
         files: ^(apps/interface|packages/ir-types)/
         pass_filenames: false
@@ -67,7 +67,7 @@ repos:
 
       - id: tsc-ir-types
         name: tsc --noEmit (packages/ir-types)
-        entry: pnpm --filter @theygent/ir-types typecheck
+        entry: pnpm --filter @ertir/ir-types typecheck
         language: system
         files: ^packages/ir-types/
         pass_filenames: false
@@ -95,7 +95,7 @@ repos:
         require_serial: true
 
       # ── IR type-drift guard — mirrors the CI frontend job: a packages/ir change must ship the
-      # regenerated @theygent/ir-types in the same commit (FE/BE IR lockstep). Also fires on
+      # regenerated @ertir/ir-types in the same commit (FE/BE IR lockstep). Also fires on
       # packages/ir-types changes (the generator + pipeline live there, and a hand-edit to a
       # generated file must fail here, not first in CI). The hook regenerates; on drift it fails
       # and the regenerated files are left in the working tree ready to `git add` — BUT after a
@@ -105,7 +105,7 @@ repos:
       # a NEW generator output file, which `git diff` (tracked-only) would silently miss. ──
       - id: ir-types-drift
         name: ir-types drift guard (regenerate on packages/ir change)
-        entry: bash -c 'UV_FROZEN=1 pnpm --filter @theygent/ir-types generate && git diff --exit-code -- packages/ir-types/src && test -z "$(git ls-files --others --exclude-standard -- packages/ir-types/src)"'
+        entry: bash -c 'UV_FROZEN=1 pnpm --filter @ertir/ir-types generate && git diff --exit-code -- packages/ir-types/src && test -z "$(git ls-files --others --exclude-standard -- packages/ir-types/src)"'
         language: system
         files: ^packages/(ir|ir-types)/
         pass_filenames: false

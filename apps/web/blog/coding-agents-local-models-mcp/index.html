@@ -119,8 +119,8 @@
     <header class="nav" id="top">
       <div class="nav-inner">
         <a class="brand" href="/" aria-label="Ertir home">
-          <img class="brand-lockup only-dark" src="/assets/logo/theygent-lockup-dark.svg" alt="Ertir" width="1621" height="451" />
-          <img class="brand-lockup only-light" src="/assets/logo/theygent-lockup.svg" alt="Ertir" width="1621" height="451" />
+          <img class="brand-lockup only-dark" src="/assets/logo/ertir-lockup-dark.svg" alt="Ertir" width="1621" height="451" />
+          <img class="brand-lockup only-light" src="/assets/logo/ertir-lockup.svg" alt="Ertir" width="1621" height="451" />
         </a>
         <nav class="nav-links" aria-label="Primary">
           <a href="/">Product</a>
@@ -198,8 +198,8 @@
 <p>Your coding agent's own model still sees whatever the agent reads and whatever a tool returns. The MCP server changes what the agent has to read.</p>
 <h2 id="connect-it">Connect it</h2>
 <p>With Ertir running and a personal API key created (profile menu, <strong>API keys → Create</strong>), run <code>make mcp-setup</code> in your checkout. It prints the configuration for Claude Code, Codex, and OpenCode with your path filled in. For Claude Code:</p>
-<pre><code class="language-bash">claude mcp add theygent --scope user -e 'THEYGENT_API_KEY=tyk_…your key' \
-  -- uv run --project /path/to/Ertir --package theygent-mcp theygent-mcp
+<pre><code class="language-bash">claude mcp add ertir --scope user -e 'ERTIR_API_KEY=erk_…your key' \
+  -- uv run --project /path/to/Ertir --package ertir-mcp ertir-mcp
 </code></pre>
 <p>Then ask for outcomes in plain words: <em>"have Ertir's local model summarize the failures in build.log"</em> or <em>"index docs/ in Ertir and tell me how auth is configured"</em>. A line in your <code>CLAUDE.md</code> or <code>AGENTS.md</code> saying when to prefer the local model turns that into a habit. The docs have a snippet.</p>
 <h2 id="try-it">Try it</h2>
@@ -218,8 +218,8 @@
       <div class="wrap footer-inner">
         <div class="footer-brand">
           <a class="brand" href="/" aria-label="Ertir home">
-            <img class="brand-lockup only-dark" src="/assets/logo/theygent-lockup-dark.svg" alt="Ertir" width="1621" height="451" />
-            <img class="brand-lockup only-light" src="/assets/logo/theygent-lockup.svg" alt="Ertir" width="1621" height="451" />
+            <img class="brand-lockup only-dark" src="/assets/logo/ertir-lockup-dark.svg" alt="Ertir" width="1621" height="451" />
+            <img class="brand-lockup only-light" src="/assets/logo/ertir-lockup.svg" alt="Ertir" width="1621" height="451" />
           </a>
           <p class="footer-tag">Build agents on a canvas. Run them where you point — you own every hop.</p>
         </div>

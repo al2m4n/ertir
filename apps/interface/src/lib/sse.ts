@@ -1,5 +1,5 @@
 // SSE over fetch + ReadableStream. `EventSource` can't POST a
-// body, send custom headers (we need x-theygent-run-id-class headers), or abort cleanly, and
+// body, send custom headers (we need x-ertir-run-id-class headers), or abort cleanly, and
 // the run composer *creates and streams from the same POST*. So every streaming surface goes
 // through this one parser. It is transport-agnostic: hand it any byte stream of SSE frames.
 

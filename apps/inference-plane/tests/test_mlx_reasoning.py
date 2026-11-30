@@ -21,8 +21,8 @@ from _fake_upstream import (
     FakeUpstreamLauncher,
 )
 from _payloads import managed_payload
+from ertir_inference_plane import tool_parse
 from fastapi.testclient import TestClient
-from theygent_inference_plane import tool_parse
 
 OFFERED = {"rfc3261_search"}
 _TOOLS = [

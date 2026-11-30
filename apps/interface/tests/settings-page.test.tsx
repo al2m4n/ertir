@@ -71,7 +71,7 @@ function fixture(): SettingsView {
         source: "stored",
         env_capped: true,
         env_cap_value: "metadata",
-        env_var: "THEYGENT_IO_CAPTURE",
+        env_var: "ERTIR_IO_CAPTURE",
         constraints: { choices: ["off", "metadata", "full"] },
         description: "What run I/O the span store records.",
       }),
@@ -109,7 +109,7 @@ function fixture(): SettingsView {
         default: 120,
         source: "env",
         env_pinned: true,
-        env_var: "THEYGENT_MCP_CALL_TIMEOUT_S",
+        env_var: "ERTIR_MCP_CALL_TIMEOUT_S",
         apply: "live (next connect)",
         constraints: { min: 1, max: 3600 },
       }),
@@ -188,13 +188,13 @@ function fixture(): SettingsView {
     ],
     boot: [
       {
-        key: "THEYGENT_SECRET_KEY",
+        key: "ERTIR_SECRET_KEY",
         value: "(ephemeral)",
         description: "Encryption key for stored secrets.",
         warning: "Secret key is ephemeral — stored secrets will not survive a restart.",
       },
       {
-        key: "THEYGENT_DURABLE",
+        key: "ERTIR_DURABLE",
         value: "0",
         description: "Durable runtime mode.",
         warning: null,
@@ -202,7 +202,7 @@ function fixture(): SettingsView {
       // Structured boot facts: the wire really carries objects and lists here, not just scalars.
       {
         key: "database",
-        value: { host: "localhost:5432", database: "theygent" },
+        value: { host: "localhost:5432", database: "ertir" },
         description: "Where run history lives.",
         warning: null,
       },
@@ -252,7 +252,7 @@ beforeEach(() => {
       value: 2,
       default: 2,
       source: "default",
-      envVar: "THEYGENT_MAX_RESIDENT",
+      envVar: "ERTIR_MAX_RESIDENT",
       apply: "live",
     },
   });
@@ -261,12 +261,12 @@ beforeEach(() => {
       value: body.maxResident ?? 2,
       default: 2,
       source: body.maxResident == null ? "default" : "stored",
-      envVar: "THEYGENT_MAX_RESIDENT",
+      envVar: "ERTIR_MAX_RESIDENT",
       apply: "live",
     },
   }));
   mocks.getInferenceDiagnostics.mockResolvedValue({
-    stateDir: "/var/lib/theygent",
+    stateDir: "/var/lib/ertir",
     modelDir: "/models",
     hfHome: "/home/user/.cache/huggingface",
     persistent: true,
@@ -345,7 +345,7 @@ describe("Settings page", () => {
   it("boot warnings render loud; plain boot entries render as rows", async () => {
     renderPage();
     await screen.findByText(/stored secrets will not survive a restart/);
-    expect(screen.getByText("THEYGENT_DURABLE")).toBeInTheDocument();
+    expect(screen.getByText("ERTIR_DURABLE")).toBeInTheDocument();
     expect(screen.getByText("Durable runtime mode.")).toBeInTheDocument();
   });
 
@@ -354,10 +354,10 @@ describe("Settings page", () => {
     const input = await screen.findByLabelText("Control plane URL");
     fireEvent.change(input, { target: { value: "http://other:9999/" } });
     await userEvent.click(screen.getAllByRole("button", { name: "Apply" })[0]);
-    expect(localStorage.getItem("theygent.url.control")).toBe("http://other:9999");
+    expect(localStorage.getItem("ertir.url.control")).toBe("http://other:9999");
 
     await userEvent.click(screen.getAllByRole("button", { name: "Reset" })[0]);
-    expect(localStorage.getItem("theygent.url.control")).toBeNull();
+    expect(localStorage.getItem("ertir.url.control")).toBeNull();
   });
 
   it("an env-pinned entry renders locked with a badge naming the env var", async () => {
@@ -365,7 +365,7 @@ describe("Settings page", () => {
     await userEvent.click(screen.getByRole("tab", { name: "MCP" }));
     const input = await screen.findByLabelText("mcp.call_timeout_s");
     expect(input).toBeDisabled();
-    expect(screen.getByText(/pinned by THEYGENT_MCP_CALL_TIMEOUT_S/)).toBeInTheDocument();
+    expect(screen.getByText(/pinned by ERTIR_MCP_CALL_TIMEOUT_S/)).toBeInTheDocument();
     // No reset offered for a pinned key even though the env owns a value.
     expect(
       screen.queryByRole("button", { name: "Reset mcp.call_timeout_s to default" }),
@@ -380,7 +380,7 @@ describe("Settings page", () => {
     // The control edits the STORED value…
     expect(select).toHaveValue("full");
     // …while the badge + helper line surface the env cap and the effective value.
-    expect(screen.getByText(/capped at metadata by THEYGENT_IO_CAPTURE/)).toBeInTheDocument();
+    expect(screen.getByText(/capped at metadata by ERTIR_IO_CAPTURE/)).toBeInTheDocument();
     expect(screen.getByText(/Effective: metadata/)).toBeInTheDocument();
   });
 
@@ -458,7 +458,7 @@ describe("Settings page", () => {
         value: 4,
         default: 2,
         source: "env",
-        envVar: "THEYGENT_MAX_RESIDENT",
+        envVar: "ERTIR_MAX_RESIDENT",
         apply: "live",
       },
     });
@@ -468,7 +468,7 @@ describe("Settings page", () => {
     const input = await screen.findByLabelText("maxResident");
     expect(input).toBeDisabled();
     expect(input).toHaveValue(4);
-    expect(screen.getByText(/pinned by THEYGENT_MAX_RESIDENT/)).toBeInTheDocument();
+    expect(screen.getByText(/pinned by ERTIR_MAX_RESIDENT/)).toBeInTheDocument();
 
     // The rest of the tab still renders: warm engines + diagnostics with the missing binary loud.
     await screen.findByText("local-fast");
@@ -651,7 +651,7 @@ describe("Settings page", () => {
   it("boot values render objects as k=v pairs and lists comma-joined", async () => {
     renderPage();
     await screen.findByText("database");
-    expect(screen.getByText("host=localhost:5432 · database=theygent")).toBeInTheDocument();
+    expect(screen.getByText("host=localhost:5432 · database=ertir")).toBeInTheDocument();
     expect(screen.getByText("http://localhost:5174, http://localhost:1420")).toBeInTheDocument();
   });
 

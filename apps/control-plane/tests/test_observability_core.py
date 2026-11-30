@@ -7,10 +7,10 @@ the deterministic-id ON CONFLICT DO NOTHING makes a re-emit idempotent (the resu
 
 from __future__ import annotations
 
-from theygent_control_plane import db
-from theygent_control_plane.observability import Telemetry
-from theygent_control_plane.observability.spans import resolve_effective_capture
-from theygent_control_plane.store import RunStore
+from ertir_control_plane import db
+from ertir_control_plane.observability import Telemetry
+from ertir_control_plane.observability.spans import resolve_effective_capture
+from ertir_control_plane.store import RunStore
 
 
 async def _seed_run(sessionmaker, model: str = "triage-fast") -> str:
@@ -104,7 +104,7 @@ async def test_off_capture_leaks_no_byte_sizes(pg_url: str) -> None:
             spans = await tel.trace_store.list_spans(s, run_id)
         node = next(sp for sp in spans if sp.node_id == "n")
         attrs = node.attributes or {}
-        assert "theygent.bytes_in" not in attrs and "theygent.bytes_out" not in attrs
+        assert "ertir.bytes_in" not in attrs and "ertir.bytes_out" not in attrs
     finally:
         await engine.dispose()
 

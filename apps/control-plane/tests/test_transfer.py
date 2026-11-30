@@ -24,8 +24,8 @@ import pytest
 from _db import plain_dsn, truncate
 from _ir import trivial_ir
 from cryptography.fernet import Fernet
+from ertir_control_plane.app import create_app
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
 from ulid import ULID
 
 ALL_SECTIONS = ["agents", "runs", "traces", "sessions", "mcp", "rag"]

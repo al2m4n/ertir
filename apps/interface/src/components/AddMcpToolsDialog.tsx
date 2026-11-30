@@ -2,8 +2,8 @@
 // land one configured `mcp_tool` node per tick — wired straight into the target llm's tools port
 // when opened from an llm. One dialog replaces the per-tool create → configure → drag cycle.
 
+import type { IRDocument } from "@ertir/ir-types";
 import { useQuery } from "@tanstack/react-query";
-import type { IRDocument } from "@theygent/ir-types";
 import { useMemo, useState } from "react";
 import { addMcpToolNodes } from "../adapter";
 import { api } from "../lib/api";

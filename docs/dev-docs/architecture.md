@@ -23,7 +23,7 @@ The single most important boundary in the system is the split into two planes:
 The rule that keeps the split honest: **the control plane never imports an engine** — no
 `mlx`, no `vllm`, no llama.cpp bindings. It depends only on the inference plane's HTTP
 interface, through one shared client ([packages/gateway-client](../../packages/gateway-client)).
-TheYgent-the-vendor is never an involuntary hop between a user and their model; when data
+Ertir-the-vendor is never an involuntary hop between a user and their model; when data
 crosses a wire, it does so because the user sent it there.
 
 ## The seams

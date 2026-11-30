@@ -20,7 +20,7 @@ copyright: Ertir (formerly TheYgent) · © 2026 Arman Bahlakeh · Sustainable Us
 
 theme:
   name: material
-  logo: assets/logo/theygent-mark-white.svg
+  logo: assets/logo/ertir-mark-white.svg
   favicon: assets/logo/favicon.svg
   icon:
     repo: fontawesome/brands/github

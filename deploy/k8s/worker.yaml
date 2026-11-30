@@ -8,7 +8,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: worker
-  namespace: theygent
+  namespace: ertir
   labels:
     app.kubernetes.io/name: worker
 spec:
@@ -31,7 +31,7 @@ spec:
         # PVCs (unlike Docker named volumes) never copy the image's /data skeleton — create
         # it explicitly. HOME=/data/home is where stdio MCP launchers put their caches.
         - name: init-data-dirs
-          image: theygent/worker:dev
+          image: ertir/worker:dev
           imagePullPolicy: IfNotPresent
           command: ["sh", "-c", "mkdir -p /data/home /data/artifacts"]
           volumeMounts:
@@ -49,7 +49,7 @@ spec:
         # racing the same DDL on a fresh deploy, and stops the crash-loop-until-DB-resolves
         # noise a bare start would produce.
         - name: wait-for-db
-          image: theygent/worker:dev
+          image: ertir/worker:dev
           imagePullPolicy: IfNotPresent
           command:
             - python
@@ -81,7 +81,7 @@ spec:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: theygent-secrets
+                  name: ertir-secrets
                   key: DATABASE_URL
           resources:
             requests:
@@ -92,22 +92,22 @@ spec:
               memory: 256Mi
       containers:
         - name: worker
-          image: theygent/worker:dev
+          image: ertir/worker:dev
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
-                name: theygent-config
+                name: ertir-config
           env:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: theygent-secrets
+                  name: ertir-secrets
                   key: DATABASE_URL
-            - name: THEYGENT_SECRET_KEY
+            - name: ERTIR_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: theygent-secrets
-                  key: THEYGENT_SECRET_KEY
+                  name: ertir-secrets
+                  key: ERTIR_SECRET_KEY
                   optional: true
           volumeMounts:
             # Shared with the control-plane: artifacts written by durable runs here are
@@ -124,13 +124,13 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: theygent-data
+            claimName: ertir-data
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: worker
-  namespace: theygent
+  namespace: ertir
 spec:
   scaleTargetRef:
     apiVersion: apps/v1

@@ -18,11 +18,11 @@ from contract_utils import (
     pod_spec_of,
 )
 
-THEYGENT_IMAGES = {
-    "theygent/control-plane:dev",
-    "theygent/inference-plane:dev",
-    "theygent/worker:dev",
-    "theygent/interface:dev",
+ERTIR_IMAGES = {
+    "ertir/control-plane:dev",
+    "ertir/inference-plane:dev",
+    "ertir/worker:dev",
+    "ertir/interface:dev",
 }
 
 
@@ -41,13 +41,13 @@ def test_kustomization_lists_every_manifest() -> None:
     )
 
 
-def test_everything_lives_in_the_theygent_namespace(k8s_docs: list[dict]) -> None:
+def test_everything_lives_in_the_ertir_namespace(k8s_docs: list[dict]) -> None:
     for doc in k8s_docs:
         if doc["kind"] == "Namespace":
-            assert doc["metadata"]["name"] == "theygent"
+            assert doc["metadata"]["name"] == "ertir"
         else:
-            assert doc["metadata"].get("namespace") == "theygent", (
-                f"{doc['kind']}/{doc['metadata']['name']} missing namespace: theygent"
+            assert doc["metadata"].get("namespace") == "ertir", (
+                f"{doc['kind']}/{doc['metadata']['name']} missing namespace: ertir"
             )
 
 
@@ -64,13 +64,13 @@ def test_expected_workloads(k8s_docs: list[dict]) -> None:
 def test_images_are_the_compose_built_tags(k8s_docs: list[dict], compose: dict) -> None:
     """k8s must consume exactly the images `docker compose build` produces."""
     compose_images = {svc["image"] for svc in compose["services"].values() if svc.get("build")}
-    assert compose_images == THEYGENT_IMAGES
+    assert compose_images == ERTIR_IMAGES
     for kind in ("Deployment", "StatefulSet"):
         for name, doc in _by_kind(k8s_docs, kind).items():
             for c in all_containers(doc):
                 image = c["image"]
-                if image.startswith("theygent/"):
-                    assert image in THEYGENT_IMAGES, f"{name}: unknown image {image}"
+                if image.startswith("ertir/"):
+                    assert image in ERTIR_IMAGES, f"{name}: unknown image {image}"
                     assert c.get("imagePullPolicy") == "IfNotPresent", (
                         f"{name}/{c['name']}: locally-loaded images need IfNotPresent"
                     )
@@ -139,10 +139,10 @@ def test_control_plane_migrates_before_starting(k8s_docs: list[dict]) -> None:
 
 def test_durable_mode_is_on_for_horizontal_scale(k8s_docs: list[dict]) -> None:
     """The in-process cron dispatcher is single-instance by design; scaling API replicas
-    is only safe with schedules on DBOS (THEYGENT_DURABLE=1). If this flips to 0, drop the
+    is only safe with schedules on DBOS (ERTIR_DURABLE=1). If this flips to 0, drop the
     control-plane HPA in the same change."""
-    config = _by_kind(k8s_docs, "ConfigMap")["theygent-config"]
-    assert config["data"]["THEYGENT_DURABLE"] == "1"
+    config = _by_kind(k8s_docs, "ConfigMap")["ertir-config"]
+    assert config["data"]["ERTIR_DURABLE"] == "1"
     # …and the value must actually REACH the pods: the ConfigMap alone is inert unless the
     # control-plane (and its peers) envFrom it. Guards the wiring, not just the key.
     for name in ("control-plane", "worker", "inference-plane"):
@@ -152,8 +152,8 @@ def test_durable_mode_is_on_for_horizontal_scale(k8s_docs: list[dict]) -> None:
             for c in pod_spec_of(doc)["containers"]
             for ref in c.get("envFrom", [])
         ]
-        assert "theygent-config" in env_from, (
-            f"{name}: must envFrom the theygent-config ConfigMap or its keys never apply"
+        assert "ertir-config" in env_from, (
+            f"{name}: must envFrom the ertir-config ConfigMap or its keys never apply"
         )
 
 

@@ -14,16 +14,16 @@ import json
 
 from _fake_inference import FakeInference
 from _ir import llm_ir
-from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
-from theygent_control_plane.mcp import McpManager
-from theygent_control_plane.tools import DEFAULT_REGISTRY
-from theygent_control_plane.walker import (
+from ertir_control_plane.app import create_app
+from ertir_control_plane.mcp import McpManager
+from ertir_control_plane.tools import DEFAULT_REGISTRY
+from ertir_control_plane.walker import (
     _capability_binding,
     build_capability_schemas,
     build_tool_schemas,
 )
-from theygent_ir import HttpTool, McpTool, parse_document
+from ertir_ir import HttpTool, McpTool, parse_document
+from fastapi.testclient import TestClient
 
 
 def _builtin_tool_node(node_id: str = "n_echo", ref: str = "echo") -> dict:
