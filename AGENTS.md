@@ -133,8 +133,9 @@ if a task seems to require it, stop and flag it instead.
   `ertir`: the GitHub repository `al2m4n/ertir`, the domains `ertir.dev` and
   `docs.ertir.dev`, package and module names (`ertir_*`, `@ertir/*`), the `~/.ertir` folder,
   and Docker/Kubernetes names. Env vars are `ERTIR_*`; TypeScript types and wire-visible
-  headers use `Ertir` (`ErtirNode`, `X-Ertir-Signature`). Technical names are never renamed
-  as a side effect of other work.
+  headers use `Ertir` (`ErtirNode`, `X-Ertir-Signature`). The Cloudflare Pages projects keep
+  their original names, `theygent-docs` and `theygent-web`, because Pages projects cannot be
+  renamed. Technical names are never renamed as a side effect of other work.
 - **The old name in prose** appears only as "Ertir (formerly TheYgent)" in a fixed set of
   places, so it can be changed in one pass: the website footer line, page `<title>`/meta
   and JSON-LD `alternateName`, `apps/web/llms.txt` and `docs/user-docs/root/llms.txt` (their

@@ -61,6 +61,12 @@ def site(tmp_path: Path) -> Path:
     return tmp_path
 
 
+def test_web_deploy_targets_the_existing_pages_project() -> None:
+    # Pages projects cannot be renamed: a name with no project behind it fails every deploy.
+    env = yaml.safe_load(WEB_WORKFLOW.read_text())["env"]
+    assert env["CF_PAGES_PROJECT"] == "theygent-web"
+
+
 def test_every_local_static_reference_gets_its_content_hash(site: Path) -> None:
     count = asset_versions.stamp(site)
 

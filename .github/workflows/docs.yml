@@ -33,7 +33,9 @@ permissions:
   contents: read
 
 env:
-  CF_PAGES_PROJECT: ertir-docs
+  # The Cloudflare Pages project behind docs.ertir.dev. Pages projects cannot be renamed, so it
+  # keeps the name it was created under; a name with no project behind it fails every deploy.
+  CF_PAGES_PROJECT: theygent-docs
 
 jobs:
   build:

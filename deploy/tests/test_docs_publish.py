@@ -151,6 +151,12 @@ def test_shipped_redirects_name_the_early_versions() -> None:
     ]
 
 
+def test_docs_deploy_targets_the_existing_pages_project() -> None:
+    # Pages projects cannot be renamed: a name with no project behind it fails every deploy.
+    env = yaml.safe_load(DOCS_WORKFLOW.read_text())["env"]
+    assert env["CF_PAGES_PROJECT"] == "theygent-docs"
+
+
 def test_shipped_redirects_send_removed_pages_home() -> None:
     rules = REDIRECTS.read_text().splitlines()
     for rule in ("/latest/ai-gateway /latest/ 301", "/latest/ai-gateway/* /latest/ 301"):

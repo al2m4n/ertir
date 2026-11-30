@@ -36,3 +36,6 @@ rules in the root [AGENTS.md](../AGENTS.md) apply first; CI gates are described 
 - **The default suites stay runnable anywhere.** Real-engine jobs are separate and
   non-blocking; a new gate must not require hardware or secrets on PRs from forks.
 - Publishing secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+- **The Cloudflare Pages projects keep their original names:** `theygent-docs` (docs.ertir.dev,
+  `docs.yml`) and `theygent-web` (ertir.dev, `web.yml`). Pages projects cannot be renamed, so
+  `CF_PAGES_PROJECT` names the project that exists; `deploy/tests` guards both.
