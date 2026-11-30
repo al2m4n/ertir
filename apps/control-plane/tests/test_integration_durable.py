@@ -3,14 +3,14 @@
 The fast suite proves kill-and-resume against **real embedded DBOS** (the same runtime), with a fake
 model frozen mid-activity. This env-gated test adds the one thing the fast suite can't: a real
 multi-step agent whose activities are real MLX inference calls, executed through the durable
-``theygent_run`` workflow end to end — the "reliable to run unattended" proof on the real surface.
+``ertir_run`` workflow end to end — the "reliable to run unattended" proof on the real surface.
 
 Skipped by default (``-m 'not integration'``); skips clean without prerequisites. Run (Apple
 Silicon, an inference plane already serving a logical id ``triage-fast``)::
 
-    DATABASE_URL=postgresql+asyncpg://localhost/theygent \
-    THEYGENT_INFERENCE_PLANE_BASE_URL=http://127.0.0.1:8081/v1 \
-        uv run --package theygent-control-plane pytest -m integration \
+    DATABASE_URL=postgresql+asyncpg://localhost/ertir \
+    ERTIR_INFERENCE_PLANE_BASE_URL=http://127.0.0.1:8081/v1 \
+        uv run --package ertir-control-plane pytest -m integration \
         apps/control-plane/tests/test_integration_durable.py
 
 The full **kill-the-worker-mid-MLX-run** demo is the hand-driven proof: start a run,
@@ -31,12 +31,12 @@ from _ir import _doc, _edge, _node
 pytestmark = pytest.mark.integration
 
 _DATABASE_URL = os.environ.get("DATABASE_URL")
-_INFERENCE_BASE_URL = os.environ.get("THEYGENT_INFERENCE_PLANE_BASE_URL")
-_MODEL = os.environ.get("THEYGENT_LOGICAL_MODEL", "triage-fast")
+_INFERENCE_BASE_URL = os.environ.get("ERTIR_INFERENCE_PLANE_BASE_URL")
+_MODEL = os.environ.get("ERTIR_LOGICAL_MODEL", "triage-fast")
 
 _skip = pytest.mark.skipif(
     not _DATABASE_URL or not _INFERENCE_BASE_URL,
-    reason="needs DATABASE_URL (real PG) and THEYGENT_INFERENCE_PLANE_BASE_URL "
+    reason="needs DATABASE_URL (real PG) and ERTIR_INFERENCE_PLANE_BASE_URL "
     "(a live inference plane)",
 )
 
@@ -44,7 +44,7 @@ _skip = pytest.mark.skipif(
 def _prepare_db(url: str) -> None:
     from alembic import command
     from alembic.config import Config
-    from theygent_control_plane.durable import run_dbos_migrations
+    from ertir_control_plane.durable import run_dbos_migrations
 
     ini = Path(__file__).resolve().parents[1] / "alembic.ini"
     os.environ["DATABASE_URL"] = url
@@ -103,11 +103,11 @@ async def test_real_multistep_agent_runs_durably_on_mlx() -> None:
     # event loop (pytest-asyncio) so the two loops don't collide.
     await asyncio.to_thread(_prepare_db, _DATABASE_URL)
 
-    from theygent_control_plane import db
-    from theygent_control_plane.durable.runtime import DurableRuntime
-    from theygent_control_plane.mcp import McpManager
-    from theygent_control_plane.store import AgentStore, RunStore, TriggerStore
-    from theygent_gateway_client import GatewayClient
+    from ertir_control_plane import db
+    from ertir_control_plane.durable.runtime import DurableRuntime
+    from ertir_control_plane.mcp import McpManager
+    from ertir_control_plane.store import AgentStore, RunStore, TriggerStore
+    from ertir_gateway_client import GatewayClient
 
     # Confirm the inference plane is actually serving the logical id (else skip clean).
     async with httpx.AsyncClient(base_url=_INFERENCE_BASE_URL, timeout=10) as probe:

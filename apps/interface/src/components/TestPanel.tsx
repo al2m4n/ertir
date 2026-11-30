@@ -11,8 +11,8 @@
 // can upload artifacts too — POST /artifacts is agent-agnostic — so an audio boundary is testable
 // before the agent exists.
 
+import type { IRDocument } from "@ertir/ir-types";
 import { useQueryClient } from "@tanstack/react-query";
-import type { IRDocument } from "@theygent/ir-types";
 import { ExternalLink, Play, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ThinkingBlock } from "../chat/ThinkingBlock";

@@ -174,7 +174,7 @@ describe("SamplesTab", () => {
     expect(screen.getByText("Installed")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open in editor" })).toBeInTheDocument();
     // Durable samples + durable off in boot → the loud variant of the badge (one per sample).
-    expect(screen.getAllByText(/THEYGENT_DURABLE=1/)).toHaveLength(2);
+    expect(screen.getAllByText(/ERTIR_DURABLE=1/)).toHaveLength(2);
   });
 
   it("model pickers filter by slot: local excludes openai-compatible and non-chat", async () => {

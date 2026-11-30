@@ -36,7 +36,7 @@ cp .env.example .env
 The one value you **must** set is `DATABASE_URL` — an async Postgres connection string in the `postgresql+asyncpg://` form. The example ships with a sensible default:
 
 ```bash
-DATABASE_URL=postgresql+asyncpg://theygent:theygent@localhost:5432/theygent
+DATABASE_URL=postgresql+asyncpg://ertir:ertir@localhost:5432/ertir
 ```
 
 The other keys already have working defaults; you rarely need to change them for a local install:
@@ -44,11 +44,11 @@ The other keys already have working defaults; you rarely need to change them for
 | Key | Default | What it does |
 |---|---|---|
 | `DATABASE_URL` | *(the example DSN above)* | Postgres connection for the control plane. Migrations and the control plane fail loudly if this is unset or unreachable. |
-| `THEYGENT_INFERENCE_PLANE_URL` | `http://127.0.0.1:8081/v1` | Where the control plane reaches the inference plane. Must include the `/v1` suffix. |
-| `THEYGENT_INFERENCE_PLANE_HOST` / `_PORT` | `127.0.0.1` / `8081` | The inference plane's listen address. |
-| `THEYGENT_CONTROL_PLANE_HOST` / `_PORT` | `127.0.0.1` / `8080` | The control plane's listen address. |
-| `THEYGENT_MAX_RESIDENT` | `2` | How many local model engines may be loaded at once. |
-| `THEYGENT_CORS_ORIGINS` | localhost / 127.0.0.1 on `:5173` and `:5174` when unset | Browser origins allowed to call both planes. The shipped `.env.example` pins it to `http://localhost:5174`; leave it unless you serve the interface from another port. |
+| `ERTIR_INFERENCE_PLANE_URL` | `http://127.0.0.1:8081/v1` | Where the control plane reaches the inference plane. Must include the `/v1` suffix. |
+| `ERTIR_INFERENCE_PLANE_HOST` / `_PORT` | `127.0.0.1` / `8081` | The inference plane's listen address. |
+| `ERTIR_CONTROL_PLANE_HOST` / `_PORT` | `127.0.0.1` / `8080` | The control plane's listen address. |
+| `ERTIR_MAX_RESIDENT` | `2` | How many local model engines may be loaded at once. |
+| `ERTIR_CORS_ORIGINS` | localhost / 127.0.0.1 on `:5173` and `:5174` when unset | Browser origins allowed to call both planes. The shipped `.env.example` pins it to `http://localhost:5174`; leave it unless you serve the interface from another port. |
 
 The full list, including durable-mode and secret-store variables, is in the [environment reference](../reference/environment.md).
 
@@ -98,7 +98,7 @@ make migrate   # apply the control-plane database schema
 
 After installation, Ertir keeps your data in three places, all under your control:
 
-- **`~/.theygent/inference/`** — the local model registry, downloaded model weights (under `models/`), and local credentials for remote APIs.
+- **`~/.ertir/inference/`** — the local model registry, downloaded model weights (under `models/`), and local credentials for remote APIs.
 - **Your Postgres** (`DATABASE_URL`) — agents and their versions, runs, chat sessions, triggers, MCP registrations, connections, and observability traces.
 - **`.run/`** — development log files and process ids (ignored by git).
 

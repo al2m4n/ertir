@@ -5,7 +5,7 @@
 // you pick a rule vs a model check, and lets the validator accept both — mirroring the server, which
 // derives the same kind from the same config. Guardrail is the only type whose kind is per-instance.
 
-import { type Kind, kindForType } from "@theygent/ir-types";
+import { type Kind, kindForType } from "@ertir/ir-types";
 
 /** Derive the kind a node must carry from its type (and, for a guardrail, its check config). Returns
  * `undefined` for an unknown type, exactly like the underlying registry lookup. */

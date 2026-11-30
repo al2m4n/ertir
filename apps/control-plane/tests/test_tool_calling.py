@@ -14,8 +14,8 @@ import json
 
 from _fake_inference import FakeInference
 from _ir import llm_ir
+from ertir_control_plane.app import create_app
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
 
 
 def _tool_graph(*, tools: list[str], bindings: dict, max_iter: int = 4) -> dict:

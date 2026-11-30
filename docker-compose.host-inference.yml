@@ -4,7 +4,7 @@
 #
 #   1. Start the host inference plane (it must listen beyond loopback for containers to
 #      reach it):
-#        THEYGENT_INFERENCE_PLANE_HOST=0.0.0.0 uv run --package theygent-inference-plane theygent-inference-plane
+#        ERTIR_INFERENCE_PLANE_HOST=0.0.0.0 uv run --package ertir-inference-plane ertir-inference-plane
 #   2. Bring up the rest:
 #        docker compose -f docker-compose.yml -f docker-compose.host-inference.yml up -d
 #
@@ -18,12 +18,12 @@ services:
 
   control-plane:
     environment:
-      THEYGENT_INFERENCE_PLANE_URL: http://host.docker.internal:8081/v1
+      ERTIR_INFERENCE_PLANE_URL: http://host.docker.internal:8081/v1
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
   worker:
     environment:
-      THEYGENT_INFERENCE_PLANE_URL: http://host.docker.internal:8081/v1
+      ERTIR_INFERENCE_PLANE_URL: http://host.docker.internal:8081/v1
     extra_hosts:
       - "host.docker.internal:host-gateway"

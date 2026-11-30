@@ -30,12 +30,12 @@ text. `AGENTS.md` is the only file with content; never write context into a `CLA
 | Path | What it is | Context |
 |------|------------|---------|
 | `apps/control-plane` | FastAPI orchestration service (:8080): graph runtimes, registry, sessions, triggers, MCP, RAG, observability, settings, identity | [AGENTS.md](apps/control-plane/AGENTS.md) |
-| ↳ `src/theygent_control_plane/durable` | The DBOS durable runtime | [AGENTS.md](apps/control-plane/src/theygent_control_plane/durable/AGENTS.md) |
-| ↳ `src/theygent_control_plane/mcp` | MCP transports, connections, generated servers, OAuth, the hub | [AGENTS.md](apps/control-plane/src/theygent_control_plane/mcp/AGENTS.md) |
-| ↳ `src/theygent_control_plane/rag` | Retrieval sources, ingest, hybrid search | [AGENTS.md](apps/control-plane/src/theygent_control_plane/rag/AGENTS.md) |
-| ↳ `src/theygent_control_plane/crawlers` | The `crawler` node's provider seam | [AGENTS.md](apps/control-plane/src/theygent_control_plane/crawlers/AGENTS.md) |
-| ↳ `src/theygent_control_plane/observability` | Spans, node I/O, the waterfall's data, OTLP | [AGENTS.md](apps/control-plane/src/theygent_control_plane/observability/AGENTS.md) |
-| ↳ `src/theygent_control_plane/samples` | Shipped sample agents | [AGENTS.md](apps/control-plane/src/theygent_control_plane/samples/AGENTS.md) |
+| ↳ `src/ertir_control_plane/durable` | The DBOS durable runtime | [AGENTS.md](apps/control-plane/src/ertir_control_plane/durable/AGENTS.md) |
+| ↳ `src/ertir_control_plane/mcp` | MCP transports, connections, generated servers, OAuth, the hub | [AGENTS.md](apps/control-plane/src/ertir_control_plane/mcp/AGENTS.md) |
+| ↳ `src/ertir_control_plane/rag` | Retrieval sources, ingest, hybrid search | [AGENTS.md](apps/control-plane/src/ertir_control_plane/rag/AGENTS.md) |
+| ↳ `src/ertir_control_plane/crawlers` | The `crawler` node's provider seam | [AGENTS.md](apps/control-plane/src/ertir_control_plane/crawlers/AGENTS.md) |
+| ↳ `src/ertir_control_plane/observability` | Spans, node I/O, the waterfall's data, OTLP | [AGENTS.md](apps/control-plane/src/ertir_control_plane/observability/AGENTS.md) |
+| ↳ `src/ertir_control_plane/samples` | Shipped sample agents | [AGENTS.md](apps/control-plane/src/ertir_control_plane/samples/AGENTS.md) |
 | ↳ `alembic` | The migration chain | [AGENTS.md](apps/control-plane/alembic/AGENTS.md) |
 | ↳ `tests` | Suites, fakes, where a test goes | [AGENTS.md](apps/control-plane/tests/AGENTS.md) |
 | `apps/inference-plane` | Engines and the OpenAI-compatible data plane (:8081), model registry, catalog | [AGENTS.md](apps/inference-plane/AGENTS.md) |
@@ -129,13 +129,12 @@ if a task seems to require it, stop and flag it instead.
 - **Naming across the wire:** the control-plane API speaks `snake_case`; the inference
   plane's OpenAI-compatible and admin surfaces speak `camelCase`. Don't "fix" either.
 - **Brand casing:** the brand is "Ertir" (capital E, the rest lowercase, like any name) in
-  prose and UI copy, including at the start of a sentence. Technical names that carry the
-  new name are all lowercase: the GitHub repository `al2m4n/ertir` and the domains
-  `ertir.dev` and `docs.ertir.dev`. The product was called TheYgent before; technical names
-  keep that spelling and are never renamed as a side effect: code identifiers, package and
-  module names (`theygent_*`, `@theygent/*`), env vars (`THEYGENT_*`), the `~/.theygent`
-  folder, Docker/Kubernetes names, TypeScript types (`TheYgentNode`…) and wire-visible
-  headers (`X-TheYgent-Signature`).
+  prose and UI copy, including at the start of a sentence. Technical names are lowercase
+  `ertir`: the GitHub repository `al2m4n/ertir`, the domains `ertir.dev` and
+  `docs.ertir.dev`, package and module names (`ertir_*`, `@ertir/*`), the `~/.ertir` folder,
+  and Docker/Kubernetes names. Env vars are `ERTIR_*`; TypeScript types and wire-visible
+  headers use `Ertir` (`ErtirNode`, `X-Ertir-Signature`). Technical names are never renamed
+  as a side effect of other work.
 - **The old name in prose** appears only as "Ertir (formerly TheYgent)" in a fixed set of
   places, so it can be changed in one pass: the website footer line, page `<title>`/meta
   and JSON-LD `alternateName`, `apps/web/llms.txt` and `docs/user-docs/root/llms.txt` (their
@@ -176,7 +175,7 @@ every directory a map declares is fully mapped. A map declares the directories i
 an invisible marker under its map heading, path relative to the `AGENTS.md`:
 
 ```markdown
-<!-- agents-map: covers=src/theygent_control_plane -->
+<!-- agents-map: covers=src/ertir_control_plane -->
 <!-- agents-map: covers=. depth=2 skip=ui -->
 ```
 
@@ -205,7 +204,7 @@ development history, plan references or competitor names.
 | All lint/type gates | `make lint` |
 | Check the context files only | `python3 .github/scripts/check_agent_docs.py` |
 | One Python package's tests | `uv run --package <name> pytest` (fast suite; integration is opt-in via `-m integration`) |
-| Interface tests | `pnpm --filter @theygent/interface test` |
+| Interface tests | `pnpm --filter @ertir/interface test` |
 | Regenerate IR types after a `packages/ir` change | `make gen-ir-types` (CI fails on drift) |
 | Migrations | `make migrate` (Alembic owns the schema — never `create_all`) |
 | User-docs preview / strict build | `make docs-serve` / `make docs-build` |

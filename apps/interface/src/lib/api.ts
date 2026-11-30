@@ -5,7 +5,7 @@
 // This module consumes ONLY the registry endpoints (load/save an agent). It adds ZERO backend
 // routes: if a needed endpoint were missing we'd flag it, not work around it client-side.
 
-import type { IRDocument } from "@theygent/ir-types";
+import type { IRDocument } from "@ertir/ir-types";
 import type {
   CaptureLevel,
   IoPolicy,
@@ -40,8 +40,8 @@ export const INFERENCE_URL =
 export type Plane = "control" | "inference";
 
 const OVERRIDE_KEYS: Record<Plane, string> = {
-  control: "theygent.url.control",
-  inference: "theygent.url.inference",
+  control: "ertir.url.control",
+  inference: "ertir.url.inference",
 };
 
 function readOverride(plane: Plane): string | null {
@@ -82,11 +82,11 @@ export function inferenceUrl(): string {
 }
 
 // ── the session bearer ───────────────────────────────────────────────────────
-// The control plane's real auth: an opaque `tys_…` session token minted by /auth/login or
-// /auth/setup (or a `tyk_…` API key someone pastes in deliberately). Stored in localStorage —
+// The control plane's real auth: an opaque `ers_…` session token minted by /auth/login or
+// /auth/setup (or a `erk_…` API key someone pastes in deliberately). Stored in localStorage —
 // the sanctioned home for the token per AGENTS.md — and attached to every control-plane call.
 
-const TOKEN_KEY = "theygent.token";
+const TOKEN_KEY = "ertir.token";
 
 export function getAuthToken(): string | null {
   try {
@@ -113,7 +113,7 @@ function authHeaders(): Record<string, string> {
 /** Fired on window whenever the control plane answers 401 `unauthorized` — the session died
  *  (expired, revoked, or the account was disabled). The auth provider listens and returns the
  *  app to the sign-in screen. `invalid_credentials` (a failed login attempt) never fires it. */
-export const UNAUTHORIZED_EVENT = "theygent:unauthorized";
+export const UNAUTHORIZED_EVENT = "ertir:unauthorized";
 
 export class ApiError extends Error {
   status: number;
@@ -159,7 +159,7 @@ async function request<T>(base: string, path: string, init: RequestInit = {}): P
 
 // ── registry wire shapes (snake_case — the run surface convention) ───────────
 // These are the registry's read/write envelopes, NOT the IR. The IR itself is always a typed
-// `IRDocument` from @theygent/ir-types; these carry it plus version metadata.
+// `IRDocument` from @ertir/ir-types; these carry it plus version metadata.
 
 export interface AgentVersionMeta {
   version: string;
@@ -636,7 +636,7 @@ export interface Credential {
 
 // ── catalog (discovery + install) wire shapes — NOT IR, just /admin/* shapes ──
 // These mirror the inference plane's normalized CatalogProvider types. They are catalog metadata,
-// never the agent IR (the IR stays a typed @theygent/ir-types IRDocument), so the rule against
+// never the agent IR (the IR stays a typed @ertir/ir-types IRDocument), so the rule against
 // hand-written IR types is untouched.
 export type Fit = "fits" | "tight" | "too-large" | "unknown";
 
@@ -944,7 +944,7 @@ export interface SampleView {
   title: string;
   description: string;
   capabilities: string[];
-  /** True = uses durable-only nodes (human/subgraph/loop/map); needs THEYGENT_DURABLE=1. */
+  /** True = uses durable-only nodes (human/subgraph/loop/map); needs ERTIR_DURABLE=1. */
   durable: boolean;
   input_example: unknown;
   agent_id: string;
@@ -1768,7 +1768,7 @@ export const api = {
 
   // ── inference plane: catalog (the "Discover" tab) ───────────────────────────
   // Discovery + install live in the inference plane (the user's trust domain). Install downloads
-  // weights HERE and registers them locally — theygent never sees the bytes (the sovereignty promise).
+  // weights HERE and registers them locally — Ertir never sees the bytes (the sovereignty promise).
   searchCatalogModels: (
     params: {
       search?: string;

@@ -1,7 +1,7 @@
 [project]
-name = "theygent-worker"
+name = "ertir-worker"
 version = "1.0.0"
-description = "theygent durable worker — runs compiled IR workflows on DBOS (process type 2: the durable runtime)"
+description = "Ertir durable worker — runs compiled IR workflows on DBOS (process type 2: the durable runtime)"
 requires-python = ">=3.12"
 license = { text = "Sustainable Use License 1.0; see LICENSE.md" }
 dependencies = [
@@ -10,9 +10,9 @@ dependencies = [
     # inference only over the gateway HTTP seam (the plane boundary holds — it never imports an
     # engine). DBOS comes transitively via the control-plane, but is declared here too since the
     # worker process owns the DBOS lifecycle.
-    "theygent-control-plane",
-    "theygent-ir",
-    "theygent-gateway-client",
+    "ertir-control-plane",
+    "ertir-ir",
+    "ertir-gateway-client",
     "dbos>=2",
 ]
 
@@ -20,17 +20,17 @@ dependencies = [
 # The worker exports durable-run spans through the control-plane's OTLP sink module, so the
 # export extra rides along: an image built with it can ship spans; without it the sink degrades
 # to an honest "SDK not installed" (the local span store is unaffected either way).
-otlp = ["theygent-control-plane[otlp]"]
+otlp = ["ertir-control-plane[otlp]"]
 
 [project.scripts]
-theygent-worker = "theygent_worker.__main__:main"
+ertir-worker = "ertir_worker.__main__:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/theygent_worker"]
+packages = ["src/ertir_worker"]
 
 [dependency-groups]
 dev = [
@@ -41,6 +41,6 @@ dev = [
 ]
 
 [tool.uv.sources]
-theygent-control-plane = { workspace = true }
-theygent-ir = { workspace = true }
-theygent-gateway-client = { workspace = true }
+ertir-control-plane = { workspace = true }
+ertir-ir = { workspace = true }
+ertir-gateway-client = { workspace = true }

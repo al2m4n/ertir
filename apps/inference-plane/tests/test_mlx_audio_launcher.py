@@ -8,8 +8,8 @@ The REAL server run lives in test_integration_mlx_audio.py.
 
 from __future__ import annotations
 
-from theygent_inference_plane.launcher import MlxAudioLauncher
-from theygent_ir import ManagedBinding
+from ertir_inference_plane.launcher import MlxAudioLauncher
+from ertir_ir import ManagedBinding
 
 
 def _binding() -> ManagedBinding:
@@ -21,7 +21,7 @@ def _binding() -> ManagedBinding:
 def test_missing_entry_point_is_not_ready_never_raises(monkeypatch) -> None:
     monkeypatch.setenv("PATH", "/nonexistent")
     monkeypatch.delenv(MlxAudioLauncher.ENV_VAR, raising=False)
-    monkeypatch.setattr("theygent_inference_plane.binary._module_importable", lambda _: False)
+    monkeypatch.setattr("ertir_inference_plane.binary._module_importable", lambda _: False)
     launcher = MlxAudioLauncher()
     assert launcher.ready is False
     assert "mlx_audio.server" in (launcher.not_ready_reason or "")

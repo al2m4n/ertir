@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { rowsToSchema, schemaToRows } from "../src/components/Inspector";
 
-// Verbatim from apps/control-plane/src/theygent_control_plane/samples/data/.
+// Verbatim from apps/control-plane/src/ertir_control_plane/samples/data/.
 const EXPENSE = {
   type: "object",
   required: ["amount", "currency", "to"],

@@ -8,7 +8,7 @@ owns every table in the `public` schema; nothing calls `create_all`, tests inclu
 
 ## Where it sits
 
-- **ORM mirror:** [models.py](../src/theygent_control_plane/models.py) holds the SQLAlchemy rows,
+- **ORM mirror:** [models.py](../src/ertir_control_plane/models.py) holds the SQLAlchemy rows,
   kept in lock-step with these migrations by hand. `Base.metadata` is `target_metadata` here only
   so tests can diff the two.
 - **Run by:** `make migrate` (`alembic upgrade head` with `DATABASE_URL`), the compose `migrate`
@@ -61,7 +61,7 @@ Keep this table current: a new revision adds a row in the same change.
 - One linear head. Name the file `NNNN_<what>.py` with the next number and set `down_revision` to
   the previous head.
 - Write `upgrade()` and a real `downgrade()`; the suite round-trips the whole chain.
-- Update [models.py](../src/theygent_control_plane/models.py) in the same change. The suite
+- Update [models.py](../src/ertir_control_plane/models.py) in the same change. The suite
   compares the migrated schema to the ORM metadata, so drift fails.
 - A data migration that rewrites existing rows says so in its docstring and is tested against
   rows created at the previous revision.

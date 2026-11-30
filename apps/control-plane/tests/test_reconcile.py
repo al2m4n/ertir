@@ -13,8 +13,8 @@ import asyncio
 
 from _db import get_run_row, seed_run
 from _fake_inference import FakeInference
+from ertir_control_plane.app import create_app
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
 from ulid import ULID
 
 

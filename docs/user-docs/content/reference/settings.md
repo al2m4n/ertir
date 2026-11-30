@@ -26,13 +26,13 @@ The default is about 4,000 tokens: a default retrieval (five 450-token chunks) r
 
 | Setting | Default | Environment | What it does |
 |---|---|---|---|
-| `telemetry.io_capture` | `full` | `THEYGENT_IO_CAPTURE` (cap) | The deployment-wide ceiling on node input/output capture: `off`, `metadata` or `full`. Each agent's own policy applies under it. |
-| `telemetry.io_capture_max_bytes` | `262144` | `THEYGENT_IO_CAPTURE_MAX_BYTES` (cap) | The size cap for one captured payload. A larger payload is stored truncated, with its true size. |
+| `telemetry.io_capture` | `full` | `ERTIR_IO_CAPTURE` (cap) | The deployment-wide ceiling on node input/output capture: `off`, `metadata` or `full`. Each agent's own policy applies under it. |
+| `telemetry.io_capture_max_bytes` | `262144` | `ERTIR_IO_CAPTURE_MAX_BYTES` (cap) | The size cap for one captured payload. A larger payload is stored truncated, with its true size. |
 | `telemetry.io_retention_days` | `0` | — | Delete captured run inputs and outputs after this many days, for agents that set no retention of their own. `0` keeps them. |
 | `telemetry.otlp_enabled` | on only when an endpoint is set in the environment | — | Export spans to an OTLP collector. Storing `false` stops export even when the environment sets an endpoint. |
 | `telemetry.otlp_endpoint` | unset | `OTEL_EXPORTER_OTLP_ENDPOINT` (pin) | The OTLP/HTTP collector endpoint. |
 | `telemetry.otlp_headers` | unset | — | Headers sent with every export, such as collector auth. Write-only: reads return the header names, never the values. |
-| `telemetry.otlp_redact_attrs` | none | `THEYGENT_OTEL_REDACT_ATTRS` (pin) | Span attribute names replaced with `[redacted]` before export. The local span store keeps them. |
+| `telemetry.otlp_redact_attrs` | none | `ERTIR_OTEL_REDACT_ATTRS` (pin) | Span attribute names replaced with `[redacted]` before export. The local span store keeps them. |
 
 See [Observability](../running/observability.md).
 
@@ -54,10 +54,10 @@ See [RAG sources](../rag/index.md).
 
 | Setting | Default | Environment | What it does |
 |---|---|---|---|
-| `mcp.call_timeout_s` | `120` | `THEYGENT_MCP_CALL_TIMEOUT_S` (pin) | Seconds one MCP tool call may take. Applies to new and reconnected server connections. |
+| `mcp.call_timeout_s` | `120` | `ERTIR_MCP_CALL_TIMEOUT_S` (pin) | Seconds one MCP tool call may take. Applies to new and reconnected server connections. |
 | `mcp.connect_timeout_s` | `30` | — | Seconds starting and connecting to one MCP server may take. |
-| `mcp.extra_registries` | none | `THEYGENT_MCP_REGISTRIES` (pin) | Self-hosted MCP registries to browse alongside the public ones. |
-| `mcp.oauth_redirect_url` | `http://localhost:8080/mcp/oauth/callback` | `THEYGENT_OAUTH_REDIRECT_URL` (pin) | Where an authorization server sends the browser back after consent. Change it behind a reverse proxy. |
+| `mcp.extra_registries` | none | `ERTIR_MCP_REGISTRIES` (pin) | Self-hosted MCP registries to browse alongside the public ones. |
+| `mcp.oauth_redirect_url` | `http://localhost:8080/mcp/oauth/callback` | `ERTIR_OAUTH_REDIRECT_URL` (pin) | Where an authorization server sends the browser back after consent. Change it behind a reverse proxy. |
 
 See [MCP servers](../mcp/index.md).
 
@@ -66,7 +66,7 @@ See [MCP servers](../mcp/index.md).
 | Setting | Default | Environment | What it does |
 |---|---|---|---|
 | `auth.session_ttl_hours` | `168` | — | How long an interactive sign-in stays valid. Applies to sign-ins after the change. |
-| `auth.oidc_redirect_url` | `http://localhost:8080/auth/oidc/callback` | `THEYGENT_OIDC_REDIRECT_URL` (pin) | The redirect URI to register with each sign-in provider. |
+| `auth.oidc_redirect_url` | `http://localhost:8080/auth/oidc/callback` | `ERTIR_OIDC_REDIRECT_URL` (pin) | The redirect URI to register with each sign-in provider. |
 
 See [Users, roles & sign-in](../running/users.md).
 

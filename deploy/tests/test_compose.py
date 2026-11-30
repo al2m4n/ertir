@@ -91,7 +91,7 @@ def test_control_plane_wiring(compose: dict) -> None:
     env = compose["services"]["control-plane"]["environment"]
     assert env["DATABASE_URL"].startswith("postgresql+asyncpg://")
     assert "@postgres:5432/" in env["DATABASE_URL"]
-    assert env["THEYGENT_INFERENCE_PLANE_URL"] == "http://inference-plane:8081/v1", (
+    assert env["ERTIR_INFERENCE_PLANE_URL"] == "http://inference-plane:8081/v1", (
         "the data-plane root must target the inference-plane service and include /v1"
     )
 
@@ -117,7 +117,7 @@ def test_artifact_volume_is_shared_between_api_and_worker(compose: dict) -> None
 
 
 def test_every_env_name_is_one_the_code_reads(compose: dict, known_env_names: set[str]) -> None:
-    """A THEYGENT_* var set in compose but read by nothing is a rename gone unnoticed."""
+    """A ERTIR_* var set in compose but read by nothing is a rename gone unnoticed."""
     for name, svc in compose["services"].items():
         for env_name in env_names_used(svc.get("environment")):
             if env_name in EXTERNAL_ENV_ALLOWLIST:
@@ -134,7 +134,7 @@ def test_host_inference_overlay(compose_host_inference: dict) -> None:
     )
     for name in ("control-plane", "worker"):
         env = services[name]["environment"]
-        assert env["THEYGENT_INFERENCE_PLANE_URL"] == "http://host.docker.internal:8081/v1"
+        assert env["ERTIR_INFERENCE_PLANE_URL"] == "http://host.docker.internal:8081/v1"
         assert "host.docker.internal:host-gateway" in services[name]["extra_hosts"]
 
 

@@ -1,7 +1,7 @@
 # The control plane
 
 The control plane ([apps/control-plane](../../apps/control-plane), package
-`theygent_control_plane`) is Ertir's orchestration spine: one FastAPI service that owns
+`ertir_control_plane`) is Ertir's orchestration spine: one FastAPI service that owns
 runs end to end (prompt runs, inline graph runs, saved-agent invokes, trigger fires), chat
 sessions and memory, the agent registry and drafts, triggers and webhooks, connections and
 encrypted secrets, RAG sources, the bench store, MCP hosting, the observability waterfall,
@@ -38,14 +38,14 @@ A change to this service must not break these:
   unreliable as an ordering key.
 - **Agent versions are immutable and content-addressed.** Identical re-publish is an
   idempotent 200; different content under the same version is `409 version_conflict`. The
-  stored hash is computed by the same `theygent_ir.content_hash` the executor uses, so
+  stored hash is computed by the same `ertir_ir.content_hash` the executor uses, so
   store → reload → re-hash is a fixpoint. Layout (`view`) is stored beside the IR and
   never hashed.
 - **Secrets never inline.** Secret-looking connection config keys are rejected; plaintext
   exists only inside `SecretStore.resolve()` at step time; rotation keeps the same
   `secret_ref` so no referencing agent's `contentHash` moves.
 - **Every request resolves to a `Principal` at one seam.** `require_auth` maps the
-  presented bearer — a `tys_` session or a `tyk_` API key, both stored only as sha256
+  presented bearer — a `ers_` session or a `erk_` API key, both stored only as sha256
   hashes (passwords are scrypt) — to `Principal{id, role}`; `require_editor` /
   `require_admin` tighten it per route (`403 forbidden` below the floor). Roles are the
   closed ordered set `viewer < editor < admin`; an API key's effective role is the meet of
@@ -59,7 +59,7 @@ A change to this service must not break these:
   short-TTL code it trades at `POST /auth/oidc/exchange` — so the session bearer never rides a
   redirect URL. The last active admin can never be demoted/disabled/deleted (`409 last_admin`).
 - **Unattended surfaces are deny-by-default.** `/agents/{id}/invoke` accepts the
-  per-deploy `THEYGENT_INVOKE_TOKEN` (constant-time compare over bytes) or an active API
+  per-deploy `ERTIR_INVOKE_TOKEN` (constant-time compare over bytes) or an active API
   key — never an interactive session bearer — and returns 401 with neither; webhooks
   are authed per-trigger by HMAC over the raw body.
 - **Every sensitive read passes one chokepoint.** Trace, node I/O, settings, and the
@@ -83,7 +83,7 @@ A change to this service must not break these:
 
 ## Layout
 
-All paths relative to `apps/control-plane/src/theygent_control_plane/`:
+All paths relative to `apps/control-plane/src/ertir_control_plane/`:
 
 | Module | Role |
 |--------|------|
@@ -93,7 +93,7 @@ All paths relative to `apps/control-plane/src/theygent_control_plane/`:
 | `models.py` | SQLAlchemy ORM rows — persistence shape only; `Base.metadata` is Alembic's target |
 | `run.py` | Pydantic domain entities: `Run` (status lifecycle `created → streaming → waiting → completed \| failed`), sessions, agents, triggers, connections, bench types, id generators |
 | `store.py` | The domain ↔ ORM mapping layer — stateless stores over a caller-provided session |
-| `secrets.py` | `SecretStore`: Fernet-encrypted secrets behind `sec_` refs; `THEYGENT_SECRET_KEY` supports comma-separated key rotation |
+| `secrets.py` | `SecretStore`: Fernet-encrypted secrets behind `sec_` refs; `ERTIR_SECRET_KEY` supports comma-separated key rotation |
 | `settings.py` | The typed platform-settings catalog, env pin/cap resolution, TTL-cached `SettingsService` with live-apply hooks |
 | `artifacts.py` | Local blob store for audio/image artifacts (`art_` refs); bytes are never journaled, refs are |
 | `dispatcher.py` | In-process cron dispatcher over the persisted trigger registry (single-instance; durable mode replaces it) |
@@ -187,7 +187,7 @@ before a run row exists), then executes nodes in dependency order, binding each 
 Durable-only node types (human, subgraph, loop, map) are rejected on interactive
 initiators. The full node set, substitution rules, and conditional dataflow live in
 [graph-execution.md](./graph-execution.md); the crash-safe durable mode — the same
-executors journaled as workflow steps, opt-in via `THEYGENT_DURABLE`, plus the standalone
+executors journaled as workflow steps, opt-in via `ERTIR_DURABLE`, plus the standalone
 worker process — is [durable-execution.md](./durable-execution.md).
 
 Both runtimes receive the same injected resources (retriever, connection resolver, gates,
@@ -320,26 +320,26 @@ artifacts restore under their original refs via `PUT /artifacts/{ref}`. Both rou
 | Env var | Meaning |
 |---------|---------|
 | `DATABASE_URL` | Postgres DSN (`postgresql+asyncpg://`), required |
-| `THEYGENT_INFERENCE_PLANE_URL` | Inference-plane base URL incl. `/v1` (default `http://127.0.0.1:8081/v1`) |
-| `THEYGENT_CONTROL_PLANE_HOST` / `_PORT` | Bind address (default `127.0.0.1:8080`) |
-| `THEYGENT_DURABLE` | Opt into the durable runtime (see [durable-execution.md](./durable-execution.md)) |
-| `THEYGENT_INVOKE_TOKEN` | Shared per-deploy bearer for unattended invokes (API keys open them too); with neither presented the surface is closed |
-| `THEYGENT_OIDC_REDIRECT_URL` | Pins the `auth.oidc_redirect_url` setting — the redirect URI registered with sign-in providers (default `http://localhost:8080/auth/oidc/callback`) |
-| `THEYGENT_SECRET_KEY` | Comma-separated Fernet keys (first encrypts, all decrypt); ephemeral dev key with a loud warning when unset |
-| `THEYGENT_CORS_ORIGINS` | Allowed SPA origins (default the Vite dev ports) |
-| `THEYGENT_ARTIFACT_DIR` | Artifact blob directory |
-| `THEYGENT_TOPOLOGY` | `local \| hosted` — drives the default I/O capture level |
+| `ERTIR_INFERENCE_PLANE_URL` | Inference-plane base URL incl. `/v1` (default `http://127.0.0.1:8081/v1`) |
+| `ERTIR_CONTROL_PLANE_HOST` / `_PORT` | Bind address (default `127.0.0.1:8080`) |
+| `ERTIR_DURABLE` | Opt into the durable runtime (see [durable-execution.md](./durable-execution.md)) |
+| `ERTIR_INVOKE_TOKEN` | Shared per-deploy bearer for unattended invokes (API keys open them too); with neither presented the surface is closed |
+| `ERTIR_OIDC_REDIRECT_URL` | Pins the `auth.oidc_redirect_url` setting — the redirect URI registered with sign-in providers (default `http://localhost:8080/auth/oidc/callback`) |
+| `ERTIR_SECRET_KEY` | Comma-separated Fernet keys (first encrypts, all decrypt); ephemeral dev key with a loud warning when unset |
+| `ERTIR_CORS_ORIGINS` | Allowed SPA origins (default the Vite dev ports) |
+| `ERTIR_ARTIFACT_DIR` | Artifact blob directory |
+| `ERTIR_TOPOLOGY` | `local \| hosted` — drives the default I/O capture level |
 
 A second family pins or caps platform settings rather than configuring the process
-directly — `OTEL_EXPORTER_OTLP_ENDPOINT`, `THEYGENT_IO_CAPTURE`,
-`THEYGENT_IO_CAPTURE_MAX_BYTES`, `THEYGENT_MCP_CALL_TIMEOUT_S`,
-`THEYGENT_MCP_REGISTRIES`, `THEYGENT_OAUTH_REDIRECT_URL`, `THEYGENT_OTEL_REDACT_ATTRS`,
-`THEYGENT_CRAWLER_MAX_CHARGE_USD` (caps `crawler.max_charge_usd`).
+directly — `OTEL_EXPORTER_OTLP_ENDPOINT`, `ERTIR_IO_CAPTURE`,
+`ERTIR_IO_CAPTURE_MAX_BYTES`, `ERTIR_MCP_CALL_TIMEOUT_S`,
+`ERTIR_MCP_REGISTRIES`, `ERTIR_OAUTH_REDIRECT_URL`, `ERTIR_OTEL_REDACT_ATTRS`,
+`ERTIR_CRAWLER_MAX_CHARGE_USD` (caps `crawler.max_charge_usd`).
 Everything else (MCP timeouts, RAG chunking and crawl knobs, telemetry capture) is a typed
 platform setting: a code-defined catalog, resolved as env pin/cap > stored > default, with
-live apply and unknown keys rejected. Entry points: `uvicorn theygent_control_plane.asgi:app`,
-`python -m theygent_control_plane`, and
-`uv run --package theygent-control-plane alembic upgrade head` for migrations.
+live apply and unknown keys rejected. Entry points: `uvicorn ertir_control_plane.asgi:app`,
+`python -m ertir_control_plane`, and
+`uv run --package ertir-control-plane alembic upgrade head` for migrations.
 
 ## Testing
 
@@ -353,10 +353,10 @@ gated by `create_app` flags so tests drive `tick()` and refresh directly.
 
 ```sh
 # fast suite (fake model, real Postgres + Alembic + HTTP seam)
-uv run --package theygent-control-plane pytest apps/control-plane/tests -m "not integration"
+uv run --package ertir-control-plane pytest apps/control-plane/tests -m "not integration"
 
 # integration suite (real local model + real Postgres via DATABASE_URL; env-gated, serial)
-uv run --package theygent-control-plane pytest apps/control-plane/tests -m integration -n0
+uv run --package ertir-control-plane pytest apps/control-plane/tests -m integration -n0
 ```
 
 Coverage worth knowing about: `test_migrations.py` (the chain itself), `test_mcp*.py`

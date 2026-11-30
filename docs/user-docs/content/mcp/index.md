@@ -34,7 +34,7 @@ Agents reference every kind of server the same way: an `mcp_tool` node picks a s
 | **Official MCP Registry** | The community registry at `registry.modelcontextprotocol.io`. |
 | **GitHub MCP Registry** | GitHub's registry of MCP servers. |
 
-You can add your own with the `THEYGENT_MCP_REGISTRIES` environment variable — a JSON array of `{"id", "label", "url"}` objects. Any registry that speaks the standard subregistry API works, and a registry you host doubles as an **allowlist**: in an air-gapped or policy-controlled deployment, point the browse surface at your own mirror instead of the public hubs. A malformed value is a loud startup error, never a silently dropped registry.
+You can add your own with the `ERTIR_MCP_REGISTRIES` environment variable — a JSON array of `{"id", "label", "url"}` objects. Any registry that speaks the standard subregistry API works, and a registry you host doubles as an **allowlist**: in an air-gapped or policy-controlled deployment, point the browse surface at your own mirror instead of the public hubs. A malformed value is a loud startup error, never a silently dropped registry.
 
 Pick a hub, search, and read the entries: each shows its description, version, transport and package badges, and a star count where the publisher provides one. A **deprecated** entry carries a visible warning with the publisher's message — prefer whatever replacement it names.
 
@@ -129,4 +129,4 @@ Drop a **Tool** node in the [editor](../building/editor.md), choose **MCP** in t
 - [The mcp_tool node](../building/nodes/mcp.md) — ports, config, step vs capability
 - [Tool nodes](../building/nodes/tools.md) — connections and the tool error contract
 - [API reference](../reference/api.md) — the `/admin/mcp/*` and `/connections/{id}/mcp*` endpoints
-- [Environment variables](../reference/environment.md) — `THEYGENT_MCP_REGISTRIES`, `THEYGENT_MCP_CALL_TIMEOUT_S`
+- [Environment variables](../reference/environment.md) — `ERTIR_MCP_REGISTRIES`, `ERTIR_MCP_CALL_TIMEOUT_S`

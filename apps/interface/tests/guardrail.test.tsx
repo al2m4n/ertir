@@ -4,9 +4,9 @@
 // stamps kind, the save round-trip that must not clobber it, the validator that must accept it, and
 // the panel that authors it.
 
+import { type IRDocument, kindForType } from "@ertir/ir-types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { type IRDocument, kindForType } from "@theygent/ir-types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   type GuardrailCheck,

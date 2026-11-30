@@ -14,7 +14,7 @@ what can be checked mechanically (never whether the prose is still true):
 A covered directory is declared inside the AGENTS.md with an HTML comment, invisible when
 rendered, path relative to the AGENTS.md's own directory:
 
-    <!-- agents-map: covers=src/theygent_control_plane -->
+    <!-- agents-map: covers=src/ertir_control_plane -->
     <!-- agents-map: covers=. depth=2 skip=ui -->
 
 ``depth`` (default 1) is how many levels below the directory are checked; ``skip`` is a

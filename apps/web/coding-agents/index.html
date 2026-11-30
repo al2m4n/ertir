@@ -84,7 +84,7 @@
                 "name": "How do I connect Claude Code to Ertir?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Start Ertir, create a personal API key from the profile menu (API keys → Create), and add the MCP server once: claude mcp add theygent --scope user -e THEYGENT_API_KEY=tyk_…your key -- uv run --project /path/to/Ertir --package theygent-mcp theygent-mcp. Run make mcp-setup in the checkout and it prints that command, and the Codex and OpenCode equivalents, with the path filled in."
+                  "text": "Start Ertir, create a personal API key from the profile menu (API keys → Create), and add the MCP server once: claude mcp add ertir --scope user -e ERTIR_API_KEY=erk_…your key -- uv run --project /path/to/Ertir --package ertir-mcp ertir-mcp. Run make mcp-setup in the checkout and it prints that command, and the Codex and OpenCode equivalents, with the path filled in."
                 }
               },
               {
@@ -152,8 +152,8 @@
     <header class="nav" id="top">
       <div class="nav-inner">
         <a class="brand" href="/" aria-label="Ertir home">
-          <img class="brand-lockup only-dark" src="/assets/logo/theygent-lockup-dark.svg" alt="Ertir" width="1621" height="451" />
-          <img class="brand-lockup only-light" src="/assets/logo/theygent-lockup.svg" alt="Ertir" width="1621" height="451" />
+          <img class="brand-lockup only-dark" src="/assets/logo/ertir-lockup-dark.svg" alt="Ertir" width="1621" height="451" />
+          <img class="brand-lockup only-light" src="/assets/logo/ertir-lockup.svg" alt="Ertir" width="1621" height="451" />
         </a>
         <nav class="nav-links" aria-label="Primary">
           <a href="/">Product</a>
@@ -299,8 +299,8 @@ make up</code></pre>
           </p>
           <pre><code>make mcp-setup</code></pre>
           <p>For Claude Code, it is one command:</p>
-          <pre><code>claude mcp add theygent --scope user -e 'THEYGENT_API_KEY=tyk_…your key' \
-  -- uv run --project /path/to/Ertir --package theygent-mcp theygent-mcp</code></pre>
+          <pre><code>claude mcp add ertir --scope user -e 'ERTIR_API_KEY=erk_…your key' \
+  -- uv run --project /path/to/Ertir --package ertir-mcp ertir-mcp</code></pre>
           <p>
             Codex takes the same command with <code>codex mcp add</code> and <code>--env</code>, and OpenCode a few
             lines of <code>opencode.json</code>. Agent runs on a local model can take minutes, so give the client a
@@ -337,7 +337,7 @@ make up</code></pre>
             <details class="faq-item">
               <summary><h3>How do I connect Claude Code to Ertir?</h3></summary>
               <p>
-                Start Ertir, create a personal API key from the profile menu (API keys → Create), and add the MCP server once: <code>claude mcp add theygent --scope user -e THEYGENT_API_KEY=tyk_…your key -- uv run --project /path/to/Ertir --package theygent-mcp theygent-mcp</code>. Run <code>make mcp-setup</code> in the checkout and it prints that command, and the Codex and OpenCode equivalents, with the path filled in.
+                Start Ertir, create a personal API key from the profile menu (API keys → Create), and add the MCP server once: <code>claude mcp add ertir --scope user -e ERTIR_API_KEY=erk_…your key -- uv run --project /path/to/Ertir --package ertir-mcp ertir-mcp</code>. Run <code>make mcp-setup</code> in the checkout and it prints that command, and the Codex and OpenCode equivalents, with the path filled in.
               </p>
             </details>
             <details class="faq-item">
@@ -400,8 +400,8 @@ make up</code></pre>
       <div class="wrap footer-inner">
         <div class="footer-brand">
           <a class="brand" href="/" aria-label="Ertir home">
-            <img class="brand-lockup only-dark" src="/assets/logo/theygent-lockup-dark.svg" alt="Ertir" width="1621" height="451" />
-            <img class="brand-lockup only-light" src="/assets/logo/theygent-lockup.svg" alt="Ertir" width="1621" height="451" />
+            <img class="brand-lockup only-dark" src="/assets/logo/ertir-lockup-dark.svg" alt="Ertir" width="1621" height="451" />
+            <img class="brand-lockup only-light" src="/assets/logo/ertir-lockup.svg" alt="Ertir" width="1621" height="451" />
           </a>
           <p class="footer-tag">Build agents on a canvas. Run them where you point — you own every hop.</p>
         </div>

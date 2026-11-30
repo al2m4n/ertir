@@ -33,7 +33,7 @@ permissions:
   contents: read
 
 env:
-  CF_PAGES_PROJECT: theygent-docs
+  CF_PAGES_PROJECT: ertir-docs
 
 jobs:
   build:
@@ -161,9 +161,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          tar czf "theygent-docs-$TAG.tar.gz" -C "_site/$TAG" .
+          tar czf "ertir-docs-$TAG.tar.gz" -C "_site/$TAG" .
           for attempt in 1 2 3 4 5; do
-            if gh release upload "$TAG" "theygent-docs-$TAG.tar.gz" --clobber; then
+            if gh release upload "$TAG" "ertir-docs-$TAG.tar.gz" --clobber; then
               exit 0
             fi
             echo "Upload attempt $attempt failed; retrying in $((attempt * 15))s..." >&2

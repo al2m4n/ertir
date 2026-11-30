@@ -20,8 +20,8 @@ from _db import truncate
 from _fake_inference import FakeInference
 from alembic import command
 from alembic.config import Config
+from ertir_control_plane.app import create_app
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
 
 _CONTROL_PLANE = Path(__file__).resolve().parents[1]
 _ALEMBIC_INI = _CONTROL_PLANE / "alembic.ini"
@@ -57,7 +57,7 @@ def pg_url() -> Iterator[str]:
         # the SAME throwaway Postgres — proving the two schemas coexist and the durable suite gets
         # checkpoint tables. DBOS owns `dbos`; Alembic never touches it. Idempotent,
         # so a DurableRuntime.launch() re-running it in a test is a no-op.
-        from theygent_control_plane.durable import run_dbos_migrations
+        from ertir_control_plane.durable import run_dbos_migrations
 
         run_dbos_migrations(url)
         yield url

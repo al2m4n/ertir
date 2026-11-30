@@ -1,5 +1,5 @@
 {
-  "name": "@theygent/ir-types",
+  "name": "@ertir/ir-types",
   "version": "1.0.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE.md",
@@ -13,8 +13,8 @@
     "./schema": "./src/ir.schema.json"
   },
   "scripts": {
-    "generate:schema": "uv run --package theygent-ir python scripts/generate.py",
-    "generate:ts": "json2ts --input src/ir.schema.json --output src/ir.d.ts --no-additionalProperties --bannerComment \"/* AUTO-GENERATED from packages/ir via pnpm --filter @theygent/ir-types generate. DO NOT EDIT. */\"",
+    "generate:schema": "uv run --package ertir-ir python scripts/generate.py",
+    "generate:ts": "json2ts --input src/ir.schema.json --output src/ir.d.ts --no-additionalProperties --bannerComment \"/* AUTO-GENERATED from packages/ir via pnpm --filter @ertir/ir-types generate. DO NOT EDIT. */\"",
     "generate": "pnpm generate:schema && pnpm generate:ts",
     "typecheck": "tsc --noEmit"
   },

@@ -74,13 +74,13 @@ graph LR
 - `make test-py` runs pytest in each of `packages/ir`, `apps/inference-plane`, and
   `apps/control-plane`, each from its own directory (the rootdir rule above). Pass extra
   pytest arguments with `make test-py ARGS='-k something'`.
-- `make test-web` runs `pnpm --filter @theygent/interface test` (Vitest, single run).
-- `make test-deploy` runs `uv run --package theygent-control-plane pytest deploy/tests`
+- `make test-web` runs `pnpm --filter @ertir/interface test` (Vitest, single run).
+- `make test-deploy` runs `uv run --package ertir-control-plane pytest deploy/tests`
   — the guards borrow the control-plane's environment because pytest and pyyaml already
   live there.
 
 The gateway-client suite is small and runs directly:
-`uv run --package theygent-gateway-client pytest packages/gateway-client/tests`.
+`uv run --package ertir-gateway-client pytest packages/gateway-client/tests`.
 
 The root `pyproject.toml` sets the shared pytest defaults:
 `addopts = "-n auto -m 'not integration'"` (parallel via pytest-xdist, integration
@@ -151,10 +151,10 @@ each gates on its prerequisites, skipping clean when they are absent:
 
 | Gate | Enables |
 |------|---------|
-| `THEYGENT_GGUF_PATH` + `llama-server` on PATH | Real llama.cpp chat loop |
-| `THEYGENT_MLX_MODEL` + `mlx_lm.server` on PATH | Real MLX chat (Apple Silicon) |
-| `THEYGENT_MLX_REASONING_MODEL` (a think-token model, e.g. `mlx-community/Qwen3-0.6B-4bit`) + `mlx_lm.server` on PATH | Real MLX reasoning: thinking reaches the caller as `reasoning_content`, streamed live, kept on a tool-call turn |
-| `THEYGENT_VLLM_CUDA=1` (or `nvidia-smi`) + `THEYGENT_VLLM_MODEL` | vLLM on a real CUDA host (still unverified — no CUDA runner) |
+| `ERTIR_GGUF_PATH` + `llama-server` on PATH | Real llama.cpp chat loop |
+| `ERTIR_MLX_MODEL` + `mlx_lm.server` on PATH | Real MLX chat (Apple Silicon) |
+| `ERTIR_MLX_REASONING_MODEL` (a think-token model, e.g. `mlx-community/Qwen3-0.6B-4bit`) + `mlx_lm.server` on PATH | Real MLX reasoning: thinking reaches the caller as `reasoning_content`, streamed live, kept on a tool-call turn |
+| `ERTIR_VLLM_CUDA=1` (or `nvidia-smi`) + `ERTIR_VLLM_MODEL` | vLLM on a real CUDA host (still unverified — no CUDA runner) |
 | `DATABASE_URL` | Control-plane integration (real Postgres, no testcontainers) |
 
 Run them serially — they spawn real engine processes against a shared HF cache and real
@@ -162,13 +162,13 @@ unified memory, so parallelizing races engine spawns, not test code:
 
 ```sh
 # Inference plane, real engines (each test skips clean if its gate is absent)
-THEYGENT_GGUF_PATH=/path/to/tiny.gguf \
-uv run --package theygent-inference-plane pytest apps/inference-plane/tests -m integration -n0
+ERTIR_GGUF_PATH=/path/to/tiny.gguf \
+uv run --package ertir-inference-plane pytest apps/inference-plane/tests -m integration -n0
 
 # Control plane -> real inference plane subprocess -> real MLX, cross-process
-THEYGENT_MLX_MODEL=mlx-community/Qwen2.5-0.5B-Instruct-4bit \
+ERTIR_MLX_MODEL=mlx-community/Qwen2.5-0.5B-Instruct-4bit \
 DATABASE_URL=postgresql+asyncpg://... \
-uv run --package theygent-control-plane pytest apps/control-plane/tests -m integration -n0
+uv run --package ertir-control-plane pytest apps/control-plane/tests -m integration -n0
 ```
 
 Use `-n0`, never `-p no:xdist`: disabling the plugin unregisters the `-n` option that the
@@ -192,7 +192,7 @@ hashed content untouched). Keep it green before trusting anything built on the a
 seam. `tests/fixtures.ts` shapes fixtures like *stored* versions — every optional field
 default-filled to match the server's dumps — so round-trips compare field-for-field.
 
-Run with `make test-web`, or `pnpm --filter @theygent/interface test`
+Run with `make test-web`, or `pnpm --filter @ertir/interface test`
 (`test:watch` for watch mode). Two ecosystem gotchas: open Radix menus with
 `userEvent.click` (not `fireEvent.click`), and step sliders with
 `fireEvent.keyDown(..., { key: "ArrowRight" })`.
@@ -211,11 +211,11 @@ They pin, among others:
 
 - the host-port contract (8080/8081/5174) across all run modes
   (`test_compose.py::test_ports_mirror_the_make_stack`);
-- the env-name oracle: a deploy file may only set `THEYGENT_*`/`VITE_*`/`DATABASE_URL`
+- the env-name oracle: a deploy file may only set `ERTIR_*`/`VITE_*`/`DATABASE_URL`
   names that first-party source actually reads (`contract_utils.scan_known_env_names`),
   with third-party names in `EXTERNAL_ENV_ALLOWLIST` — an env-var rename in code fails
   the suite instead of silently configuring nothing;
-- `THEYGENT_INFERENCE_PLANE_URL` including the `/v1` suffix in every mode;
+- `ERTIR_INFERENCE_PLANE_URL` including the `/v1` suffix in every mode;
 - the image-tag contract between compose-built images and the k8s manifests, pinned base
   tags (no `:latest`), the workspace-member `COPY` completeness in the three Python
   Dockerfiles, the uid/gid 10001 lockstep for PVC writers, and the shared artifact volume

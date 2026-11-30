@@ -15,8 +15,8 @@ from typing import Any
 
 import asyncpg
 from _db import plain_dsn
+from ertir_control_plane.run import new_ulid, now
 from fastapi.testclient import TestClient
-from theygent_control_plane.run import new_ulid, now
 
 
 def _gate_agent(gate: dict[str, Any]) -> dict[str, Any]:
@@ -266,7 +266,7 @@ def test_usage_is_read_from_both_streaming_wire_shapes() -> None:
     # exactly the bug that would silently drop one of them.
     from types import SimpleNamespace as NS
 
-    from theygent_control_plane.walker import parse_chunk
+    from ertir_control_plane.walker import parse_chunk
 
     usage = NS(prompt_tokens=31, completion_tokens=5, total_tokens=36)
     engine_shape = NS(choices=[], usage=usage)

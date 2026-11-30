@@ -87,7 +87,7 @@ The dataset items — at most `itemLimit`, projected to `fields` — bind to `ou
 Apify bills the account that owns the token. Three things bound what a crawler node can spend:
 
 - **The node's charge cap**, `limits.maxChargeUsd`, sent with every run. It is the cap that matters for pay-per-event Actors, which most popular Actors are.
-- **The platform ceiling**, **Settings → Crawlers** (`crawler.max_charge_usd`, default $1.00). Every run's cap is held under it, so no agent can raise its own. Lowering it applies to the next call. An administrator can cap it from the environment with `THEYGENT_CRAWLER_MAX_CHARGE_USD`.
+- **The platform ceiling**, **Settings → Crawlers** (`crawler.max_charge_usd`, default $1.00). Every run's cap is held under it, so no agent can raise its own. Lowering it applies to the next call. An administrator can cap it from the environment with `ERTIR_CRAWLER_MAX_CHARGE_USD`.
 - **The fixed input**: result counts and add-ons the model can't touch.
 
 The [run waterfall](../../running/observability.md) shows what each crawl returned and cost: a crawler node's row (or, in capability mode, the tool call's row inside the llm) shows the number of items and the charge Apify reported. Only durable runs report the charge — the synchronous call an interactive run uses names no run to ask about.

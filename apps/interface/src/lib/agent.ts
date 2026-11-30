@@ -3,7 +3,7 @@
 // (with its `view`) to the registry, which strips/hashes/persists. No new version semantics are
 // invented here — we reuse whatever the registry exposes.
 
-import { type IRDocument, NODE_TYPES } from "@theygent/ir-types";
+import { type IRDocument, NODE_TYPES } from "@ertir/ir-types";
 import type { DraftRecord, StoredVersion } from "./api";
 
 export const SCHEMA_VERSION = "1.0";

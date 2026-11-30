@@ -14,15 +14,15 @@ from pathlib import Path
 import pytest
 from _fake_upstream import FakeUpstreamLauncher
 from _payloads import managed_payload
-from fastapi.testclient import TestClient
-from theygent_inference_plane.__main__ import _env, _env_int
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.launcher import LlamaCppLauncher, ManagedLauncherSet
-from theygent_inference_plane.settings import (
+from ertir_inference_plane.__main__ import _env, _env_int
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.launcher import LlamaCppLauncher, ManagedLauncherSet
+from ertir_inference_plane.settings import (
     MAX_RESIDENT_DEFAULT,
     SettingsStore,
     resolve_max_resident,
 )
+from fastapi.testclient import TestClient
 
 # ── the store ────────────────────────────────────────────────────────────────
 
@@ -94,18 +94,18 @@ def test_resolution_precedence() -> None:
 def test_env_helpers_treat_empty_as_unset(monkeypatch: pytest.MonkeyPatch) -> None:
     # The entrypoint convention: empty == unset for EVERY env read, and an int parse must
     # never crash on "" (compose passes UI-settable knobs through as ${VAR:-}).
-    monkeypatch.delenv("THEYGENT_MAX_RESIDENT", raising=False)
-    assert _env_int("THEYGENT_MAX_RESIDENT") is None
-    monkeypatch.setenv("THEYGENT_MAX_RESIDENT", "")
-    assert _env_int("THEYGENT_MAX_RESIDENT") is None
-    monkeypatch.setenv("THEYGENT_MAX_RESIDENT", "  ")
-    assert _env_int("THEYGENT_MAX_RESIDENT") is None
-    monkeypatch.setenv("THEYGENT_MAX_RESIDENT", "3")
-    assert _env_int("THEYGENT_MAX_RESIDENT") == 3
-    monkeypatch.setenv("THEYGENT_INFERENCE_PLANE_HOST", "")
-    assert _env("THEYGENT_INFERENCE_PLANE_HOST") is None
-    monkeypatch.setenv("THEYGENT_INFERENCE_PLANE_HOST", "0.0.0.0")
-    assert _env("THEYGENT_INFERENCE_PLANE_HOST") == "0.0.0.0"
+    monkeypatch.delenv("ERTIR_MAX_RESIDENT", raising=False)
+    assert _env_int("ERTIR_MAX_RESIDENT") is None
+    monkeypatch.setenv("ERTIR_MAX_RESIDENT", "")
+    assert _env_int("ERTIR_MAX_RESIDENT") is None
+    monkeypatch.setenv("ERTIR_MAX_RESIDENT", "  ")
+    assert _env_int("ERTIR_MAX_RESIDENT") is None
+    monkeypatch.setenv("ERTIR_MAX_RESIDENT", "3")
+    assert _env_int("ERTIR_MAX_RESIDENT") == 3
+    monkeypatch.setenv("ERTIR_INFERENCE_PLANE_HOST", "")
+    assert _env("ERTIR_INFERENCE_PLANE_HOST") is None
+    monkeypatch.setenv("ERTIR_INFERENCE_PLANE_HOST", "0.0.0.0")
+    assert _env("ERTIR_INFERENCE_PLANE_HOST") == "0.0.0.0"
 
 
 # ── GET/PATCH /admin/settings ────────────────────────────────────────────────
@@ -122,7 +122,7 @@ def test_get_settings_default_shape() -> None:
                 "value": 2,
                 "default": 2,
                 "source": "default",
-                "envVar": "THEYGENT_MAX_RESIDENT",
+                "envVar": "ERTIR_MAX_RESIDENT",
                 "apply": "live",
             }
         }
@@ -170,7 +170,7 @@ def test_env_pinned_reports_and_refuses_writes(tmp_path: Path) -> None:
         r = c.patch("/admin/settings", json={"maxResident": 2})
         assert r.status_code == 422
         assert r.json()["error"]["code"] == "env_pinned"
-        assert "THEYGENT_MAX_RESIDENT" in r.json()["error"]["message"]
+        assert "ERTIR_MAX_RESIDENT" in r.json()["error"]["message"]
         assert not (tmp_path / "settings.json").exists()
         assert c.get("/admin/engines").json()["maxResident"] == 4
 

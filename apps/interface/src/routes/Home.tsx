@@ -132,7 +132,7 @@ export function Home() {
       const blob = new Blob([JSON.stringify(fromStoredVersion(sv), null, 2)], {
         type: "application/json",
       });
-      saveBlob(blob, `theygent-agent-${a.id}-v${sv.version}.json`);
+      saveBlob(blob, `ertir-agent-${a.id}-v${sv.version}.json`);
     } catch (e) {
       notify.error(e instanceof Error ? `Export failed: ${e.message}` : "Export failed");
     } finally {
@@ -455,7 +455,7 @@ export function Home() {
 
 // The disclosure state of the drafts strip. Defaults OPEN (a draft is exactly the thing you were
 // working on); the toggle persists like the sidebar groups do. Guarded for non-DOM (test) envs.
-const DRAFTS_OPEN_KEY = "theygent.ui.draftsOpen";
+const DRAFTS_OPEN_KEY = "ertir.ui.draftsOpen";
 
 function readDraftsOpen(): boolean {
   try {

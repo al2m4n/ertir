@@ -27,9 +27,9 @@ from pathlib import Path
 import httpx
 import pytest
 from _fake_upstream import serve_on_uvicorn
-from theygent_inference_plane import image_server
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.launcher import ImageServerLauncher
+from ertir_inference_plane import image_server
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.launcher import ImageServerLauncher
 
 _WAIT_SEC = 10.0
 # Each wrapper spawn starts a fresh interpreter; a cold spawn on a loaded CI box gets more room
@@ -121,7 +121,7 @@ def wrapper(tmp_path: Path) -> Iterator[_Wrapper]:
         [
             sys.executable,
             "-m",
-            "theygent_inference_plane.image_server",
+            "ertir_inference_plane.image_server",
             "--engine",
             "sdcpp",
             "--model",
@@ -251,7 +251,7 @@ def test_a_hang_up_on_the_plane_stops_the_render_and_leaves_no_orphan(
     cli, log = _fake_cli(tmp_path)
     weights = tmp_path / "model.gguf"
     weights.write_bytes(b"weights")
-    monkeypatch.setenv("THEYGENT_SDCPP_BIN", str(cli))
+    monkeypatch.setenv("ERTIR_SDCPP_BIN", str(cli))
     app = create_app(launcher=ImageServerLauncher("sdcpp"), enable_reaper=False)
     try:
         with (

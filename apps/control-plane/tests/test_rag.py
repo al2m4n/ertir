@@ -20,10 +20,10 @@ import asyncpg
 import pytest
 from _db import plain_dsn
 from _fake_inference import EMBED_DIM, FakeInference
+from ertir_control_plane.app import create_app
+from ertir_control_plane.rag.chunking import chunk_markdown, embedding_text
+from ertir_control_plane.walker import execute_rag
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
-from theygent_control_plane.rag.chunking import chunk_markdown, embedding_text
-from theygent_control_plane.walker import execute_rag
 
 # ── a tiny markdown corpus with two clearly-separable topics ─────────────────
 
@@ -84,7 +84,7 @@ def test_chunker_budgets_symbol_dense_text_by_its_tokens() -> None:
     # An embedding tokenizer spends a token on nearly every punctuation mark, so a dotted table
     # of contents holds several times more tokens than its length / 4. Chunks are budgeted on
     # an estimate that counts them, or one "450-token" chunk outgrows the embedding batch.
-    from theygent_control_plane.rag.chunking import estimate_tokens
+    from ertir_control_plane.rag.chunking import estimate_tokens
 
     toc = "\n".join(
         f"{n}.{m} Dialplan function {n}{m} " + "." * 40 + f" {n * 10 + m}"
@@ -847,7 +847,7 @@ async def _seed_source(
     vectors: list[list[float]],
     texts: list[tuple[str | None, str]] | None = None,
 ) -> str:
-    from theygent_control_plane.rag.chunking import Chunk
+    from ertir_control_plane.rag.chunking import Chunk
 
     texts = texts or [(None, f"{name} chunk {i}") for i in range(len(vectors))]
 
@@ -884,9 +884,9 @@ async def test_vector_leg_finds_a_source_whose_neighbours_belong_to_another(
     # without iterative scans (``exact-scan``) must get the right answer from an exact scan.
     import random
 
+    from ertir_control_plane import db
+    from ertir_control_plane.rag.store import RagStore
     from sqlalchemy import text as text_sql
-    from theygent_control_plane import db
-    from theygent_control_plane.rag.store import RagStore
 
     rng = random.Random(7)
 
@@ -929,8 +929,8 @@ async def test_keyword_leg_falls_back_to_any_term(pg_url: str) -> None:
     # Chunks split at headings, so a query mixing a function name with its section heading
     # ("… Synopsis") has no chunk holding every term. The keyword leg then matches any term,
     # which ranks the function's own chunk first even when its vector is not the nearest.
-    from theygent_control_plane import db
-    from theygent_control_plane.rag.store import RagStore
+    from ertir_control_plane import db
+    from ertir_control_plane.rag.store import RagStore
 
     engine = db.create_engine(pg_url)
     sm = db.create_sessionmaker(engine)
@@ -1001,17 +1001,17 @@ def test_startup_sweep_fails_interrupted_ingests(pg_url: str) -> None:
 
 async def test_durable_rag_step_matches_the_walker(pg_url: str) -> None:
     # The same rag step graph produces the same retrieval output through the durable
-    # theygent_run (a journaled _rag_step) as through the interactive walker — the
+    # ertir_run (a journaled _rag_step) as through the interactive walker — the
     # both-runtimes convention every activity type holds to.
     import contextlib
 
     from _durable import reset_dbos_schema, save_agent
-    from theygent_control_plane import db
-    from theygent_control_plane.durable.runtime import DurableRuntime
-    from theygent_control_plane.mcp import McpManager
-    from theygent_control_plane.rag import RagRetriever
-    from theygent_control_plane.store import AgentStore, RunStore, TriggerStore
-    from theygent_gateway_client import GatewayClient
+    from ertir_control_plane import db
+    from ertir_control_plane.durable.runtime import DurableRuntime
+    from ertir_control_plane.mcp import McpManager
+    from ertir_control_plane.rag import RagRetriever
+    from ertir_control_plane.store import AgentStore, RunStore, TriggerStore
+    from ertir_gateway_client import GatewayClient
 
     await reset_dbos_schema(pg_url)
     question = "what do llamas eat every morning"
@@ -1076,7 +1076,7 @@ def test_browser_install_hint_is_deployment_aware(monkeypatch: pytest.MonkeyPatc
     The hint must say the right thing in each."""
     from pathlib import Path
 
-    from theygent_control_plane.rag.crawl import _browser_install_hint
+    from ertir_control_plane.rag.crawl import _browser_install_hint
 
     monkeypatch.setenv("KUBERNETES_SERVICE_HOST", "10.96.0.1")
     hint = _browser_install_hint()

@@ -18,12 +18,12 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
+from ertir_control_plane.models import Base
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
-from theygent_control_plane.models import Base
 
 _ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
-_SCRATCH_DB = "theygent_migration_roundtrip"
+_SCRATCH_DB = "ertir_migration_roundtrip"
 AI_GATEWAY_TABLES = {
     "ai_gateway_request",
     "ai_gateway_daily_usage",
@@ -262,7 +262,7 @@ async def _seed_key(url: str) -> None:
         )
         await conn.execute(
             "INSERT INTO api_key (id, user_id, name, role, token_hash, token_prefix, created_at) "
-            "VALUES ('key_1', 'usr_1', 'ci', 'admin', 'abc', 'tyk_abc', now())"
+            "VALUES ('key_1', 'usr_1', 'ci', 'admin', 'abc', 'erk_abc', now())"
         )
     finally:
         await conn.close()

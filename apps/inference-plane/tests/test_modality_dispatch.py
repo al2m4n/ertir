@@ -16,16 +16,16 @@ import sys
 
 import pytest
 from _fake_upstream import FakeUpstreamLauncher
-from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.image_server import _failure_reason
-from theygent_inference_plane.launcher import (
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.image_server import _failure_reason
+from ertir_inference_plane.launcher import (
     EngineUnavailableError,
     LlamaCppLauncher,
     ManagedLauncherSet,
     MlxVlmLauncher,
 )
-from theygent_ir import Capabilities, ManagedBinding
+from ertir_ir import Capabilities, ManagedBinding
+from fastapi.testclient import TestClient
 
 
 class _RecordingLauncher:

@@ -7,7 +7,7 @@
 // (subgraph/human are boundary, loop/map are orchestration), so there's no machine-readable flag to
 // key on; a small hand-kept mirror is the honest option.
 
-import type { IRDocument } from "@theygent/ir-types";
+import type { IRDocument } from "@ertir/ir-types";
 
 export const DURABLE_ONLY = new Set(["human", "subgraph", "loop", "map"]);
 

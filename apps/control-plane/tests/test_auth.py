@@ -74,7 +74,7 @@ def test_fresh_install_is_closed_until_setup(client: TestClient, pg_url: str) ->
     )
     assert created.status_code == 201
     body = created.json()
-    assert body["token"].startswith("tys_")
+    assert body["token"].startswith("ers_")
     assert body["user"]["role"] == "admin"
     assert body["user"]["username"] == "first.admin"  # case-folded handle
     assert "password" not in body["user"] and "password_hash" not in body["user"]
@@ -102,7 +102,7 @@ def test_setup_validates_username_and_password(client: TestClient, pg_url: str) 
 
 def test_login_success_wrong_password_and_unknown_user(client: TestClient) -> None:
     token = _login(client, ADMIN_USERNAME, ADMIN_PASSWORD)
-    assert token.startswith("tys_")
+    assert token.startswith("ers_")
 
     wrong = client.post(
         "/auth/login", json={"username": ADMIN_USERNAME, "password": "not-the-password"}
@@ -117,7 +117,7 @@ def test_login_success_wrong_password_and_unknown_user(client: TestClient) -> No
 
 def test_login_is_username_case_insensitive(client: TestClient) -> None:
     token = _login(client, ADMIN_USERNAME.upper(), ADMIN_PASSWORD)
-    assert token.startswith("tys_")
+    assert token.startswith("ers_")
 
 
 def test_disabled_account_cannot_login_and_loses_live_sessions(client: TestClient) -> None:
@@ -271,7 +271,7 @@ def test_viewer_can_run_a_published_agent(client: TestClient) -> None:
 def test_api_key_mint_list_use_revoke(client: TestClient) -> None:
     minted = client.post("/auth/api-keys", json={"name": "ci"}).json()
     token, key = minted["token"], minted["api_key"]
-    assert token.startswith("tyk_")
+    assert token.startswith("erk_")
     assert key["token_prefix"] == token[:12]
     assert key["role"] == "admin"
 
@@ -318,7 +318,7 @@ def test_cannot_revoke_another_users_key(client: TestClient) -> None:
 
 
 def test_invoke_accepts_api_keys(client: TestClient) -> None:
-    # The unattended surface: closed with no credential (no THEYGENT_INVOKE_TOKEN in the test
+    # The unattended surface: closed with no credential (no ERTIR_INVOKE_TOKEN in the test
     # app), open to a minted API key.
     assert client.post("/agents", json={"ir": trivial_ir()}).status_code == 201
     no_auth = client.post(
@@ -566,7 +566,7 @@ def _oidc_signin(client: TestClient, slug: str = "fake") -> str:
     resp = client.post("/auth/oidc/exchange", json={"code": code}, headers=_NO_AUTH)
     assert resp.status_code == 200, resp.text
     token = resp.json()["token"]
-    assert token.startswith("tys_")
+    assert token.startswith("ers_")
     return token
 
 
@@ -638,7 +638,7 @@ def test_oidc_exchange_code_is_short_lived_and_bearer_stays_out_of_the_url(
         fragment = _oidc_roundtrip(client)
         # The long-lived bearer NEVER appears in the redirect fragment — only a one-time code.
         assert fragment.startswith("code=")
-        assert "tys_" not in fragment
+        assert "ers_" not in fragment
         code = fragment.removeprefix("code=")
         # A garbage/forged code is a clean 401, never a 500.
         bad = client.post("/auth/oidc/exchange", json={"code": "not-a-real-code"}, headers=_NO_AUTH)
@@ -646,7 +646,7 @@ def test_oidc_exchange_code_is_short_lived_and_bearer_stays_out_of_the_url(
         # The real code redeems for the session bearer.
         ok = client.post("/auth/oidc/exchange", json={"code": code}, headers=_NO_AUTH)
         assert ok.status_code == 200
-        assert ok.json()["token"].startswith("tys_")
+        assert ok.json()["token"].startswith("ers_")
 
 
 def test_oidc_sign_in_captures_and_refreshes_the_avatar(client: TestClient) -> None:
@@ -677,7 +677,7 @@ def test_local_accounts_have_no_avatar(client: TestClient) -> None:
 def test_oidc_undecryptable_client_secret_is_a_clean_bounce_not_a_500(
     client: TestClient, pg_url: str
 ) -> None:
-    # If the stored client secret can't be decrypted (e.g. THEYGENT_SECRET_KEY was unset — an
+    # If the stored client secret can't be decrypted (e.g. ERTIR_SECRET_KEY was unset — an
     # ephemeral key — and the process restarted), the callback must bounce with a clear error,
     # never crash to a 500. Simulate it by corrupting the ciphertext of the only secret row.
     with FakeIdp() as idp:
@@ -858,7 +858,7 @@ def test_tokens_are_stored_hashed(client: TestClient, pg_url: str) -> None:
     assert hashlib.sha256(token.encode()).hexdigest() in stored
 
 
-@pytest.mark.parametrize("header", [None, "Bearer tys_forged", "Basic abc"])
+@pytest.mark.parametrize("header", [None, "Bearer ers_forged", "Basic abc"])
 def test_bad_credentials_are_a_clean_401(client: TestClient, header: str | None) -> None:
     headers = {"Authorization": header} if header is not None else _NO_AUTH
     resp = client.get("/agents", headers=headers)

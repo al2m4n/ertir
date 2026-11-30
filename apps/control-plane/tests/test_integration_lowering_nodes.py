@@ -8,9 +8,9 @@ the map branches ran for real.
 Skipped by default (``-m 'not integration'``); skips clean without prerequisites. Run (Apple
 Silicon, an inference plane already serving a logical id ``triage-fast``)::
 
-    DATABASE_URL=postgresql+asyncpg://localhost/theygent \
-    THEYGENT_INFERENCE_PLANE_BASE_URL=http://127.0.0.1:8081/v1 \
-        uv run --package theygent-control-plane pytest -m integration \
+    DATABASE_URL=postgresql+asyncpg://localhost/ertir \
+    ERTIR_INFERENCE_PLANE_BASE_URL=http://127.0.0.1:8081/v1 \
+        uv run --package ertir-control-plane pytest -m integration \
         apps/control-plane/tests/test_integration_lowering_nodes.py
 
 The full hand-driven demo — an agent that calls a sub-agent, fans out over a list,
@@ -30,12 +30,12 @@ from _ir import _doc, _edge, _node
 pytestmark = pytest.mark.integration
 
 _DATABASE_URL = os.environ.get("DATABASE_URL")
-_INFERENCE_BASE_URL = os.environ.get("THEYGENT_INFERENCE_PLANE_BASE_URL")
-_MODEL = os.environ.get("THEYGENT_LOGICAL_MODEL", "triage-fast")
+_INFERENCE_BASE_URL = os.environ.get("ERTIR_INFERENCE_PLANE_BASE_URL")
+_MODEL = os.environ.get("ERTIR_LOGICAL_MODEL", "triage-fast")
 
 _skip = pytest.mark.skipif(
     not _DATABASE_URL or not _INFERENCE_BASE_URL,
-    reason="needs DATABASE_URL (real PG) and THEYGENT_INFERENCE_PLANE_BASE_URL "
+    reason="needs DATABASE_URL (real PG) and ERTIR_INFERENCE_PLANE_BASE_URL "
     "(a live inference plane)",
 )
 
@@ -43,7 +43,7 @@ _skip = pytest.mark.skipif(
 def _prepare_db(url: str) -> None:
     from alembic import command
     from alembic.config import Config
-    from theygent_control_plane.durable import run_dbos_migrations
+    from ertir_control_plane.durable import run_dbos_migrations
 
     ini = Path(__file__).resolve().parents[1] / "alembic.ini"
     os.environ["DATABASE_URL"] = url
@@ -128,11 +128,11 @@ async def test_human_gate_and_map_fanout_resumes_on_mlx() -> None:
     await asyncio.to_thread(_prepare_db, _DATABASE_URL)
 
     from _durable import save_agent
-    from theygent_control_plane import db
-    from theygent_control_plane.durable.runtime import DurableRuntime
-    from theygent_control_plane.mcp import McpManager
-    from theygent_control_plane.store import AgentStore, RunStore, TriggerStore
-    from theygent_gateway_client import GatewayClient
+    from ertir_control_plane import db
+    from ertir_control_plane.durable.runtime import DurableRuntime
+    from ertir_control_plane.mcp import McpManager
+    from ertir_control_plane.store import AgentStore, RunStore, TriggerStore
+    from ertir_gateway_client import GatewayClient
 
     async with httpx.AsyncClient(base_url=_INFERENCE_BASE_URL, timeout=10) as probe:
         try:

@@ -2,10 +2,10 @@
 // success rate), the install gesture (a configured node, wired into the llm, token asked once and
 // stored as a connection), the adapter helper behind it, and the inspector's fixed-input helpers.
 
+import { type IRDocument, NODE_TYPES } from "@ertir/ir-types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { type IRDocument, NODE_TYPES } from "@theygent/ir-types";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

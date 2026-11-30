@@ -21,13 +21,13 @@ from _fake_upstream import (
     FakeUpstreamLauncher,
 )
 from _payloads import managed_payload, reachable_payload
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.clock import ManualClock
+from ertir_inference_plane.launcher import EngineLog, EngineLogs
+from ertir_inference_plane.manager import EngineFailedError, EngineManager
+from ertir_inference_plane.registry import Registry
+from ertir_ir import ManagedBinding, parse_registration
 from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.clock import ManualClock
-from theygent_inference_plane.launcher import EngineLog, EngineLogs
-from theygent_inference_plane.manager import EngineFailedError, EngineManager
-from theygent_inference_plane.registry import Registry
-from theygent_ir import ManagedBinding, parse_registration
 
 
 def _chat(content: str, **extra: object) -> dict[str, object]:

@@ -3,9 +3,9 @@
 // LITERAL values — into a model binding's `params` from the llm inspector, and via the bench-preset
 // loader (a copy of values; the preset name never lands in the IR).
 
+import type { IRDocument } from "@ertir/ir-types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { IRDocument } from "@theygent/ir-types";
 import { type ReactNode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 

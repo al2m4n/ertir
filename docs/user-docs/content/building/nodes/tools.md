@@ -156,7 +156,7 @@ A connection config for a bearer-token API looks like:
 …with the token itself supplied in the write-only Secret field.
 
 !!! warning "Encryption key"
-    Encrypted secrets are keyed by `THEYGENT_SECRET_KEY`. If you do not set it, an ephemeral key is generated with a loud warning and your stored secrets will not survive a restart. See the [environment reference](../../reference/environment.md).
+    Encrypted secrets are keyed by `ERTIR_SECRET_KEY`. If you do not set it, an ephemeral key is generated with a loud warning and your stored secrets will not survive a restart. See the [environment reference](../../reference/environment.md).
 
 ## The success / error contract
 

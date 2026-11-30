@@ -209,7 +209,7 @@ describe("buildExportZip → parseImportFile round trip", () => {
     expect(mocks.exportInferenceBundle).toHaveBeenCalledTimes(1);
     // The missing artifact is a note, not a failure.
     expect(result.notes).toEqual(["Artifact art_gone no longer exists — skipped."]);
-    expect(result.filename).toMatch(/^theygent-export-\d{4}-\d{2}-\d{2}\.zip$/);
+    expect(result.filename).toMatch(/^ertir-export-\d{4}-\d{2}-\d{2}\.zip$/);
     expect(downloads).toEqual([result.filename]);
     expect(result.counts).toMatchObject({ agents: 1, runs: 2, models: 3 });
 
@@ -253,7 +253,7 @@ describe("buildExportZip → parseImportFile round trip", () => {
   it("refuses a zip with no bundle inside", async () => {
     const stray = zipSync({ "readme.txt": strToU8("hi") });
     await expect(parseImportFile(new File([stray.slice()], "stray.zip"))).rejects.toThrow(
-      /no theygent bundle/,
+      /no Ertir bundle/,
     );
   });
 });
@@ -261,7 +261,7 @@ describe("buildExportZip → parseImportFile round trip", () => {
 describe("bare agent .json wrapping", () => {
   it("wraps an exported agent document into an agents-only bundle, view split back out", async () => {
     const doc = { ...IR, view: { nodes: { n1: { position: { x: 1, y: 2 } } } } };
-    const file = new File([JSON.stringify(doc)], "theygent-agent-agent.echo-v0.1.0.json", {
+    const file = new File([JSON.stringify(doc)], "ertir-agent-agent.echo-v0.1.0.json", {
       type: "application/json",
     });
     const preview = await parseImportFile(file);

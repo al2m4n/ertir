@@ -1,8 +1,8 @@
-# theygent interface — the visual builder SPA, built with the pnpm workspace and served
+# Ertir interface — the visual builder SPA, built with the pnpm workspace and served
 # as static files by nginx.
 #
 # Build from the REPO ROOT (the pnpm workspace needs the root manifests):
-#   docker build -f apps/interface/Dockerfile -t theygent/interface:dev .
+#   docker build -f apps/interface/Dockerfile -t ertir/interface:dev .
 #
 # The SPA calls the control-plane and inference-plane straight from the BROWSER, so the URLs
 # are baked at build time (Vite inlines import.meta.env). The defaults —
@@ -37,7 +37,7 @@ ARG VITE_INFERENCE_URL=
 # localhost fallbacks — so unset the blanks before building.
 RUN sh -c '[ -n "$VITE_CONTROL_PLANE_URL" ] || unset VITE_CONTROL_PLANE_URL; \
     [ -n "$VITE_INFERENCE_URL" ] || unset VITE_INFERENCE_URL; \
-    pnpm --filter @theygent/interface build'
+    pnpm --filter @ertir/interface build'
 
 FROM ${NGINX_BASE}
 COPY apps/interface/nginx.conf /etc/nginx/conf.d/default.conf

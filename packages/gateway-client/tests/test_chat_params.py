@@ -2,7 +2,7 @@
 ``extra_body`` (the SDK's typed ``create`` rejects unknown kwargs with a TypeError, so an
 engine knob such as ``chat_template_kwargs`` would otherwise fail the whole call)."""
 
-from theygent_gateway_client.client import _chat_kwargs
+from ertir_gateway_client.client import _chat_kwargs
 
 
 def test_standard_params_stay_top_level() -> None:

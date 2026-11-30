@@ -12,10 +12,10 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-import theygent_inference_plane.catalog as catalog_mod
-import theygent_inference_plane.downloader as downloader_mod
+import ertir_inference_plane.catalog as catalog_mod
+import ertir_inference_plane.downloader as downloader_mod
 
-FORBIDDEN = {"sqlalchemy", "asyncpg", "psycopg", "theygent_control_plane", "theygent_worker"}
+FORBIDDEN = {"sqlalchemy", "asyncpg", "psycopg", "ertir_control_plane", "ertir_worker"}
 
 
 def _top_level_imports(module) -> set[str]:

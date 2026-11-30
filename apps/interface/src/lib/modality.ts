@@ -23,7 +23,7 @@
 // DISTINCT from the inference plane's model modality (`chat | vision | embeddings | audio.* |
 // images.generation`). Never conflate them.
 
-import { type IRDocument, NODE_TYPES } from "@theygent/ir-types";
+import { type IRDocument, NODE_TYPES } from "@ertir/ir-types";
 import type { Attachment, ComposerCaps } from "../chat/types";
 
 /** The payload shape an `input` boundary declares. Mirrors `InputModality` in packages/ir. */

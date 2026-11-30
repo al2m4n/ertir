@@ -11,7 +11,7 @@ from __future__ import annotations
 import copy
 
 import pytest
-from theygent_ir import (
+from ertir_ir import (
     EXECUTABLE_TYPES,
     NODE_TYPE_KIND,
     CrawlerConfig,
@@ -106,7 +106,7 @@ def test_graph_model_binding_has_no_modality_field_guard() -> None:
     # its node `type` (llm for chat/vision, transcribe/speak for audio), never via the binding. If a
     # future change threads `modality` onto the graph binding, every agent's contentHash silently
     # shifts (a load-bearing reversal). This guards that line.
-    from theygent_ir import ModelBinding
+    from ertir_ir import ModelBinding
 
     assert "modality" not in ModelBinding.model_fields
 
@@ -238,7 +238,7 @@ def test_unknown_envelope_key_rejected() -> None:
 
 
 def test_tool_and_router_configs_validate() -> None:
-    from theygent_ir import RouterConfig, ToolConfig
+    from ertir_ir import RouterConfig, ToolConfig
 
     assert ToolConfig.model_validate({"tool": "echo", "args": {"x": "$in"}}).tool == "echo"
     assert ToolConfig.model_validate({"tool": "echo"}).args == {}  # args optional
@@ -297,7 +297,7 @@ def test_content_hash_stable_under_config_key_reorder() -> None:
 
 
 def test_mcp_tool_config_validates() -> None:
-    from theygent_ir import McpToolConfig
+    from ertir_ir import McpToolConfig
 
     cfg = McpToolConfig.model_validate({"server": "fs", "tool": "read_file", "args": {"p": "$in"}})
     assert (cfg.server, cfg.tool) == ("fs", "read_file")

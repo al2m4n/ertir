@@ -13,9 +13,9 @@ import json
 import pytest
 from _fake_upstream import FULL_MESSAGE, FakeUpstreamLauncher
 from _payloads import managed_payload, reachable_payload
+from ertir_inference_plane.app import create_app
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
 
 _MESSAGES = [{"role": "user", "content": "hi"}]
 
@@ -154,7 +154,7 @@ def test_reachable_passthrough_with_local_credential(
     import asyncio
 
     from _fake_upstream import FakeUpstreamHandle
-    from theygent_ir import Capabilities
+    from ertir_ir import Capabilities
 
     upstream = FakeUpstreamHandle(Capabilities())
     try:
@@ -199,7 +199,7 @@ def test_streaming_reachable_reject_returns_structured_error(client: TestClient)
     import asyncio
 
     from _fake_upstream import FakeUpstreamHandle
-    from theygent_ir import Capabilities
+    from ertir_ir import Capabilities
 
     upstream = FakeUpstreamHandle(Capabilities())
     try:
@@ -257,7 +257,7 @@ def test_streaming_lease_capacity_race_maps_clean_503(
 ) -> None:
     import contextlib
 
-    from theygent_inference_plane.manager import NoCapacityError
+    from ertir_inference_plane.manager import NoCapacityError
 
     client.put("/admin/models/triage-fast", json=managed_payload())
 

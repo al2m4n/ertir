@@ -59,10 +59,10 @@ curl -X PUT http://localhost:8081/admin/models/triage-fast \
 Catalog downloads land under your inference plane's model directory:
 
 ```text
-~/.theygent/inference/models/<org_name>/
+~/.ertir/inference/models/<org_name>/
 ```
 
-The repository's `org/name` is sanitized to `org_name` (the slash becomes an underscore). To keep weights somewhere else — an external volume, say — set `THEYGENT_INFERENCE_PLANE_MODEL_DIR` before starting the inference plane. The registry that maps logical ids to weights is a separate file, `~/.theygent/inference/registry.json`; its parent directory is set by `THEYGENT_INFERENCE_PLANE_STATE_DIR`. Both are covered in the [environment reference](../reference/environment.md).
+The repository's `org/name` is sanitized to `org_name` (the slash becomes an underscore). To keep weights somewhere else — an external volume, say — set `ERTIR_INFERENCE_PLANE_MODEL_DIR` before starting the inference plane. The registry that maps logical ids to weights is a separate file, `~/.ertir/inference/registry.json`; its parent directory is set by `ERTIR_INFERENCE_PLANE_STATE_DIR`. Both are covered in the [environment reference](../reference/environment.md).
 
 Models registered with **source `local-path`** are *not* copied here — they stay wherever you pointed the registration.
 
@@ -95,4 +95,4 @@ Deleting evicts the engine if it's resident, then removes the registration. It d
 - [Remote models](remote.md) — registering a hosted or remote endpoint under a logical id
 - [The engines](engines.md) — which binding your weights need, and platform support
 - [Your first chat](../getting-started/first-chat.md) — install a model and talk to it
-- [Environment variables](../reference/environment.md) — `THEYGENT_INFERENCE_PLANE_MODEL_DIR` and friends
+- [Environment variables](../reference/environment.md) — `ERTIR_INFERENCE_PLANE_MODEL_DIR` and friends

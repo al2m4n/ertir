@@ -1,11 +1,11 @@
-# theygent control-plane — FastAPI API surface (+ Alembic migrations baked in).
+# Ertir control-plane — FastAPI API surface (+ Alembic migrations baked in).
 #
 # Build from the REPO ROOT (the uv workspace needs every member's manifest):
-#   docker build -f apps/control-plane/Dockerfile -t theygent/control-plane:dev .
+#   docker build -f apps/control-plane/Dockerfile -t ertir/control-plane:dev .
 #
 # The runtime image carries only the built virtualenv (workspace packages installed as
 # wheels via --no-editable) plus the Alembic tree, so migrations run from the same image:
-#   docker run --rm theygent/control-plane:dev alembic -c /app/alembic.ini upgrade head
+#   docker run --rm ertir/control-plane:dev alembic -c /app/alembic.ini upgrade head
 
 ARG PYTHON_BASE=python:3.12-slim-trixie
 # Hub-installed stdio MCP servers spawn via their package launcher: npx (npm) and uvx
@@ -36,14 +36,14 @@ COPY apps/worker/pyproject.toml apps/worker/
 COPY packages/ir/pyproject.toml packages/ir/
 COPY packages/gateway-client/pyproject.toml packages/gateway-client/
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --no-install-workspace --package theygent-control-plane --extra otlp
+    uv sync --locked --no-dev --no-install-workspace --package ertir-control-plane --extra otlp
 
 # Source layer: only the members this service actually imports.
 COPY packages/ir/src packages/ir/src
 COPY packages/gateway-client/src packages/gateway-client/src
 COPY apps/control-plane/src apps/control-plane/src
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --no-editable --package theygent-control-plane --extra otlp
+    uv sync --locked --no-dev --no-editable --package ertir-control-plane --extra otlp
 
 # runtime-base-0: no launchers (WITH_MCP_LAUNCHERS=0).
 FROM ${PYTHON_BASE} AS runtime-base-0
@@ -67,16 +67,16 @@ COPY --from=uv /uv /uvx /bin/
 # HOME lives on the /data volume: stdio MCP servers spawn with a scrubbed environment (the
 # SDK passes only HOME/PATH/…), so launcher caches (~/.npm, ~/.cache/uv) derive from HOME —
 # it must be writable and should persist across restarts.
-RUN groupadd -r -g 10001 theygent \
-    && useradd -r -u 10001 -g theygent -d /data/home -s /usr/sbin/nologin theygent \
-    && mkdir -p /data/artifacts /data/home && chown -R theygent:theygent /data
+RUN groupadd -r -g 10001 ertir \
+    && useradd -r -u 10001 -g ertir -d /data/home -s /usr/sbin/nologin ertir \
+    && mkdir -p /data/artifacts /data/home && chown -R ertir:ertir /data
 WORKDIR /app
 # The venv path must match the builder's — console-script shebangs are absolute.
-COPY --from=builder --chown=theygent:theygent /app/.venv /app/.venv
+COPY --from=builder --chown=ertir:ertir /app/.venv /app/.venv
 # Alembic runs from this image (compose one-shot / k8s initContainer); alembic.ini resolves
 # script_location relative to itself (%(here)s/alembic).
-COPY --chown=theygent:theygent apps/control-plane/alembic.ini /app/alembic.ini
-COPY --chown=theygent:theygent apps/control-plane/alembic /app/alembic
+COPY --chown=ertir:ertir apps/control-plane/alembic.ini /app/alembic.ini
+COPY --chown=ertir:ertir apps/control-plane/alembic /app/alembic
 
 # Optional JS-rendered crawling (retrieval sources with render_js): bake chromium + its
 # system libraries into the image — a runtime `playwright install` cannot work in a
@@ -94,8 +94,8 @@ RUN if [ "$WITH_JS_RENDER" = "1" ]; then \
 
 ENV PATH="/app/.venv/bin:$PATH" \
     HOME=/data/home \
-    THEYGENT_CONTROL_PLANE_HOST=0.0.0.0 \
-    THEYGENT_ARTIFACT_DIR=/data/artifacts
-USER theygent
+    ERTIR_CONTROL_PLANE_HOST=0.0.0.0 \
+    ERTIR_ARTIFACT_DIR=/data/artifacts
+USER ertir
 EXPOSE 8080
-CMD ["theygent-control-plane"]
+CMD ["ertir-control-plane"]

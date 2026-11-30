@@ -83,7 +83,7 @@ const NAV_SETTINGS: NavEntry = { to: "/settings", label: "Settings", icon: Setti
 
 // The collapse preference is a pure UI pref (NOT the IR store — that stays the registry API). Persist
 // it so the rail keeps its width across reloads; guarded for non-DOM (test) environments.
-const COLLAPSE_KEY = "theygent.ui.navCollapsed";
+const COLLAPSE_KEY = "ertir.ui.navCollapsed";
 
 function readCollapsed(): boolean {
   try {
@@ -96,8 +96,8 @@ function readCollapsed(): boolean {
 // The disclosure state of a collapsible nav group (Runs, Chats). Defaults OPEN so the recent
 // previews are visible out of the box; the toggle persists like the rail width does. Guarded for
 // non-DOM (test) environments.
-const RUNS_OPEN_KEY = "theygent.ui.runsOpen";
-const CHATS_OPEN_KEY = "theygent.ui.chatsOpen";
+const RUNS_OPEN_KEY = "ertir.ui.runsOpen";
+const CHATS_OPEN_KEY = "ertir.ui.chatsOpen";
 
 function readOpenPref(key: string): boolean {
   try {
@@ -253,7 +253,7 @@ function Brand() {
   const { state, toggleSidebar } = useSidebar();
   const { resolved } = useTheme();
   const dark = resolved === "dark";
-  const mark = dark ? "/logo/theygent-logo-dark.svg" : "/logo/theygent-logo.svg";
+  const mark = dark ? "/logo/ertir-logo-dark.svg" : "/logo/ertir-logo.svg";
 
   if (state === "collapsed") {
     // The whole head is the expand control: the mark shows at rest and fades out on hover/focus while
@@ -522,7 +522,7 @@ function ChatSubItem({ session }: { session: SessionSummary }) {
 // icon rail: the entries render as plain icons regardless of the disclosure (a hidden group
 // would strand them — the header itself hides via the group-label icon-mode rule).
 // The open preference persists like the rail width does.
-const CONFIG_OPEN_KEY = "theygent.ui.configOpen";
+const CONFIG_OPEN_KEY = "ertir.ui.configOpen";
 
 function readConfigOpen(): boolean {
   try {

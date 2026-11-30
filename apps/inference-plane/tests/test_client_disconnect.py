@@ -27,12 +27,12 @@ from _fake_upstream import (
     serve_on_uvicorn,
 )
 from _payloads import managed_payload, reachable_payload
+from ertir_inference_plane.app import ClientDisconnected, _unless_client_disconnects
+from ertir_ir import Capabilities
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from starlette.requests import Request
 from starlette.types import Message
-from theygent_inference_plane.app import ClientDisconnected, _unless_client_disconnects
-from theygent_ir import Capabilities
 
 # Room for a loaded CI box, yet well under the held call's 30 s cap: without the
 # cancellation, the upstream would hold the request (and the inflight count) for the whole cap.

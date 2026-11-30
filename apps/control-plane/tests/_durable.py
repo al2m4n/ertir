@@ -19,10 +19,10 @@ from typing import Any
 import asyncpg
 import uvicorn
 from _db import plain_dsn
+from ertir_control_plane.tools import DEFAULT_REGISTRY
+from ertir_ir import content_hash, parse_document
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
-from theygent_control_plane.tools import DEFAULT_REGISTRY
-from theygent_ir import content_hash, parse_document
 
 
 class BlockingInference:
@@ -244,6 +244,6 @@ async def reset_dbos_schema(pg_url: str) -> None:
         await conn.execute("DROP SCHEMA IF EXISTS dbos CASCADE")
     finally:
         await conn.close()
-    from theygent_control_plane.durable import run_dbos_migrations
+    from ertir_control_plane.durable import run_dbos_migrations
 
     run_dbos_migrations(pg_url)

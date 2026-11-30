@@ -14,8 +14,8 @@ import asyncio
 from _db import get_run_row
 from _fake_inference import FULL_MESSAGE, FakeInference
 from _ir import tool_unhandled_err_ir, trivial_ir
+from ertir_control_plane.app import create_app
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
 
 
 def test_sessionless_run_output_persists_and_survives_restart(

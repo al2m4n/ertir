@@ -86,8 +86,8 @@ There are three ordered levels:
 
 The effective level for a run is the **minimum** of three things: a deployment ceiling, a topology default (used when an agent has set no policy of its own), and any per-agent policy.
 
-- **The deployment ceiling** is the environment variable `THEYGENT_IO_CAPTURE` (`off`, `metadata`, or `full`). It defaults to **`full`** — the sensible default for a local daily driver — and no agent can capture above it.
-- **The topology default** is `THEYGENT_TOPOLOGY` (`local` or `hosted`), default `local`. A `local` topology defaults to `full`; a `hosted` topology defaults to `metadata`, so raw payloads never land in a hosted database by default (an agent can still opt back up to `full`, capped by the ceiling).
+- **The deployment ceiling** is the environment variable `ERTIR_IO_CAPTURE` (`off`, `metadata`, or `full`). It defaults to **`full`** — the sensible default for a local daily driver — and no agent can capture above it.
+- **The topology default** is `ERTIR_TOPOLOGY` (`local` or `hosted`), default `local`. A `local` topology defaults to `full`; a `hosted` topology defaults to `metadata`, so raw payloads never land in a hosted database by default (an agent can still opt back up to `full`, capped by the ceiling).
 
 So out of the box, on a local install, full input/output capture is on and the inspector shows everything.
 
@@ -139,7 +139,7 @@ run, its timing and its spans stay. Only the inputs and outputs go.
 
 ### The size cap
 
-Individual payloads are capped so a single huge value can't bloat the store. The cap is `THEYGENT_IO_CAPTURE_MAX_BYTES`, default `262144` (256 KiB). An over-cap value is not dropped — it is stored as a preview plus its true byte size, and the inspector shows an amber note: "Payload truncated to the capture cap (the byte counts are the true sizes)."
+Individual payloads are capped so a single huge value can't bloat the store. The cap is `ERTIR_IO_CAPTURE_MAX_BYTES`, default `262144` (256 KiB). An over-cap value is not dropped — it is stored as a preview plus its true byte size, and the inspector shows an amber note: "Payload truncated to the capture cap (the byte counts are the true sizes)."
 
 ## Token usage on model spans
 
@@ -176,8 +176,8 @@ With the endpoint unset, export is off. When it is set, spans are pushed over OT
 What crosses, and what does not:
 
 - **Only span scalars are exported** — timing, status, model id, token usage, byte sizes, worker attribution. The captured input/output **payloads never leave the machine** via OTLP; they stay in the local store.
-- Exported spans carry `service.name = theygent-control-plane` plus `theygent.run_id`, `theygent.node_id`, `theygent.status`, `theygent.executor_id`, and `theygent.worker_host`. The ids are deterministic, so the exported trace nests exactly like the in-app waterfall — including when a durable run resumes on a different worker after a crash.
-- To scrub an attribute on the exported copy, list its names in `THEYGENT_OTEL_REDACT_ATTRS` (comma-separated). Those values are replaced with `[redacted]` on the way out while the local span keeps them intact.
+- Exported spans carry `service.name = ertir-control-plane` plus `ertir.run_id`, `ertir.node_id`, `ertir.status`, `ertir.executor_id`, and `ertir.worker_host`. The ids are deterministic, so the exported trace nests exactly like the in-app waterfall — including when a durable run resumes on a different worker after a crash.
+- To scrub an attribute on the exported copy, list its names in `ERTIR_OTEL_REDACT_ATTRS` (comma-separated). Those values are replaced with `[redacted]` on the way out while the local span keeps them intact.
 
 ## When the trace is empty
 
@@ -189,4 +189,4 @@ If observability is off or a run recorded no spans, the waterfall shows a plain 
 - [The Bench](bench.md) — where you compare runs and read token usage and cost.
 - [Runs and sessions](../concepts/runs-and-sessions.md) — the run lifecycle and where output comes from.
 - [Rate limit & quota nodes](../building/nodes/ratelimit-quota.md) — the quota gate that meters the same token usage.
-- [Environment variables](../reference/environment.md) — the full list of `THEYGENT_*` and OTLP settings.
+- [Environment variables](../reference/environment.md) — the full list of `ERTIR_*` and OTLP settings.

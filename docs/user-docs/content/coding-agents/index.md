@@ -33,7 +33,7 @@ Claude Code, Codex, OpenCode or any other MCP client, and the coding agent can:
 - **`uv` is on your `PATH`.** The coding tool starts the MCP server from your Ertir checkout
   with `uv run`.
 - **A personal API key.** In Ertir, open the profile menu at the bottom of the sidebar and
-  choose **API keys → Create**. Copy the `tyk_…` key; it is shown only once. The key acts with your
+  choose **API keys → Create**. Copy the `erk_…` key; it is shown only once. The key acts with your
   role, and creating agents needs **editor** or above (see [Users, roles & sign-in](../running/users.md#personal-api-keys)).
 
 ## Print your setup commands
@@ -50,9 +50,9 @@ Replace `<your Ertir API key>` with your key.
 ## Claude Code
 
 ```bash
-claude mcp add theygent --scope user \
-  -e 'THEYGENT_API_KEY=tyk_…your key' \
-  -- uv run --project /path/to/Ertir --package theygent-mcp theygent-mcp
+claude mcp add ertir --scope user \
+  -e 'ERTIR_API_KEY=erk_…your key' \
+  -- uv run --project /path/to/Ertir --package ertir-mcp ertir-mcp
 ```
 
 `--scope user` makes Ertir available in every project. Leave it out to add it only to the
@@ -66,19 +66,19 @@ MCP tool timeout, for example `export MCP_TOOL_TIMEOUT=600000` (milliseconds) be
 ## Codex
 
 ```bash
-codex mcp add theygent --env 'THEYGENT_API_KEY=tyk_…your key' \
-  -- uv run --project /path/to/Ertir --package theygent-mcp theygent-mcp
+codex mcp add ertir --env 'ERTIR_API_KEY=erk_…your key' \
+  -- uv run --project /path/to/Ertir --package ertir-mcp ertir-mcp
 ```
 
 Codex stops a tool call after 60 seconds by default, which is too short for agent runs on a
 local model. Give it room in `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.theygent]
+[mcp_servers.ertir]
 command = "uv"
-args = ["run", "--project", "/path/to/Ertir", "--package", "theygent-mcp", "theygent-mcp"]
+args = ["run", "--project", "/path/to/Ertir", "--package", "ertir-mcp", "ertir-mcp"]
 tool_timeout_sec = 600
-env = { THEYGENT_API_KEY = "tyk_…your key" }
+env = { ERTIR_API_KEY = "erk_…your key" }
 ```
 
 ## OpenCode
@@ -89,17 +89,17 @@ Add Ertir to `opencode.json`, either in the project or in `~/.config/opencode/op
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "theygent": {
+    "ertir": {
       "type": "local",
-      "command": ["uv", "run", "--project", "/path/to/Ertir", "--package", "theygent-mcp", "theygent-mcp"],
+      "command": ["uv", "run", "--project", "/path/to/Ertir", "--package", "ertir-mcp", "ertir-mcp"],
       "enabled": true,
-      "environment": { "THEYGENT_API_KEY": "tyk_…your key" }
+      "environment": { "ERTIR_API_KEY": "erk_…your key" }
     }
   }
 }
 ```
 
-Check it with `opencode mcp list`. It should show `theygent` as connected.
+Check it with `opencode mcp list`. It should show `ertir` as connected.
 
 ## Other MCP clients
 
@@ -107,8 +107,8 @@ Any client that can launch a stdio MCP server works with the same command and en
 For a client that only speaks HTTP, serve streamable HTTP instead:
 
 ```bash
-THEYGENT_API_KEY='tyk_…your key' \
-  uv run --package theygent-mcp theygent-mcp --http --port 8083
+ERTIR_API_KEY='erk_…your key' \
+  uv run --package ertir-mcp ertir-mcp --http --port 8083
 ```
 
 Then point the client at `http://127.0.0.1:8083/mcp`. The HTTP mode binds to `127.0.0.1` by
@@ -121,11 +121,11 @@ The MCP server reads its settings from the environment the coding tool starts it
 
 | Variable | Default | What it does |
 |---|---|---|
-| `THEYGENT_API_KEY` | — | Your personal API key. Required by every agent, run, sample and retrieval tool. The model tools work without it. |
-| `THEYGENT_CONTROL_PLANE_URL` | `http://127.0.0.1:8080` | Where the control plane is. |
-| `THEYGENT_INFERENCE_PLANE_URL` | `http://127.0.0.1:8081/v1` | The inference plane's OpenAI-compatible root, ending in `/v1`. |
-| `THEYGENT_MCP_DEFAULT_MODEL` | first chat model | The model `ask_model` uses when the coding agent doesn't name one. |
-| `THEYGENT_MCP_RUN_TIMEOUT_S` | `600` | How long agent runs and model calls may take, in seconds. |
+| `ERTIR_API_KEY` | — | Your personal API key. Required by every agent, run, sample and retrieval tool. The model tools work without it. |
+| `ERTIR_CONTROL_PLANE_URL` | `http://127.0.0.1:8080` | Where the control plane is. |
+| `ERTIR_INFERENCE_PLANE_URL` | `http://127.0.0.1:8081/v1` | The inference plane's OpenAI-compatible root, ending in `/v1`. |
+| `ERTIR_MCP_DEFAULT_MODEL` | first chat model | The model `ask_model` uses when the coding agent doesn't name one. |
+| `ERTIR_MCP_RUN_TIMEOUT_S` | `600` | How long agent runs and model calls may take, in seconds. |
 
 Pass extra variables the same way as the key: `-e` for Claude Code, `--env` for Codex, or
 `environment` for OpenCode.

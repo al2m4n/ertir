@@ -5,7 +5,7 @@
 // NAME never lands in the IR (the key guard); detection-overlay parsing; and the data-plane guard —
 // the model bench posts data-plane payloads to the INFERENCE base URL, NEVER a control-plane route.
 
-import type { IRDocument } from "@theygent/ir-types";
+import type { IRDocument } from "@ertir/ir-types";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { detectionsFromOutput, parseDetections } from "../src/bench/DetectionOverlay";
 import { embed, speak, streamChat, transcribe } from "../src/bench/dataplane";

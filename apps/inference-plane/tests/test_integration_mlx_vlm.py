@@ -5,11 +5,11 @@ mlx-vlm ships its OWN OpenAI-compatible server for vision-language models — a 
 ``image_url`` part on ``/v1/chat/completions``), never its own endpoint. MLX vision is
 "supported" only because this runs green — skipped by default; skips clean when prereqs absent::
 
-    THEYGENT_MLX_VLM_MODEL=mlx-community/Qwen2.5-VL-3B-Instruct-4bit \
-        uv run --package theygent-inference-plane pytest -m integration \
+    ERTIR_MLX_VLM_MODEL=mlx-community/Qwen2.5-VL-3B-Instruct-4bit \
+        uv run --package ertir-inference-plane pytest -m integration \
         apps/inference-plane/tests/test_integration_mlx_vlm.py
 
-Prereqs: ``mlx_vlm.server`` resolvable (PATH or THEYGENT_MLX_VLM_BIN; ``uv tool install mlx-vlm``)
+Prereqs: ``mlx_vlm.server`` resolvable (PATH or ERTIR_MLX_VLM_BIN; ``uv tool install mlx-vlm``)
 + an mlx-community VLM available.
 """
 
@@ -18,18 +18,18 @@ from __future__ import annotations
 import os
 
 import pytest
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.launcher import MlxVlmLauncher
 from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.launcher import MlxVlmLauncher
 
 pytestmark = pytest.mark.integration
 
-_VLM_MODEL = os.environ.get("THEYGENT_MLX_VLM_MODEL")
+_VLM_MODEL = os.environ.get("ERTIR_MLX_VLM_MODEL")
 _HAVE_MLX_VLM = MlxVlmLauncher().ready
 
 _skip = pytest.mark.skipif(
     not _VLM_MODEL or not _HAVE_MLX_VLM,
-    reason="needs THEYGENT_MLX_VLM_MODEL + mlx_vlm.server on PATH/THEYGENT_MLX_VLM_BIN",
+    reason="needs ERTIR_MLX_VLM_MODEL + mlx_vlm.server on PATH/ERTIR_MLX_VLM_BIN",
 )
 
 # A 1x1 solid-red PNG as a data URL — no network image fetch, deterministic input.

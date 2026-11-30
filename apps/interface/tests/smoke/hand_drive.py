@@ -21,10 +21,10 @@ What it does (idempotent — uses a unique agent id per run):
 Prereqs: `make up` (control-plane on :8080 + its Postgres). No inference needed — an input→output
 graph passes its input straight through, so this never depends on a model being resident.
 
-Run:  make smoke-interface           (or:  uv run --package theygent-control-plane \
+Run:  make smoke-interface           (or:  uv run --package ertir-control-plane \
                                             python apps/interface/tests/smoke/hand_drive.py)
-Env:  THEYGENT_CONTROL_PLANE_URL (default http://localhost:8080),
-      THEYGENT_DEV_TOKEN (default dev-local)
+Env:  ERTIR_CONTROL_PLANE_URL (default http://localhost:8080),
+      ERTIR_DEV_TOKEN (default dev-local)
 Exit: 0 = all assertions held; non-zero = a regression (prints which assertion failed).
 """
 
@@ -38,8 +38,8 @@ from typing import Any
 
 import httpx
 
-BASE = os.environ.get("THEYGENT_CONTROL_PLANE_URL", "http://localhost:8080").rstrip("/")
-TOKEN = os.environ.get("THEYGENT_DEV_TOKEN", "dev-local")
+BASE = os.environ.get("ERTIR_CONTROL_PLANE_URL", "http://localhost:8080").rstrip("/")
+TOKEN = os.environ.get("ERTIR_DEV_TOKEN", "dev-local")
 HEADERS = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
 
 # A unique id per run so re-running never collides on create

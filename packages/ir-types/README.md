@@ -1,4 +1,4 @@
-# @theygent/ir-types
+# @ertir/ir-types
 
 Generated TypeScript IR types + node-type registry — the FE/BE IR lockstep seam.
 
@@ -18,7 +18,7 @@ drift guard exists to prevent.
 ## Regenerate
 
 ```bash
-pnpm --filter @theygent/ir-types generate    # runs the Python generator, then json2ts
+pnpm --filter @ertir/ir-types generate    # runs the Python generator, then json2ts
 ```
 
 `generate` = `generate:schema` (`uv run python scripts/generate.py`) + `generate:ts` (`json2ts`).

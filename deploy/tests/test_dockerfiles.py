@@ -218,7 +218,7 @@ def test_js_render_layer_is_arg_gated_in_the_control_plane_image() -> None:
     assert "ARG WITH_JS_RENDER=0" in text
     assert "playwright install --with-deps chromium" in text
     assert "PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright" in text
-    hint_source = REPO / "apps/control-plane/src/theygent_control_plane/rag/crawl.py"
+    hint_source = REPO / "apps/control-plane/src/ertir_control_plane/rag/crawl.py"
     assert "WITH_JS_RENDER=1" in hint_source.read_text(), (
         "the container hint in rag/crawl.py must reference the build arg by name"
     )

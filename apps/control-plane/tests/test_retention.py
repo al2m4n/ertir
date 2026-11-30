@@ -18,9 +18,9 @@ import pytest
 from _db import plain_dsn
 from _ir import trivial_ir
 from anyio.from_thread import BlockingPortal
+from ertir_control_plane.retention import IO_RETENTION_KEY, RetentionSweeper, SweepResult
+from ertir_control_plane.run import new_ulid
 from fastapi.testclient import TestClient
-from theygent_control_plane.retention import IO_RETENTION_KEY, RetentionSweeper, SweepResult
-from theygent_control_plane.run import new_ulid
 
 NOW = datetime(2026, 10, 11, 12, tzinfo=UTC)
 
@@ -143,7 +143,7 @@ def test_one_instance_sweeps_at_a_time(client: TestClient, pg_url: str) -> None:
         conn = await asyncpg.connect(dsn=plain_dsn(pg_url))
         try:
             async with conn.transaction():
-                await conn.execute("SELECT pg_advisory_xact_lock(hashtext('theygent_retention'))")
+                await conn.execute("SELECT pg_advisory_xact_lock(hashtext('ertir_retention'))")
                 return await sweeper(client).sweep()
         finally:
             await conn.close()

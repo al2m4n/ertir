@@ -17,20 +17,20 @@ import pytest
 from _durable import reset_dbos_schema, save_agent
 from _fake_inference import FakeInference
 from _ir import llm_ir, trivial_ir
-from fastapi.testclient import TestClient
-from theygent_control_plane import db
-from theygent_control_plane.app import create_app
-from theygent_control_plane.durable.runtime import DurableRuntime
-from theygent_control_plane.mcp import McpManager
-from theygent_control_plane.settings import CATALOG
-from theygent_control_plane.store import AgentStore, RunStore, TriggerStore
-from theygent_control_plane.walker import (
+from ertir_control_plane import db
+from ertir_control_plane.app import create_app
+from ertir_control_plane.durable.runtime import DurableRuntime
+from ertir_control_plane.mcp import McpManager
+from ertir_control_plane.settings import CATALOG
+from ertir_control_plane.store import AgentStore, RunStore, TriggerStore
+from ertir_control_plane.walker import (
     DEFAULT_TOOL_RESULT_MAX_CHARS,
     ActivityOutcome,
     ToolCall,
     cap_tool_result,
     tool_result_message,
 )
+from fastapi.testclient import TestClient
 
 #: A tool result well over the default cap — what three crawled pages look like to the loop.
 BIG = "".join(f"line {i:05d} of a crawled page\n" for i in range(2_000))  # 58,000 characters
@@ -179,7 +179,7 @@ async def _durable_tool_message(pg_url: str, *, platform: int | None, node: int 
     ir["nodes"][1]["config"]["tools"] = ["echo"]
     if node is not None:
         ir["nodes"][1]["config"]["maxToolResultChars"] = node
-    from theygent_gateway_client import GatewayClient
+    from ertir_gateway_client import GatewayClient
 
     with FakeInference(
         mode="tool_call", tool_name="echo", tool_args={"value": BIG}, response="durable done"

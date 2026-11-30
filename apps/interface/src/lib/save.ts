@@ -9,7 +9,7 @@
 // the same version is a 409 `version_conflict` ("bump the version"), surfaced verbatim. The
 // server strips `view`, hashes, and returns the persisted contentHash.
 
-import type { IRDocument } from "@theygent/ir-types";
+import type { IRDocument } from "@ertir/ir-types";
 import { type AgentDetail, ApiError, api } from "./api";
 
 export async function saveAgent(ir: IRDocument, existing: boolean): Promise<AgentDetail> {

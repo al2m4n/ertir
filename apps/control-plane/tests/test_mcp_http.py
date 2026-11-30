@@ -20,10 +20,10 @@ from pathlib import Path
 from typing import Any
 
 import uvicorn
+from ertir_control_plane.mcp import HttpMcpClient, McpServerConfig
+from ertir_control_plane.mcp.manager import _default_factory
 from fastapi.testclient import TestClient
 from mcp.server.fastmcp import FastMCP
-from theygent_control_plane.mcp import HttpMcpClient, McpServerConfig
-from theygent_control_plane.mcp.manager import _default_factory
 
 _FAKE_SERVER = str(Path(__file__).parent / "_fake_mcp_server.py")
 
@@ -34,7 +34,7 @@ def http_mcp_server() -> Iterator[str]:
     real transport — the same posture as ``FakeInference``). A FRESH instance per call: a FastMCP's
     streamable-HTTP session manager runs once, so two servers can't share one instance. Yields the
     ``/mcp`` endpoint url."""
-    fake = FastMCP("theygent-fake-mcp-http")
+    fake = FastMCP("ertir-fake-mcp-http")
 
     @fake.tool()
     def echo(value: str) -> str:
@@ -81,7 +81,7 @@ def test_http_mcp_client_lists_and_calls() -> None:
 def test_default_factory_dispatches_by_transport() -> None:
     http = _default_factory(McpServerConfig(transport="http", url="http://x/mcp"))
     assert isinstance(http, HttpMcpClient)
-    from theygent_control_plane.mcp import StdioMcpClient
+    from ertir_control_plane.mcp import StdioMcpClient
 
     stdio = _default_factory(McpServerConfig(transport="stdio", command="python"))
     assert isinstance(stdio, StdioMcpClient)

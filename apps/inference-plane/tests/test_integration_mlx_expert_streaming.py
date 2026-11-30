@@ -7,10 +7,10 @@ loaded, since it compares the two::
 
     T=apps/inference-plane/tests/test_integration_mlx_expert_streaming.py
     uv run pytest -m integration $T -n0
-    THEYGENT_MLX_STREAM_MODEL=mlx-community/Qwen3.6-35B-A3B-4bit uv run pytest -m integration $T -n0
+    ERTIR_MLX_STREAM_MODEL=mlx-community/Qwen3.6-35B-A3B-4bit uv run pytest -m integration $T -n0
 
-Prereqs: Apple Silicon, `mlx_lm.server` resolvable (PATH or THEYGENT_MLX_BIN) and its interpreter
-resolvable (its `#!` line, or THEYGENT_MLX_PYTHON).
+Prereqs: Apple Silicon, `mlx_lm.server` resolvable (PATH or ERTIR_MLX_BIN) and its interpreter
+resolvable (its `#!` line, or ERTIR_MLX_PYTHON).
 """
 
 from __future__ import annotations
@@ -21,15 +21,15 @@ import subprocess
 import sys
 
 import pytest
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.binary import EngineBinaryNotFound, resolve_mlx_python
+from ertir_inference_plane.launcher import EXPERT_STREAM_SERVER, MlxLauncher
 from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.binary import EngineBinaryNotFound, resolve_mlx_python
-from theygent_inference_plane.launcher import EXPERT_STREAM_SERVER, MlxLauncher
 
 pytestmark = pytest.mark.integration
 
-_STREAM_MODEL = os.environ.get("THEYGENT_MLX_STREAM_MODEL")
-_STREAM_CACHE_GB = float(os.environ.get("THEYGENT_MLX_STREAM_CACHE_GB") or 2)
+_STREAM_MODEL = os.environ.get("ERTIR_MLX_STREAM_MODEL")
+_STREAM_CACHE_GB = float(os.environ.get("ERTIR_MLX_STREAM_CACHE_GB") or 2)
 
 
 def _mlx_python() -> str | None:
@@ -50,7 +50,7 @@ _skip = pytest.mark.skipif(
 )
 _skip_model = pytest.mark.skipif(
     _PYTHON is None or not _STREAM_MODEL,
-    reason="needs THEYGENT_MLX_STREAM_MODEL (a cached MLX MoE checkpoint) and mlx_lm.server",
+    reason="needs ERTIR_MLX_STREAM_MODEL (a cached MLX MoE checkpoint) and mlx_lm.server",
 )
 
 

@@ -17,8 +17,8 @@ import pytest
 from _db import count_messages, fetch_messages
 from _fake_inference import FULL_MESSAGE, FakeInference
 from _ir import trivial_ir
+from ertir_control_plane.app import create_app
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
 from ulid import ULID
 
 
@@ -161,7 +161,7 @@ def test_per_node_logs_keyed_by_run_id(
 ) -> None:
     # The OTel attach-point is exercised, not just present: each node's id
     # lands on a structured log keyed by run_id. Spans hang here later.
-    with caplog.at_level(logging.INFO, logger="theygent.control_plane.walker"):
+    with caplog.at_level(logging.INFO, logger="ertir.control_plane.walker"):
         body = _graph_run(client, stream=False)
     run_id = body["runId"]
     # node_id / run_id are structured `extra` fields on the LogRecord (read via getattr).
@@ -251,7 +251,7 @@ def test_recorded_hash_is_the_ir_function_and_default_fills(client: TestClient) 
     # same document — ONE function, so the agent registry and the walker can never disagree. And
     # it canonicalizes the DEFAULT-FILLED model: an IR that omits Port.required hashes identically
     # to one that writes `required: true`.
-    from theygent_ir import content_hash, parse_document
+    from ertir_ir import content_hash, parse_document
 
     doc = trivial_ir()
     assert _recorded_hash(client, doc) == content_hash(parse_document(doc))

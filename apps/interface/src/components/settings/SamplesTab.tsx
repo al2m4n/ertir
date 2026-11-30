@@ -231,7 +231,7 @@ export function SamplesTab() {
                     {sample.durable && (
                       <Badge tone="amber">
                         {durableOff
-                          ? "needs the durable runtime (THEYGENT_DURABLE=1) — currently off"
+                          ? "needs the durable runtime (ERTIR_DURABLE=1) — currently off"
                           : "runs on the durable runtime"}
                       </Badge>
                     )}

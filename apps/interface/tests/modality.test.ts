@@ -3,8 +3,8 @@
 // canvas Test panel. These are the pure functions all four surfaces sit on, so their behaviour is
 // pinned here rather than re-asserted per surface.
 
-import { NODE_TYPES } from "@theygent/ir-types";
-import type { IRDocument } from "@theygent/ir-types";
+import { NODE_TYPES } from "@ertir/ir-types";
+import type { IRDocument } from "@ertir/ir-types";
 import { describe, expect, it, vi } from "vitest";
 import type { Attachment } from "../src/chat/types";
 import { effectiveDraft, effectiveModality, runInputError } from "../src/components/RunInputField";

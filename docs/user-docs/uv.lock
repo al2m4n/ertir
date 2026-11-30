@@ -477,7 +477,7 @@ wheels = [
 ]
 
 [[package]]
-name = "theygent-user-docs"
+name = "ertir-user-docs"
 version = "1.0.0"
 source = { virtual = "." }
 dependencies = [

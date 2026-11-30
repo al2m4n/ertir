@@ -14,8 +14,8 @@ from pathlib import Path
 
 from _fake_upstream import FakeUpstreamLauncher
 from _payloads import managed_payload
+from ertir_inference_plane.app import create_app
 from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
 
 
 def _app(launcher: FakeUpstreamLauncher, state_path: Path):
@@ -101,7 +101,7 @@ def test_plane_split_no_control_plane_db_dependency() -> None:
     # doesn't trip it.
     import ast
 
-    import theygent_inference_plane.registry as reg
+    import ertir_inference_plane.registry as reg
 
     tree = ast.parse(Path(reg.__file__).read_text())
     imported: set[str] = set()
@@ -111,5 +111,5 @@ def test_plane_split_no_control_plane_db_dependency() -> None:
         elif isinstance(node, ast.ImportFrom) and node.module:
             imported.add(node.module.split(".")[0])
 
-    forbidden = {"sqlalchemy", "asyncpg", "psycopg", "theygent_control_plane"}
+    forbidden = {"sqlalchemy", "asyncpg", "psycopg", "ertir_control_plane"}
     assert not (imported & forbidden), f"inference registry must not import {imported & forbidden}"

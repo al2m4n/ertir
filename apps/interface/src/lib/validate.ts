@@ -4,7 +4,7 @@
 // save (a real run re-validates and returns the precise error); it is a hint surface. Checks mirror
 // the backend's order where it makes sense.
 
-import { type IRDocument, NODE_TYPES } from "@theygent/ir-types";
+import { type IRDocument, NODE_TYPES } from "@ertir/ir-types";
 import Ajv, { type ValidateFunction } from "ajv";
 import { DURABLE_ONLY } from "./durable";
 import { expectedKind } from "./kind";
@@ -215,7 +215,7 @@ export function validateGraph(ir: IRDocument): ValidationIssue[] {
   if (durableTypes.length > 0) {
     issues.push({
       severity: "warning",
-      message: `contains durable-only node type(s) ${durableTypes.join(", ")} — run with "Run durably" (needs THEYGENT_DURABLE=1)`,
+      message: `contains durable-only node type(s) ${durableTypes.join(", ")} — run with "Run durably" (needs ERTIR_DURABLE=1)`,
     });
   }
 

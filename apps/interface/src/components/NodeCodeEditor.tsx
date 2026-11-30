@@ -9,7 +9,7 @@ import { autocompletion } from "@codemirror/autocomplete";
 import { indentWithTab } from "@codemirror/commands";
 import { json, jsonParseLinter } from "@codemirror/lang-json";
 import { lintGutter, linter } from "@codemirror/lint";
-import type { Node as IRNode } from "@theygent/ir-types";
+import type { Node as IRNode } from "@ertir/ir-types";
 import CodeMirror, { EditorView, keymap } from "@uiw/react-codemirror";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "../lib/theme";

@@ -4,7 +4,7 @@
 // lines, positioned from the saved `view` layout (or auto-laid-out when a version has none). Deriving
 // it from the IR means it's always in sync and costs no capture pipeline.
 
-import type { IRDocument } from "@theygent/ir-types";
+import type { IRDocument } from "@ertir/ir-types";
 import { autoLayout } from "../adapter/layout";
 
 // Node fill-by-kind, matching components/NodeView's KIND_STYLE dots (boundary/activity/orchestration).
