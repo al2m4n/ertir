@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href=".." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href=".." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3081,7 +3081,7 @@
 <ol>
 <li>Open <strong>Settings</strong> from the sidebar and switch to the <strong>Import / Export</strong> tab.</li>
 <li>In the <strong>Export</strong> card, tick the sections you want — <strong>All</strong> is pre-selected. Ticking <strong>Traces</strong> pulls <strong>Runs</strong> along automatically (and unticking Runs drops Traces).</li>
-<li>Click <strong>Export</strong>. Your browser downloads one file, named like <code>theygent-export-2026-07-18.zip</code>.</li>
+<li>Click <strong>Export</strong>. Your browser downloads one file, named like <code>ertir-export-2026-07-18.zip</code>.</li>
 </ol>
 <p>If an artifact referenced by a trace no longer exists on disk, the export skips it and tells you in a toast — the zip still completes.</p>
 <div class="admonition note">
@@ -3099,7 +3099,7 @@
 </code></pre></div>
 <h2 id="importing">Importing<a class="headerlink" href="#importing" title="Permanent link">&para;</a></h2>
 <ol>
-<li>In the <strong>Import</strong> card, click <strong>Choose file…</strong> and pick a theygent export zip — or a single exported agent <code>.json</code>.</li>
+<li>In the <strong>Import</strong> card, click <strong>Choose file…</strong> and pick a Ertir export zip — or a single exported agent <code>.json</code>.</li>
 <li>Read the <strong>preview</strong>: per-section counts plus prominent warnings — how many models will download weights from Hugging Face, how many connections will need credentials re-entered or re-authorized, which MCP servers need env values, which RAG sources need re-crawling or re-uploading, and the credential <strong>names</strong> the source inference plane had (values never travel — re-enter them on the target). <strong>Nothing is written at this point.</strong></li>
 <li>Click <strong>Import…</strong> and confirm in the dialog.</li>
 <li>The report shows what was created, what was skipped, and every warning. Any model weight downloads the import kicked off appear as progress cards in the notification center (bottom-right), exactly like a catalog install.</li>

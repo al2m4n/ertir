@@ -11,7 +11,7 @@ Source: https://docs.ertir.dev/latest/
 # Ertir
 
 !!! note "Ertir is the new name of TheYgent"
-    Same project, same code, same license. Technical names such as the `THEYGENT_*` environment variables and the `~/.theygent` folder are unchanged, so existing installs keep working. See [the name change](name-change.md).
+    Same project, same code, same license. Since version 4.0.0 the technical names say Ertir too, such as the `ERTIR_*` environment variables and the `~/.ertir` folder. See [the name change](name-change.md) for how to upgrade an existing install.
 
 Ertir (formerly TheYgent) is a no-code, local-first platform for building and running AI agents. You compose agents visually on a canvas, chat with them or wire them to triggers, and run them against models on your own machine — or against any OpenAI-compatible API you choose to register.
 
@@ -19,7 +19,7 @@ Ertir (formerly TheYgent) is a no-code, local-first platform for building and ru
 
 Ertir's promise is honest and specific: **everything runs where you point it, and you own every hop.**
 
-- **Local by default.** Models download to your machine and run on local engines — llama.cpp anywhere, MLX on Apple Silicon, vLLM on CUDA GPUs. Weights, the model registry, and credentials live in local files under `~/.theygent/inference`; agents, runs, and conversations live in a Postgres database you control.
+- **Local by default.** Models download to your machine and run on local engines — llama.cpp anywhere, MLX on Apple Silicon, vLLM on CUDA GPUs. Weights, the model registry, and credentials live in local files under `~/.ertir/inference`; agents, runs, and conversations live in a Postgres database you control.
 - **Hosted APIs only when you add them.** Any OpenAI-compatible server or hosted API can be registered as a model, with its API key stored on your machine as a local credential that is never sent anywhere else.
 - **The choice is per agent and per call.** Every model gets a logical id (for example `triage-fast`), and agents reference that id — never an engine. You can point one node at a small local model and the next at a hosted one, or swap a model's backing engine later without touching a single agent.
 
@@ -88,27 +88,54 @@ Source: https://docs.ertir.dev/latest/name-change/
 
 # The name change: TheYgent is now Ertir
 
-Ertir is the new name of TheYgent. It is the same project: the same code, the same maintainer and the same license ([Sustainable Use License](https://github.com/al2m4n/ertir/blob/main/LICENSE.md)). Version 2.0.0 is the first release under the new name.
+Ertir is the new name of TheYgent. It is the same project: the same code, the same maintainer and the same license ([Sustainable Use License](https://github.com/al2m4n/ertir/blob/main/LICENSE.md)). Version 2.0.0 was the first release under the new name, and version 4.0.0 renamed the technical names as well.
 
-## What changed
+## What changed in version 2.0.0
 
 - **The name.** The app, these docs and the website say Ertir.
 - **The website and docs addresses.** The website is [ertir.dev](https://ertir.dev) and the docs are at [docs.ertir.dev](https://docs.ertir.dev). Links to `theygent.ai` and `docs.theygent.ai` redirect to the matching page on the new addresses.
 - **The GitHub repository.** It is [github.com/al2m4n/ertir](https://github.com/al2m4n/ertir). GitHub redirects the old `al2m4n/TheYgent` URLs, so existing clones, issues and pull requests keep working.
 
+## What changed in version 4.0.0
+
+Every technical name now says Ertir. The old names are not read any more, so an install upgraded from version 3 needs the steps below.
+
+| What | Before 4.0.0 | From 4.0.0 |
+|------|--------------|------------|
+| Environment variables | `THEYGENT_*` | `ERTIR_*` (see [environment variables](reference/environment.md)) |
+| Data folder | `~/.theygent` | `~/.ertir` |
+| Webhook signature header | `X-TheYgent-Signature` | `X-Ertir-Signature` |
+| Session and API key prefixes | `tys_…`, `tyk_…` | `ers_…`, `erk_…` |
+| MCP server command and env var | `theygent-mcp`, `THEYGENT_API_KEY` | `ertir-mcp`, `ERTIR_API_KEY` |
+| Default Postgres user and database | `theygent` | `ertir` |
+| Docker Compose project, Kubernetes namespace, images | `theygent` | `ertir` |
+| Python packages and modules, npm packages | `theygent…`, `@theygent/…` | `ertir…`, `@ertir/…` |
+
+## Upgrading from version 3
+
+1. **Finish or cancel durable runs** that are waiting or in progress. Durable runs are recovered by name after a restart, and the names changed.
+2. **Rename your environment variables.** In a `.env` file:
+
+    ```bash
+    sed -i.bak 's/^THEYGENT_/ERTIR_/' .env
+    ```
+
+3. **Move the data folder**, which holds the model registry, downloaded weights and local credentials:
+
+    ```bash
+    mv ~/.theygent ~/.ertir
+    ```
+
+4. **Keep pointing at your database.** An existing database keeps its old user and database name. Keep your current `DATABASE_URL`, or rename the user and database in Postgres to match the new default.
+    - With `make up`, the dev database container and volume are now `ertir-pg` and `ertir-pgdata`. To keep using the old ones, set `PG_CONTAINER=theygent-pg PG_VOLUME=theygent-pgdata`.
+    - With Docker Compose, the project is now `ertir`, so its volumes are new and start empty. Copy the old `theygent_*` volumes into the `ertir_*` ones before starting the stack.
+5. **Sign in again and create new API keys.** Session tokens and API keys from version 3 stop working. Update every script and coding-agent setup that uses a key.
+6. **Update webhook senders** to sign with the `X-Ertir-Signature` header.
+7. **Re-add the MCP server** in your coding agents with the `ertir-mcp` command and `ERTIR_API_KEY` (see [coding agents](coding-agents/index.md)).
+
 ## What stays the same
 
-- **Your installation and your data.** Agents, versions, runs, conversations, models, credentials and settings are untouched. There is nothing to migrate.
-- **Technical names.** They keep the old spelling, so scripts and configuration you already have keep working:
-
-| What | Name |
-|------|------|
-| Environment variables | `THEYGENT_*` (see [environment variables](reference/environment.md)) |
-| Data folder | `~/.theygent` |
-| Webhook signature header | `X-TheYgent-Signature` |
-| Python packages and modules, npm packages, Docker and Kubernetes names | `theygent…` |
-
-If a later release renames any of these, its release notes say how to switch, and the old names keep working during the change.
+Your agents, versions, runs, conversations, models, credentials and settings carry over once the steps above are done. Saved agents keep their content hashes.
 
 ---
 
@@ -168,7 +195,7 @@ graph LR
   IP --> E[Local engine servers]
 ```
 
-Everything runs where *you* point it: model weights download to `~/.theygent/inference/models/` on your machine, the model registry stays in a local file, and the control plane's data sits in your own Postgres. Nothing reaches a hosted API unless you explicitly register one — you own every hop. All services bind to localhost by default. Accounts are local too: the first time you open the interface, a short wizard creates the install's admin account, and any further [users, roles, and sign-in providers](../running/users.md) are yours to manage. Once the services are up, you work entirely in your browser at `http://localhost:5174`. Read more in [Architecture](../concepts/index.md).
+Everything runs where *you* point it: model weights download to `~/.ertir/inference/models/` on your machine, the model registry stays in a local file, and the control plane's data sits in your own Postgres. Nothing reaches a hosted API unless you explicitly register one — you own every hop. All services bind to localhost by default. Accounts are local too: the first time you open the interface, a short wizard creates the install's admin account, and any further [users, roles, and sign-in providers](../running/users.md) are yours to manage. Once the services are up, you work entirely in your browser at `http://localhost:5174`. Read more in [Architecture](../concepts/index.md).
 
 ## The ten-minute path
 
@@ -219,7 +246,7 @@ cp .env.example .env
 The one value you **must** set is `DATABASE_URL` — an async Postgres connection string in the `postgresql+asyncpg://` form. The example ships with a sensible default:
 
 ```bash
-DATABASE_URL=postgresql+asyncpg://theygent:theygent@localhost:5432/theygent
+DATABASE_URL=postgresql+asyncpg://ertir:ertir@localhost:5432/ertir
 ```
 
 The other keys already have working defaults; you rarely need to change them for a local install:
@@ -227,11 +254,11 @@ The other keys already have working defaults; you rarely need to change them for
 | Key | Default | What it does |
 |---|---|---|
 | `DATABASE_URL` | *(the example DSN above)* | Postgres connection for the control plane. Migrations and the control plane fail loudly if this is unset or unreachable. |
-| `THEYGENT_INFERENCE_PLANE_URL` | `http://127.0.0.1:8081/v1` | Where the control plane reaches the inference plane. Must include the `/v1` suffix. |
-| `THEYGENT_INFERENCE_PLANE_HOST` / `_PORT` | `127.0.0.1` / `8081` | The inference plane's listen address. |
-| `THEYGENT_CONTROL_PLANE_HOST` / `_PORT` | `127.0.0.1` / `8080` | The control plane's listen address. |
-| `THEYGENT_MAX_RESIDENT` | `2` | How many local model engines may be loaded at once. |
-| `THEYGENT_CORS_ORIGINS` | localhost / 127.0.0.1 on `:5173` and `:5174` when unset | Browser origins allowed to call both planes. The shipped `.env.example` pins it to `http://localhost:5174`; leave it unless you serve the interface from another port. |
+| `ERTIR_INFERENCE_PLANE_URL` | `http://127.0.0.1:8081/v1` | Where the control plane reaches the inference plane. Must include the `/v1` suffix. |
+| `ERTIR_INFERENCE_PLANE_HOST` / `_PORT` | `127.0.0.1` / `8081` | The inference plane's listen address. |
+| `ERTIR_CONTROL_PLANE_HOST` / `_PORT` | `127.0.0.1` / `8080` | The control plane's listen address. |
+| `ERTIR_MAX_RESIDENT` | `2` | How many local model engines may be loaded at once. |
+| `ERTIR_CORS_ORIGINS` | localhost / 127.0.0.1 on `:5173` and `:5174` when unset | Browser origins allowed to call both planes. The shipped `.env.example` pins it to `http://localhost:5174`; leave it unless you serve the interface from another port. |
 
 The full list, including durable-mode and secret-store variables, is in the [environment reference](../reference/environment.md).
 
@@ -281,7 +308,7 @@ make migrate   # apply the control-plane database schema
 
 After installation, Ertir keeps your data in three places, all under your control:
 
-- **`~/.theygent/inference/`** — the local model registry, downloaded model weights (under `models/`), and local credentials for remote APIs.
+- **`~/.ertir/inference/`** — the local model registry, downloaded model weights (under `models/`), and local credentials for remote APIs.
 - **Your Postgres** (`DATABASE_URL`) — agents and their versions, runs, chat sessions, triggers, MCP registrations, connections, and observability traces.
 - **`.run/`** — development log files and process ids (ignored by git).
 
@@ -372,12 +399,12 @@ Most agents run on the normal interactive path and need nothing beyond the three
 
 There are two ways to enable it:
 
-- **On your own machine:** set `THEYGENT_DURABLE=1` in your `.env` and restart. The control plane then runs the durable runtime in-process — no separate program.
-- **In a server or air-gapped deployment:** run the standalone worker, `uv run --package theygent-worker theygent-worker`. It is **not** started by `make up`.
+- **On your own machine:** set `ERTIR_DURABLE=1` in your `.env` and restart. The control plane then runs the durable runtime in-process — no separate program.
+- **In a server or air-gapped deployment:** run the standalone worker, `uv run --package ertir-worker ertir-worker`. It is **not** started by `make up`.
 
 The durable runtime keeps its bookkeeping in a separate `dbos` schema inside the same Postgres, and migrates it automatically — there is no extra migration step to remember.
 
-Without durable mode, running a durable-only agent returns a `durable_required` error (the interface shows a note telling you to set `THEYGENT_DURABLE=1`). See [Durable runs](../running/durable.md) for the full story.
+Without durable mode, running a durable-only agent returns a `durable_required` error (the interface shows a note telling you to set `ERTIR_DURABLE=1`). See [Durable runs](../running/durable.md) for the full story.
 
 ## Make targets at a glance
 
@@ -600,7 +627,7 @@ you typed (so don't paste sensitive data into the question itself).
 
 !!! note "The demo database"
     The installer writes a deterministic SQLite file (8 customers, 20 orders) under the
-    control plane's artifact directory (`THEYGENT_ARTIFACT_DIR`). Reinstalling never overwrites
+    control plane's artifact directory (`ERTIR_ARTIFACT_DIR`). Reinstalling never overwrites
     it. The stdio server needs `uvx` on the control plane's machine — the Docker images ship it.
 
 ### Expense approver — human in the loop
@@ -616,7 +643,7 @@ times out after **24 hours** (`timeout: 86400`, `onTimeout: "fail"`) — raise i
 `timeout` to `null` to wait forever, if your approvals take longer.
 
 !!! warning "Needs the durable runtime"
-    Human nodes run only on the durable runtime — start the stack with `THEYGENT_DURABLE=1`
+    Human nodes run only on the durable runtime — start the stack with `ERTIR_DURABLE=1`
     (the Kubernetes deploy enables it by default) and use **Run durably**. See
     [Durable runs](../running/durable.md) and
     [Human-in-the-loop](../running/human-in-the-loop.md) for the resume flow.
@@ -837,14 +864,14 @@ It needs two things to be healthy: a reachable Postgres (`DATABASE_URL`) and the
 The inference plane is where models actually run. It manages the lifecycle of local engines — llama.cpp, MLX (Apple Silicon), and vLLM (CUDA GPUs) — and can also reach any OpenAI-compatible server or hosted API you register. Two rules define it:
 
 - **Callers use logical model ids.** An agent says `"triage-fast"`, never an engine name. Which engine or endpoint serves that id is a registration detail you can change at any time — see [Models and engines](models-and-engines.md).
-- **Its state is local files, never the control-plane database.** The model registry lives at `~/.theygent/inference/registry.json` and downloaded weights under `~/.theygent/inference/models/`.
+- **Its state is local files, never the control-plane database.** The model registry lives at `~/.ertir/inference/registry.json` and downloaded weights under `~/.ertir/inference/models/`.
 
 ### The durable worker (optional)
 
 Durable execution makes unattended runs survive a crash and resume from the last completed step, and it unlocks the durable-only node types (`human`, `subgraph`, `loop`, `map`). You get it in one of two ways:
 
-- **Embedded** — set `THEYGENT_DURABLE=1` and the control plane runs the durable runtime in-process. This is the normal desktop setup.
-- **Separate worker process** — `theygent-worker`, for server deployments. It consumes the durable queue and recovers crashed workflows.
+- **Embedded** — set `ERTIR_DURABLE=1` and the control plane runs the durable runtime in-process. This is the normal desktop setup.
+- **Separate worker process** — `ertir-worker`, for server deployments. It consumes the durable queue and recovers crashed workflows.
 
 Either way, durable checkpoints live in a separate `dbos` schema of the same Postgres. Details in [Durable runs](../running/durable.md).
 
@@ -854,9 +881,9 @@ Either way, durable checkpoints live in a separate `dbos` schema of the same Pos
 |---|---|
 | Agents, versions, runs, sessions, triggers, connections and encrypted secrets, observability spans | Postgres, at `DATABASE_URL` |
 | Durable run checkpoints | The `dbos` schema of that same Postgres |
-| The logical model registry | `~/.theygent/inference/registry.json` |
-| Downloaded model weights | `~/.theygent/inference/models/` |
-| Generated audio and images (artifacts) | `THEYGENT_ARTIFACT_DIR` (default: a `theygent-artifacts` folder in the system temp directory) |
+| The logical model registry | `~/.ertir/inference/registry.json` |
+| Downloaded model weights | `~/.ertir/inference/models/` |
+| Generated audio and images (artifacts) | `ERTIR_ARTIFACT_DIR` (default: a `ertir-artifacts` folder in the system temp directory) |
 
 The storage locations and listen addresses are all configurable — see the [environment variable reference](../reference/environment.md).
 
@@ -868,7 +895,7 @@ Ertir's promise is not "no data ever leaves your machine". The honest version is
 - Local models run on your hardware; weights download to your disk.
 - A hosted API is contacted **only when you register one** — as an `openai-compatible` model with a base URL you supply — and then only for calls routed to that model. Nothing is ever proxied through a vendor server. See [Remote models](../models/remote.md).
 - Because agents reference logical model ids, the local-versus-hosted choice is per model and per agent, and reversible: re-register the id, and every call site follows.
-- Credentials live in two separate stores, both on your machine and never written into agent documents. **Hosted-API keys** are inference-plane credentials, referenced as `secret://NAME` and never sent to the control plane (see [Remote models](../models/remote.md)). **Tool and MCP connection secrets** live in the control-plane store, encrypted with `THEYGENT_SECRET_KEY`.
+- Credentials live in two separate stores, both on your machine and never written into agent documents. **Hosted-API keys** are inference-plane credentials, referenced as `secret://NAME` and never sent to the control plane (see [Remote models](../models/remote.md)). **Tool and MCP connection secrets** live in the control-plane store, encrypted with `ERTIR_SECRET_KEY`.
 - Nothing is exported for telemetry unless you opt in by setting `OTEL_EXPORTER_OTLP_ENDPOINT`; otherwise all trace data stays in your Postgres. Every connection Ertir makes on its own, and how to run fully offline, is listed in [Privacy and data flow](privacy.md).
 
 !!! warning "Keep the inference plane on loopback"
@@ -1169,7 +1196,7 @@ For a managed engine, the **source** is orthogonal to the binding — it says wh
 
 Binding and source are independent: the same GGUF file on disk (`source: local-path`) or pulled from Hugging Face (`source: hf`) both run under `binding: llamacpp`. A `url` source is not the same as the `openai-compatible` binding — a source points at *weights an engine loads*, while `openai-compatible` points at *a server that already runs the model*. Reachable (`openai-compatible`) registrations have no source at all; they carry a base URL instead.
 
-Weights downloaded from Hugging Face land under `~/.theygent/inference/models/` on your machine. See [Installing models](../models/installing.md) for the browse-and-install flow.
+Weights downloaded from Hugging Face land under `~/.ertir/inference/models/` on your machine. See [Installing models](../models/installing.md) for the browse-and-install flow.
 
 ## Modalities: what a model does
 
@@ -1426,13 +1453,13 @@ Ertir's promise is **everything runs where you point it, and you own every hop**
 | What | Where it stays |
 |---|---|
 | Prompts and responses | Browser → control plane → inference plane, over local HTTP. All of them listen on `127.0.0.1` by default. A hosted model is reached only if you [register one](../models/remote.md), and then directly from the inference plane. |
-| Model weights | The inference plane's model directory, `~/.theygent/inference/models/` by default (`THEYGENT_INFERENCE_PLANE_MODEL_DIR`). Weights you register by path stay where they are. |
-| The model registry and hosted-API keys | Local files under `~/.theygent/inference/` (`THEYGENT_INFERENCE_PLANE_STATE_DIR`). Keys are referenced as `secret://NAME` and never sent to the control plane. |
+| Model weights | The inference plane's model directory, `~/.ertir/inference/models/` by default (`ERTIR_INFERENCE_PLANE_MODEL_DIR`). Weights you register by path stay where they are. |
+| The model registry and hosted-API keys | Local files under `~/.ertir/inference/` (`ERTIR_INFERENCE_PLANE_STATE_DIR`). Keys are referenced as `secret://NAME` and never sent to the control plane. |
 | Agents, runs, sessions, traces | Your Postgres, at `DATABASE_URL`. What each agent's runs capture — and for how long — is set by its [I/O policy](../running/observability.md). |
 | Retrieval documents | pgvector in the same Postgres, embedded by the model you bind to the source. Bind a local embedding model and the documents never leave the machine. See [RAG sources](../rag/index.md). |
-| Tool and MCP secrets | The control plane's secret store, encrypted with `THEYGENT_SECRET_KEY`. Agents carry references, never values. |
+| Tool and MCP secrets | The control plane's secret store, encrypted with `ERTIR_SECRET_KEY`. Agents carry references, never values. |
 | What a crawler collects | A [crawler node](../building/nodes/crawler.md) sends its input to the provider it names, which crawls on its own servers; the results come back into your run. The provider's token stays in the secret store. |
-| Audio and images | Local artifacts under `THEYGENT_ARTIFACT_DIR` on the control-plane host — never written into run history or exported with traces. |
+| Audio and images | Local artifacts under `ERTIR_ARTIFACT_DIR` on the control-plane host — never written into run history or exported with traces. |
 
 ## Every connection Ertir makes
 
@@ -1442,7 +1469,7 @@ This is the complete list for a running install. Apart from the first row, nothi
 |---|---|---|
 | A public model price list from GitHub | Each time the inference plane starts. The model client library it uses to call engines (LiteLLM) loads it. | None of your data. With no network, the library falls back to the copy bundled with it, and startup continues. |
 | Hugging Face | When you browse the model catalog, install a model, or start a model you registered by hand with `source: hf`. | Your catalog searches and the files you download. A [gated repository](../models/installing.md#install-from-the-catalog) also sends your Hugging Face token. Catalog installs register as local files, so they load from disk afterwards. |
-| MCP registries | When you open **Browse hubs** on the MCP page. | Your searches. Replace the public hubs with a registry you host by setting `THEYGENT_MCP_REGISTRIES` — see [MCP servers](../mcp/index.md#installing-from-a-hub). |
+| MCP registries | When you open **Browse hubs** on the MCP page. | Your searches. Replace the public hubs with a registry you host by setting `ERTIR_MCP_REGISTRIES` — see [MCP servers](../mcp/index.md#installing-from-a-hub). |
 | The Apify Store | When you open the **Crawlers browser** in the editor. The control plane makes the request; your browser does not. | Your searches and the Actors you open. No token is sent. See [Crawler](../building/nodes/crawler.md#adding-a-crawler). |
 | Things you configure | When an agent or a setting uses them. | Exactly what you wired: a [hosted API](../models/remote.md) you registered, a remote MCP server, an HTTP tool, a crawler node's provider (which receives the node's input), a site you crawl for retrieval, a sign-in provider, or an [OpenTelemetry collector](../running/observability.md). |
 
@@ -1459,7 +1486,7 @@ Once it is installed, Ertir runs with no network access: the canvas, the engines
 1. **Install while connected** — or on a connected machine of the same platform that you then move across. Follow [Installation](../getting-started/installation.md) through `make engines`, and run `make up` once so dependencies install and the schema migrates.
 2. **Bring the weights.** Install models from the catalog while connected, or copy GGUF files and MLX model folders onto the host and [register them by path](../models/installing.md#register-a-model-already-on-disk). Avoid hand-registered `source: hf` models on an offline host: their engine looks for the weights on Hugging Face when it starts.
 3. **Keep retrieval local.** Bind your [retrieval sources](../rag/index.md) to a local embedding model, and ingest by uploading files or crawling sites on your own network.
-4. **Mirror what people browse.** If the MCP hub browser should work, set `THEYGENT_MCP_REGISTRIES` to a registry you host; it doubles as an allowlist of servers people can install.
+4. **Mirror what people browse.** If the MCP hub browser should work, set `ERTIR_MCP_REGISTRIES` to a registry you host; it doubles as an allowlist of servers people can install.
 5. **Run durable work in-house.** On a server, run the standalone durable worker next to the control plane — see [Durable runs](../running/durable.md).
 
 The startup price-list request fails fast and falls back to the bundled copy; nothing else expects to be online.
@@ -1467,7 +1494,7 @@ The startup price-list request fails fast and falls back to the bundled copy; no
 ## Who can reach your install
 
 - **The control plane requires sign-in.** A fresh install's API is closed until the first-run wizard creates an admin; after that, every call carries a bearer token. See [Users, roles and sign-in](../running/users.md).
-- **The inference plane has no sign-in of its own.** It listens on `127.0.0.1` by default (`THEYGENT_INFERENCE_PLANE_HOST`), and anything that can reach port 8081 can use your models. Keep it on loopback or a private network you trust.
+- **The inference plane has no sign-in of its own.** It listens on `127.0.0.1` by default (`ERTIR_INFERENCE_PLANE_HOST`), and anything that can reach port 8081 can use your models. Keep it on loopback or a private network you trust.
 
 ---
 
@@ -2475,7 +2502,7 @@ A connection config for a bearer-token API looks like:
 …with the token itself supplied in the write-only Secret field.
 
 !!! warning "Encryption key"
-    Encrypted secrets are keyed by `THEYGENT_SECRET_KEY`. If you do not set it, an ephemeral key is generated with a loud warning and your stored secrets will not survive a restart. See the [environment reference](../../reference/environment.md).
+    Encrypted secrets are keyed by `ERTIR_SECRET_KEY`. If you do not set it, an ephemeral key is generated with a loud warning and your stored secrets will not survive a restart. See the [environment reference](../../reference/environment.md).
 
 ## The success / error contract
 
@@ -2613,7 +2640,7 @@ Two things make MCP capabilities especially convenient:
 - **Error contract.** A tool-level error the server reports, an unknown tool name, or a connection failure all bind the node's `err` port; the run continues. A tool error is structured output, not a run failure.
 - **Reconnect once, then fail honestly.** On a transport failure the manager retries the connection once; if it still fails, the node binds `err`.
 - **Lazy connect and reuse.** A server connects on first use and stays connected for the control plane's lifetime (there is no idle-timeout teardown — server processes are cheap). **Warm** pre-connects; **Close** tears the connection down but keeps the registration.
-- **Per-call timeout.** A single tool call is capped at 120 seconds by default, tunable with `THEYGENT_MCP_CALL_TIMEOUT_S` (see the [environment reference](../../reference/environment.md)).
+- **Per-call timeout.** A single tool call is capped at 120 seconds by default, tunable with `ERTIR_MCP_CALL_TIMEOUT_S` (see the [environment reference](../../reference/environment.md)).
 - **Wrong node type.** A plain `tool` node pointing at an MCP binding is rejected up front (`tool_binding_mismatch`) — use an `mcp_tool` node instead.
 
 ## Worked example — a filesystem tool as a capability
@@ -2829,7 +2856,7 @@ The dataset items — at most `itemLimit`, projected to `fields` — bind to `ou
 Apify bills the account that owns the token. Three things bound what a crawler node can spend:
 
 - **The node's charge cap**, `limits.maxChargeUsd`, sent with every run. It is the cap that matters for pay-per-event Actors, which most popular Actors are.
-- **The platform ceiling**, **Settings → Crawlers** (`crawler.max_charge_usd`, default $1.00). Every run's cap is held under it, so no agent can raise its own. Lowering it applies to the next call. An administrator can cap it from the environment with `THEYGENT_CRAWLER_MAX_CHARGE_USD`.
+- **The platform ceiling**, **Settings → Crawlers** (`crawler.max_charge_usd`, default $1.00). Every run's cap is held under it, so no agent can raise its own. Lowering it applies to the next call. An administrator can cap it from the environment with `ERTIR_CRAWLER_MAX_CHARGE_USD`.
 - **The fixed input**: result counts and add-ons the model can't touch.
 
 The [run waterfall](../../running/observability.md) shows what each crawl returned and cost: a crawler node's row (or, in capability mode, the tool call's row inside the llm) shows the number of items and the charge Apify reported. Only durable runs report the charge — the synchronous call an interactive run uses names no run to ask about.
@@ -3345,7 +3372,7 @@ The common error responses:
 
 Because the node is durable-only, the plain interactive **Run** path refuses it up front with `durable_required`. Run it durably instead:
 
-- **From the interface:** publish the agent, then on the Agents page use **Run durably**. An agent that contains any durable-only node shows a single **Run durably** button. This needs the control plane started with `THEYGENT_DURABLE=1`; otherwise you get a note explaining how to enable durable mode.
+- **From the interface:** publish the agent, then on the Agents page use **Run durably**. An agent that contains any durable-only node shows a single **Run durably** button. This needs the control plane started with `ERTIR_DURABLE=1`; otherwise you get a note explaining how to enable durable mode.
 - **Over the API:** `POST /agents/{id}/durable-runs`, then poll `GET /runs/{id}` and resume when it reports `waiting`.
 
 ## Example: approve a draft before it ships
@@ -3519,7 +3546,7 @@ Give this agent a list as input (a multi-input agent drills in with `$in.in.<fie
 
 Because all three are durable-only, run them the durable way:
 
-- **From the interface:** publish the agent, then use **Run durably** on the Agents page (a single **Run durably** button appears for any agent containing a durable-only node). This needs the control plane started with `THEYGENT_DURABLE=1`.
+- **From the interface:** publish the agent, then use **Run durably** on the Agents page (a single **Run durably** button appears for any agent containing a durable-only node). This needs the control plane started with `ERTIR_DURABLE=1`.
 - **Unattended:** deploy the agent behind a [schedule or webhook trigger](../../running/triggers.md) — in durable mode, triggered runs are durable automatically.
 
 ## Works well with
@@ -3541,7 +3568,7 @@ They pass audio and image data **by reference**, never as inline blobs. A `trans
 
 ## Artifacts, in brief
 
-An **artifact** is a blob of media (audio or image) stored on your machine and addressed by an id like `art_...`. Generated bytes live on the local filesystem under `THEYGENT_ARTIFACT_DIR` (default: a `theygent-artifacts` folder in the system temp directory). To turn a reference back into playable/viewable media, the chat client downloads it from `GET /artifacts/{ref}`, which serves only stored `art_...` ids — it cannot read arbitrary files.
+An **artifact** is a blob of media (audio or image) stored on your machine and addressed by an id like `art_...`. Generated bytes live on the local filesystem under `ERTIR_ARTIFACT_DIR` (default: a `ertir-artifacts` folder in the system temp directory). To turn a reference back into playable/viewable media, the chat client downloads it from `GET /artifacts/{ref}`, which serves only stored `art_...` ids — it cannot read arbitrary files.
 
 See [Voice input/output](../../chat/voice.md) and [Image input and generation](../../chat/vision-and-images.md) for how these nodes show up in chat.
 
@@ -3779,14 +3806,14 @@ Published agents are also reachable over HTTP on the control plane (default `htt
 
 ```bash
 curl http://localhost:8080/agents/agent.triage/runs \
-  -H "Authorization: Bearer tyk_your-api-key" \
+  -H "Authorization: Bearer erk_your-api-key" \
   -H "Content-Type: application/json" \
   -d '{"input": "cancel my subscription", "stream": false}'
 ```
 
 You can pin a specific version with `"version"` or a specific hash with `"content_hash"`; otherwise the latest published version runs. There is also a token-authed, non-interactive `POST /agents/{id}/invoke` for unattended callers, and a fire-and-poll `POST /agents/{id}/durable-runs` for durable execution. Drafts have their own small CRUD surface (`/drafts`) that the editor drives. The full surface is in the [API reference](../reference/api.md).
 
-You don't have to assemble any of this by hand: every agent on the Agents page carries an **API access** action (the `</>` icon in the card footer, or the **API** button in list view) that opens a per-agent dialog with these endpoints pre-filled — the exact URLs for *this* agent, which credential opens each one, a copy-able curl for each (the example body is derived from the agent's input fields), and any [triggers](../running/triggers.md) already deployed for it. An agent built around a durable-only node shows the durable-run recipe instead of the interactive one. Authentication is the platform's own and is the same for every agent: interactive runs accept a signed-in session or a personal [API key](../running/users.md#personal-api-keys), while the unattended invoke endpoint takes an API key or the deploy-wide `THEYGENT_INVOKE_TOKEN` (sessions deliberately don't open it). The only narrower credential is a webhook trigger's per-trigger signing secret.
+You don't have to assemble any of this by hand: every agent on the Agents page carries an **API access** action (the `</>` icon in the card footer, or the **API** button in list view) that opens a per-agent dialog with these endpoints pre-filled — the exact URLs for *this* agent, which credential opens each one, a copy-able curl for each (the example body is derived from the agent's input fields), and any [triggers](../running/triggers.md) already deployed for it. An agent built around a durable-only node shows the durable-run recipe instead of the interactive one. Authentication is the platform's own and is the same for every agent: interactive runs accept a signed-in session or a personal [API key](../running/users.md#personal-api-keys), while the unattended invoke endpoint takes an API key or the deploy-wide `ERTIR_INVOKE_TOKEN` (sessions deliberately don't open it). The only narrower credential is a webhook trigger's per-trigger signing secret.
 
 ## Exporting and deleting agents
 
@@ -3794,7 +3821,7 @@ Beyond Run and API access, every agent on the Agents page carries two more actio
 
 ### Export an agent as JSON
 
-**Export** downloads the agent's **latest version** as a single JSON file, named like `theygent-agent-agent.triage-v0.2.0.json` — the full graph with its canvas layout embedded. The file is self-contained: hand it to someone else (or your other machine) and import it through **Settings → Import / Export**, where it lands as a published agent again. The content hash in the file is informational only — the receiving server validates the document and recomputes the hash itself, exactly like a publish.
+**Export** downloads the agent's **latest version** as a single JSON file, named like `ertir-agent-agent.triage-v0.2.0.json` — the full graph with its canvas layout embedded. The file is self-contained: hand it to someone else (or your other machine) and import it through **Settings → Import / Export**, where it lands as a published agent again. The content hash in the file is informational only — the receiving server validates the document and recomputes the hash itself, exactly like a publish.
 
 ### Delete an agent
 
@@ -4001,8 +4028,8 @@ Voice needs two kinds of engine, and Ertir forces a specific split for each:
 
 | Job | Engine | Binary | Notes |
 |---|---|---|---|
-| Speech-to-text (`audio.transcription`) | whisper.cpp's `whisper-server`, under the `(llamacpp, audio.transcription)` slot | `THEYGENT_WHISPERCPP_BIN` or on `PATH` (`brew install whisper-cpp`) | Needs whisper's native `ggml-*.bin` weights — a llama-style GGUF conversion will not load. With `ffmpeg` installed it transcodes browser webm/opus recordings; without it, only WAV works. |
-| Text-to-speech (`audio.speech`) | `mlx_audio.server`, under `(mlx, audio.speech)` | `THEYGENT_MLX_AUDIO_BIN` | Apple Silicon only; loads the voice model per request. |
+| Speech-to-text (`audio.transcription`) | whisper.cpp's `whisper-server`, under the `(llamacpp, audio.transcription)` slot | `ERTIR_WHISPERCPP_BIN` or on `PATH` (`brew install whisper-cpp`) | Needs whisper's native `ggml-*.bin` weights — a llama-style GGUF conversion will not load. With `ffmpeg` installed it transcodes browser webm/opus recordings; without it, only WAV works. |
+| Text-to-speech (`audio.speech`) | `mlx_audio.server`, under `(mlx, audio.speech)` | `ERTIR_MLX_AUDIO_BIN` | Apple Silicon only; loads the voice model per request. |
 
 There is **no** MLX transcription slot and **no** llama.cpp speech slot: transcription is whisper.cpp only, and speech is Apple-Silicon MLX only. Install both local servers with `make engines`, or point the env vars at binaries you already have. See [the engines page](../models/engines.md) for the full engine matrix, and [installing models](../models/installing.md) to add the actual weights.
 
@@ -4010,7 +4037,7 @@ If a required engine binary is missing, the model returns a clear `503 engine_un
 
 ## Where the audio lives
 
-Audio from **voice agents** — both your recorded input and the spoken output — is stored as local artifacts on the machine running the control plane, under `THEYGENT_ARTIFACT_DIR` (default: a `theygent-artifacts` folder in the system temp directory). Artifact ids look like `art_<ULID>`. The `GET /artifacts/{ref}` route serves only stored `art_…` ids, so it cannot be used to read arbitrary files. The bytes are never written into run history or exported with telemetry, which is why a durable run that resumes after a crash simply replays the reference.
+Audio from **voice agents** — both your recorded input and the spoken output — is stored as local artifacts on the machine running the control plane, under `ERTIR_ARTIFACT_DIR` (default: a `ertir-artifacts` folder in the system temp directory). Artifact ids look like `art_<ULID>`. The `GET /artifacts/{ref}` route serves only stored `art_…` ids, so it cannot be used to read arbitrary files. The bytes are never written into run history or exported with telemetry, which is why a durable run that resumes after a crash simply replays the reference.
 
 Direct voice **model** chats create no artifacts: a transcript is plain text, and text-to-speech audio plays from the bytes the request returned.
 
@@ -4101,14 +4128,14 @@ Both image engines are command-line generators wrapped by a small bundled OpenAI
 
 | Engine | Backed by | Binary | Defaults |
 |---|---|---|---|
-| `(llamacpp, images.generation)` | stable-diffusion.cpp's `sd-cli` | `THEYGENT_SDCPP_BIN` or on `PATH` | 20 steps |
-| `(mlx, images.generation)` | `mflux-generate` (FLUX, Apple Silicon) | `THEYGENT_MFLUX_BIN` (e.g. `uv tool install mflux`) | 3 steps |
+| `(llamacpp, images.generation)` | stable-diffusion.cpp's `sd-cli` | `ERTIR_SDCPP_BIN` or on `PATH` | 20 steps |
+| `(mlx, images.generation)` | `mflux-generate` (FLUX, Apple Silicon) | `ERTIR_MFLUX_BIN` (e.g. `uv tool install mflux`) | 3 steps |
 
 `sd-cli` runs anywhere its binary exists; the FLUX path is Apple Silicon only. If the underlying CLI is missing, the model shows as not-ready on `GET /readyz` with an install hint rather than failing with a 500. See [the engines page](../models/engines.md) for the full matrix.
 
 ## Artifact storage
 
-Images (and audio) produced by **agents** are stored as local artifacts on the machine running the control plane, under `THEYGENT_ARTIFACT_DIR` (default: a `theygent-artifacts` folder in the system temp directory). Artifact ids look like `art_<ULID>`, and `GET /artifacts/{ref}` serves only stored `art_…` ids — passing anything else returns `400 invalid_artifact_ref`, and an unknown id returns `404 artifact_not_found`, so the route cannot read arbitrary files. The bytes are never journaled into run history or exported with telemetry, which is why a resumed durable run replays the reference instead of the image.
+Images (and audio) produced by **agents** are stored as local artifacts on the machine running the control plane, under `ERTIR_ARTIFACT_DIR` (default: a `ertir-artifacts` folder in the system temp directory). Artifact ids look like `art_<ULID>`, and `GET /artifacts/{ref}` serves only stored `art_…` ids — passing anything else returns `400 invalid_artifact_ref`, and an unknown id returns `404 artifact_not_found`, so the route cannot read arbitrary files. The bytes are never journaled into run history or exported with telemetry, which is why a resumed durable run replays the reference instead of the image.
 
 Direct image-**model** generation creates no artifact: the bytes come back inline and the reply renders straight from them.
 
@@ -4326,10 +4353,10 @@ curl -X PUT http://localhost:8081/admin/models/triage-fast \
 Catalog downloads land under your inference plane's model directory:
 
 ```text
-~/.theygent/inference/models/<org_name>/
+~/.ertir/inference/models/<org_name>/
 ```
 
-The repository's `org/name` is sanitized to `org_name` (the slash becomes an underscore). To keep weights somewhere else — an external volume, say — set `THEYGENT_INFERENCE_PLANE_MODEL_DIR` before starting the inference plane. The registry that maps logical ids to weights is a separate file, `~/.theygent/inference/registry.json`; its parent directory is set by `THEYGENT_INFERENCE_PLANE_STATE_DIR`. Both are covered in the [environment reference](../reference/environment.md).
+The repository's `org/name` is sanitized to `org_name` (the slash becomes an underscore). To keep weights somewhere else — an external volume, say — set `ERTIR_INFERENCE_PLANE_MODEL_DIR` before starting the inference plane. The registry that maps logical ids to weights is a separate file, `~/.ertir/inference/registry.json`; its parent directory is set by `ERTIR_INFERENCE_PLANE_STATE_DIR`. Both are covered in the [environment reference](../reference/environment.md).
 
 Models registered with **source `local-path`** are *not* copied here — they stay wherever you pointed the registration.
 
@@ -4362,7 +4389,7 @@ Deleting evicts the engine if it's resident, then removes the registration. It d
 - [Remote models](remote.md) — registering a hosted or remote endpoint under a logical id
 - [The engines](engines.md) — which binding your weights need, and platform support
 - [Your first chat](../getting-started/first-chat.md) — install a model and talk to it
-- [Environment variables](../reference/environment.md) — `THEYGENT_INFERENCE_PLANE_MODEL_DIR` and friends
+- [Environment variables](../reference/environment.md) — `ERTIR_INFERENCE_PLANE_MODEL_DIR` and friends
 
 ---
 
@@ -4624,7 +4651,7 @@ Which engine covers which modality:
 A registered model whose exact (engine, modality) combination has no server is refused with a clear error rather than being served wrong. `openai-compatible` endpoints aren't in this table — they serve whatever the upstream serves, and you declare the modality when you register them.
 
 !!! note "Image generation needs extra setup"
-    The image-generation engines (stable-diffusion.cpp's `sd-cli` and `mflux`) are the newest and least-exercised paths, and their binaries are **not** installed by the standard engine install. You must build/install them yourself and point Ertir at them (`THEYGENT_SDCPP_BIN`, `THEYGENT_MFLUX_BIN`) before an image-generation model will run. See [Image generation in chat](../chat/vision-and-images.md).
+    The image-generation engines (stable-diffusion.cpp's `sd-cli` and `mflux`) are the newest and least-exercised paths, and their binaries are **not** installed by the standard engine install. You must build/install them yourself and point Ertir at them (`ERTIR_SDCPP_BIN`, `ERTIR_MFLUX_BIN`) before an image-generation model will run. See [Image generation in chat](../chat/vision-and-images.md).
 
 ## How managed engines run
 
@@ -4632,7 +4659,7 @@ You never start or stop a managed engine by hand. Ertir handles the whole lifecy
 
 **Lazy start.** An engine spawns on the **first call** to one of its logical ids, on a free local port, and Ertir waits for it to become healthy before forwarding your request. This is why the very first call to a model is slower than the ones after it — the model is loading. Large models take longer; startup waits allow a few minutes for llama.cpp and MLX, and up to ten for vLLM. Once loaded, the engine stays **warm** for subsequent calls.
 
-**A resident ceiling.** Only a limited number of engines stay loaded at once — **two by default** (`THEYGENT_MAX_RESIDENT`). When a new engine is needed and the ceiling is full, Ertir **evicts** one to make room, choosing the lowest-priority, least-recently-used engine. An engine with a request in flight is **never** evicted; if nothing can be freed, the new call is refused with a `no_capacity` error rather than thrashing.
+**A resident ceiling.** Only a limited number of engines stay loaded at once — **two by default** (`ERTIR_MAX_RESIDENT`). When a new engine is needed and the ceiling is full, Ertir **evicts** one to make room, choosing the lowest-priority, least-recently-used engine. An engine with a request in flight is **never** evicted; if nothing can be freed, the new call is refused with a `no_capacity` error rather than thrashing.
 
 **Abandoned calls are cancelled.** If the caller hangs up before an answer arrives — its client timed out, or the connection closed — Ertir closes the request to the engine right away instead of holding it open for an answer nobody will read. That holds for every call that returns one answer rather than a stream: chat answers, embeddings, transcriptions, speech, and generated images. Engines that watch for a closed connection stop working on the request at once, so the engine is free for the next call — llama.cpp stops generating a chat answer, and the bundled image generator stops an abandoned render and skips one still waiting its turn, which matters most because a render can take minutes. Either way, a model you asked to evict no longer waits for the abandoned answer before it unloads. A request to a hosted endpoint is closed the same way.
 
@@ -4646,7 +4673,7 @@ You never start or stop a managed engine by hand. Ertir handles the whole lifecy
 
 **A dropped request is named.** If an engine closes the connection before it finishes an answer, the call fails with `engine_dropped_request`, and the engine keeps serving other requests. This covers a reply cut off partway through a stream, which would otherwise read as a finished, shorter answer. The inference plane doesn't retry a request to a local engine; the caller's own retry policy decides. See [troubleshooting](../reference/troubleshooting.md#engine_dropped_request-502-or-an-error-at-the-end-of-a-stream) for the known MLX tool-call cause.
 
-**Engine logs.** Each managed engine writes its own output — model loading, warnings, errors — to a log file under the inference plane's state directory (`~/.theygent/inference/logs/` by default), one file per model and modality, kept across restarts and rotated at 8 MB. Open it from the **Logs** button on the model's row, or with `GET /admin/models/{id}/logs`.
+**Engine logs.** Each managed engine writes its own output — model loading, warnings, errors — to a log file under the inference plane's state directory (`~/.ertir/inference/logs/` by default), one file per model and modality, kept across restarts and rotated at 8 MB. Open it from the **Logs** button on the model's row, or with `GET /admin/models/{id}/logs`.
 
 ```mermaid
 stateDiagram-v2
@@ -4674,7 +4701,7 @@ make engines
 === "NVIDIA GPU host"
     Install vLLM yourself with `pip install vllm`. It is deliberately not part of `make engines`. Remember it is experimental in this build.
 
-Ertir finds each binary by checking an explicit environment override first, then your `PATH`, then (for Python-module servers) `python -m …`. To point at a binary in a non-standard location, set its override — `THEYGENT_LLAMACPP_BIN`, `THEYGENT_MLX_BIN`, `THEYGENT_MLX_VLM_BIN`, `THEYGENT_MLX_AUDIO_BIN`, `THEYGENT_WHISPERCPP_BIN`, `THEYGENT_VLLM_BIN`, `THEYGENT_SDCPP_BIN`, or `THEYGENT_MFLUX_BIN`. The full list is in the [environment reference](../reference/environment.md).
+Ertir finds each binary by checking an explicit environment override first, then your `PATH`, then (for Python-module servers) `python -m …`. To point at a binary in a non-standard location, set its override — `ERTIR_LLAMACPP_BIN`, `ERTIR_MLX_BIN`, `ERTIR_MLX_VLM_BIN`, `ERTIR_MLX_AUDIO_BIN`, `ERTIR_WHISPERCPP_BIN`, `ERTIR_VLLM_BIN`, `ERTIR_SDCPP_BIN`, or `ERTIR_MFLUX_BIN`. The full list is in the [environment reference](../reference/environment.md).
 
 Ertir launches and supervises these binaries but never builds or downloads them — that part is on you (or on `make engines`).
 
@@ -4695,7 +4722,7 @@ The service stays "ready" as long as **any** engine is available, so a Mac witho
 - [Installing local models](installing.md) — installing weights for these engines
 - [Remote models](remote.md) — the `openai-compatible` binding
 - [Installation](../getting-started/installation.md) — running `make engines`
-- [Environment variables](../reference/environment.md) — `THEYGENT_MAX_RESIDENT`, binary overrides, and more
+- [Environment variables](../reference/environment.md) — `ERTIR_MAX_RESIDENT`, binary overrides, and more
 
 ---
 
@@ -4837,7 +4864,7 @@ Agents reference every kind of server the same way: an `mcp_tool` node picks a s
 | **Official MCP Registry** | The community registry at `registry.modelcontextprotocol.io`. |
 | **GitHub MCP Registry** | GitHub's registry of MCP servers. |
 
-You can add your own with the `THEYGENT_MCP_REGISTRIES` environment variable — a JSON array of `{"id", "label", "url"}` objects. Any registry that speaks the standard subregistry API works, and a registry you host doubles as an **allowlist**: in an air-gapped or policy-controlled deployment, point the browse surface at your own mirror instead of the public hubs. A malformed value is a loud startup error, never a silently dropped registry.
+You can add your own with the `ERTIR_MCP_REGISTRIES` environment variable — a JSON array of `{"id", "label", "url"}` objects. Any registry that speaks the standard subregistry API works, and a registry you host doubles as an **allowlist**: in an air-gapped or policy-controlled deployment, point the browse surface at your own mirror instead of the public hubs. A malformed value is a loud startup error, never a silently dropped registry.
 
 Pick a hub, search, and read the entries: each shows its description, version, transport and package badges, and a star count where the publisher provides one. A **deprecated** entry carries a visible warning with the publisher's message — prefer whatever replacement it names.
 
@@ -4932,7 +4959,7 @@ Drop a **Tool** node in the [editor](../building/editor.md), choose **MCP** in t
 - [The mcp_tool node](../building/nodes/mcp.md) — ports, config, step vs capability
 - [Tool nodes](../building/nodes/tools.md) — connections and the tool error contract
 - [API reference](../reference/api.md) — the `/admin/mcp/*` and `/connections/{id}/mcp*` endpoints
-- [Environment variables](../reference/environment.md) — `THEYGENT_MCP_REGISTRIES`, `THEYGENT_MCP_CALL_TIMEOUT_S`
+- [Environment variables](../reference/environment.md) — `ERTIR_MCP_REGISTRIES`, `ERTIR_MCP_CALL_TIMEOUT_S`
 
 ---
 
@@ -5254,7 +5281,7 @@ Claude Code, Codex, OpenCode or any other MCP client, and the coding agent can:
 - **`uv` is on your `PATH`.** The coding tool starts the MCP server from your Ertir checkout
   with `uv run`.
 - **A personal API key.** In Ertir, open the profile menu at the bottom of the sidebar and
-  choose **API keys → Create**. Copy the `tyk_…` key; it is shown only once. The key acts with your
+  choose **API keys → Create**. Copy the `erk_…` key; it is shown only once. The key acts with your
   role, and creating agents needs **editor** or above (see [Users, roles & sign-in](../running/users.md#personal-api-keys)).
 
 ## Print your setup commands
@@ -5271,9 +5298,9 @@ Replace `<your Ertir API key>` with your key.
 ## Claude Code
 
 ```bash
-claude mcp add theygent --scope user \
-  -e 'THEYGENT_API_KEY=tyk_…your key' \
-  -- uv run --project /path/to/Ertir --package theygent-mcp theygent-mcp
+claude mcp add ertir --scope user \
+  -e 'ERTIR_API_KEY=erk_…your key' \
+  -- uv run --project /path/to/Ertir --package ertir-mcp ertir-mcp
 ```
 
 `--scope user` makes Ertir available in every project. Leave it out to add it only to the
@@ -5287,19 +5314,19 @@ MCP tool timeout, for example `export MCP_TOOL_TIMEOUT=600000` (milliseconds) be
 ## Codex
 
 ```bash
-codex mcp add theygent --env 'THEYGENT_API_KEY=tyk_…your key' \
-  -- uv run --project /path/to/Ertir --package theygent-mcp theygent-mcp
+codex mcp add ertir --env 'ERTIR_API_KEY=erk_…your key' \
+  -- uv run --project /path/to/Ertir --package ertir-mcp ertir-mcp
 ```
 
 Codex stops a tool call after 60 seconds by default, which is too short for agent runs on a
 local model. Give it room in `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.theygent]
+[mcp_servers.ertir]
 command = "uv"
-args = ["run", "--project", "/path/to/Ertir", "--package", "theygent-mcp", "theygent-mcp"]
+args = ["run", "--project", "/path/to/Ertir", "--package", "ertir-mcp", "ertir-mcp"]
 tool_timeout_sec = 600
-env = { THEYGENT_API_KEY = "tyk_…your key" }
+env = { ERTIR_API_KEY = "erk_…your key" }
 ```
 
 ## OpenCode
@@ -5310,17 +5337,17 @@ Add Ertir to `opencode.json`, either in the project or in `~/.config/opencode/op
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "theygent": {
+    "ertir": {
       "type": "local",
-      "command": ["uv", "run", "--project", "/path/to/Ertir", "--package", "theygent-mcp", "theygent-mcp"],
+      "command": ["uv", "run", "--project", "/path/to/Ertir", "--package", "ertir-mcp", "ertir-mcp"],
       "enabled": true,
-      "environment": { "THEYGENT_API_KEY": "tyk_…your key" }
+      "environment": { "ERTIR_API_KEY": "erk_…your key" }
     }
   }
 }
 ```
 
-Check it with `opencode mcp list`. It should show `theygent` as connected.
+Check it with `opencode mcp list`. It should show `ertir` as connected.
 
 ## Other MCP clients
 
@@ -5328,8 +5355,8 @@ Any client that can launch a stdio MCP server works with the same command and en
 For a client that only speaks HTTP, serve streamable HTTP instead:
 
 ```bash
-THEYGENT_API_KEY='tyk_…your key' \
-  uv run --package theygent-mcp theygent-mcp --http --port 8083
+ERTIR_API_KEY='erk_…your key' \
+  uv run --package ertir-mcp ertir-mcp --http --port 8083
 ```
 
 Then point the client at `http://127.0.0.1:8083/mcp`. The HTTP mode binds to `127.0.0.1` by
@@ -5342,11 +5369,11 @@ The MCP server reads its settings from the environment the coding tool starts it
 
 | Variable | Default | What it does |
 |---|---|---|
-| `THEYGENT_API_KEY` | — | Your personal API key. Required by every agent, run, sample and retrieval tool. The model tools work without it. |
-| `THEYGENT_CONTROL_PLANE_URL` | `http://127.0.0.1:8080` | Where the control plane is. |
-| `THEYGENT_INFERENCE_PLANE_URL` | `http://127.0.0.1:8081/v1` | The inference plane's OpenAI-compatible root, ending in `/v1`. |
-| `THEYGENT_MCP_DEFAULT_MODEL` | first chat model | The model `ask_model` uses when the coding agent doesn't name one. |
-| `THEYGENT_MCP_RUN_TIMEOUT_S` | `600` | How long agent runs and model calls may take, in seconds. |
+| `ERTIR_API_KEY` | — | Your personal API key. Required by every agent, run, sample and retrieval tool. The model tools work without it. |
+| `ERTIR_CONTROL_PLANE_URL` | `http://127.0.0.1:8080` | Where the control plane is. |
+| `ERTIR_INFERENCE_PLANE_URL` | `http://127.0.0.1:8081/v1` | The inference plane's OpenAI-compatible root, ending in `/v1`. |
+| `ERTIR_MCP_DEFAULT_MODEL` | first chat model | The model `ask_model` uses when the coding agent doesn't name one. |
+| `ERTIR_MCP_RUN_TIMEOUT_S` | `600` | How long agent runs and model calls may take, in seconds. |
 
 Pass extra variables the same way as the key: `-e` for Claude Code, `--env` for Codex, or
 `environment` for OpenCode.
@@ -5474,12 +5501,12 @@ Every tool error says what to do next:
 
 | Message says | Fix |
 |---|---|
-| `THEYGENT_API_KEY is not set` | Add your key to the server's environment, then restart the coding tool. |
+| `ERTIR_API_KEY is not set` | Add your key to the server's environment, then restart the coding tool. |
 | `rejected the API key (401)` | The key was revoked or mistyped. Create a new one under **API keys**. |
 | `refused this action (403)` | Your role can't do this. Publishing agents needs **editor** or above. |
 | `is not reachable at …` | Ertir isn't running, or isn't at that address. Start it with `make up`, or set the plane URL variables. |
 | `No chat model is registered` | Install a model from **Registries → Add model**. |
-| `did not answer in time` | A run took longer than `THEYGENT_MCP_RUN_TIMEOUT_S`. Raise it, and the coding tool's own tool timeout. |
+| `did not answer in time` | A run took longer than `ERTIR_MCP_RUN_TIMEOUT_S`. Raise it, and the coding tool's own tool timeout. |
 
 Errors from Ertir itself pass through with their code, for example `agent_exists` when
 publishing an id that is taken (use `publish_agent_version`), or `unsupported_document` for a
@@ -5645,7 +5672,7 @@ Durability is **off by default**. There are two ways to enable it, and they are 
     Set the environment variable in your `.env` and restart:
 
     ```bash
-    THEYGENT_DURABLE=1
+    ERTIR_DURABLE=1
     ```
 
     (`true`, `yes`, and `on` also work, case-insensitively.) The control plane then runs the durable runtime **in-process** — there is no separate program to launch. This is the right choice for desktop and single-machine use.
@@ -5655,7 +5682,7 @@ Durability is **off by default**. There are two ways to enable it, and they are 
     Run the standalone **durable worker** as its own process, pointed at the same Postgres:
 
     ```bash
-    uv run --package theygent-worker theygent-worker
+    uv run --package ertir-worker ertir-worker
     ```
 
     The worker is **not** started by `make up` — you start it yourself. It is the right choice when you want unattended runs to keep going independently of the API process, or to scale that work across machines.
@@ -5674,7 +5701,7 @@ When it starts, the standalone worker:
 3. Reconciles [cron schedules](triggers.md) to the enabled schedule triggers.
 4. Blocks, consuming the durable work queue and recovering any workflows a crash left pending.
 
-It reads `DATABASE_URL` (required) and `THEYGENT_INFERENCE_PLANE_URL` (default `http://127.0.0.1:8081/v1`) — the same variables the control plane uses. See [Environment variables](../reference/environment.md).
+It reads `DATABASE_URL` (required) and `ERTIR_INFERENCE_PLANE_URL` (default `http://127.0.0.1:8081/v1`) — the same variables the control plane uses. See [Environment variables](../reference/environment.md).
 
 ## Running an agent durably
 
@@ -5685,7 +5712,7 @@ Open a published agent's **Run** modal from the [Agents page](../building/saving
 - Its main segment runs the agent normally (streaming).
 - Its caret menu offers **Run durably** — *"checkpoints each step so it resumes after a crash (no token streaming)."*
 
-A durable run is enqueued and then polled — it does not stream tokens; you watch its progress in the trace waterfall and read the persisted output when it finishes. If the server isn't in durable mode, you get an amber note: *"The control-plane isn't running in durable mode — start it with `THEYGENT_DURABLE=1` to run durably."*
+A durable run is enqueued and then polled — it does not stream tokens; you watch its progress in the trace waterfall and read the persisted output when it finishes. If the server isn't in durable mode, you get an amber note: *"The control-plane isn't running in durable mode — start it with `ERTIR_DURABLE=1` to run durably."*
 
 ### Over the API
 
@@ -5714,7 +5741,7 @@ A few behaviours worth knowing:
 - [Human-in-the-loop](human-in-the-loop.md) — the human approval flow, which requires durable mode.
 - [Subgraph, loop & map nodes](../building/nodes/orchestration.md) — the other durable-only node types.
 - [Triggers & webhooks](triggers.md) — unattended fires become crash-resumable in durable mode.
-- [Environment variables](../reference/environment.md) — `THEYGENT_DURABLE` and the worker's variables.
+- [Environment variables](../reference/environment.md) — `ERTIR_DURABLE` and the worker's variables.
 
 ---
 
@@ -5853,15 +5880,15 @@ All examples target the control plane at `http://localhost:8080`. Managing trigg
 
 The simplest unattended entry point: a single endpoint, `POST /agents/{id}/invoke`, gated by a bearer token. Nothing to register — it accepts two kinds of credential:
 
-- **A personal API key** (`tyk_…`) — the recommended, per-user way; mint one from your profile menu. See [API keys](users.md#personal-api-keys).
-- **The shared `THEYGENT_INVOKE_TOKEN`** — one per-deploy secret set in the control plane's environment (see [Environment variables](../reference/environment.md)):
+- **A personal API key** (`erk_…`) — the recommended, per-user way; mint one from your profile menu. See [API keys](users.md#personal-api-keys).
+- **The shared `ERTIR_INVOKE_TOKEN`** — one per-deploy secret set in the control plane's environment (see [Environment variables](../reference/environment.md)):
 
 ```bash
-THEYGENT_INVOKE_TOKEN=a-long-random-secret
+ERTIR_INVOKE_TOKEN=a-long-random-secret
 ```
 
 !!! warning "Deny by default"
-    With `THEYGENT_INVOKE_TOKEN` **unset** and no API key presented, the invoke endpoint is **closed** — every call returns `401`. This is deliberate: an open unattended surface is never the default. Interactive sign-in tokens (`tys_…`) deliberately do not open it either.
+    With `ERTIR_INVOKE_TOKEN` **unset** and no API key presented, the invoke endpoint is **closed** — every call returns `401`. This is deliberate: an open unattended surface is never the default. Interactive sign-in tokens (`ers_…`) deliberately do not open it either.
 
 **Call it** with either credential in the `Authorization` header:
 
@@ -5903,7 +5930,7 @@ This returns `201` with the trigger, including its **id** (which you need for th
 
 ### 2. Sign and send the payload
 
-The caller POSTs the raw JSON payload to `POST /hooks/{trigger_id}` with header **`X-TheYgent-Signature`** set to the **HMAC-SHA256** of the **raw request body**, keyed by the `config.secret`. Both `sha256=<hex>` (a common convention) and a bare `<hex>` digest are accepted, and the comparison is constant-time.
+The caller POSTs the raw JSON payload to `POST /hooks/{trigger_id}` with header **`X-Ertir-Signature`** set to the **HMAC-SHA256** of the **raw request body**, keyed by the `config.secret`. Both `sha256=<hex>` (a common convention) and a bare `<hex>` digest are accepted, and the comparison is constant-time.
 
 ```bash
 SECRET='shared-signing-secret'
@@ -5912,7 +5939,7 @@ SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$SECRET" | sed 's/^.* //
 
 curl -X POST http://localhost:8080/hooks/TRIGGER_ID \
   -H "Content-Type: application/json" \
-  -H "X-TheYgent-Signature: sha256=$SIG" \
+  -H "X-Ertir-Signature: sha256=$SIG" \
   -d "$BODY"
 ```
 
@@ -6013,7 +6040,7 @@ curl -X PATCH http://localhost:8080/triggers/TRIGGER_ID \
 - [Referencing inputs](../building/input-references.md) — how a webhook payload maps into the graph.
 - [Runs](index.md) — every fire produces a run you can inspect.
 - [Users, roles & sign-in](users.md) — API keys, the per-user credential for the invoke endpoint.
-- [Environment variables](../reference/environment.md) — `THEYGENT_INVOKE_TOKEN` and the rest.
+- [Environment variables](../reference/environment.md) — `ERTIR_INVOKE_TOKEN` and the rest.
 
 ---
 
@@ -6039,7 +6066,7 @@ curl -X POST http://localhost:8080/auth/setup \
   -d '{"username": "ada", "password": "correct-horse-battery", "display_name": "Ada"}'
 ```
 
-It returns `201` with `{"token": "tys_…", "user": {…}}` — you are already signed in. Once **any** account exists, setup is permanently closed: further calls return `409 setup_already_complete`.
+It returns `201` with `{"token": "ers_…", "user": {…}}` — you are already signed in. Once **any** account exists, setup is permanently closed: further calls return `409 setup_already_complete`.
 
 ## Signing in
 
@@ -6048,7 +6075,7 @@ Local accounts sign in with a username and password:
 - **Usernames are lowercase handles** — letters and digits, with `.` `_` `-` allowed after the first character. Sign-in is case-insensitive (`Ada` and `ada` are the same account); the display name is free text.
 - **Passwords are at least 8 characters** and are stored only as a memory-hard hash — never recoverable, by anyone.
 
-`POST /auth/login` returns `{token, user}`. The token is an opaque `tys_…` bearer that you present on every subsequent call as `Authorization: Bearer tys_…`; the server stores only its hash. A wrong password and an unknown username get one indistinguishable answer — `401 invalid_credentials` — while a disabled account is its own honest `403 account_disabled`.
+`POST /auth/login` returns `{token, user}`. The token is an opaque `ers_…` bearer that you present on every subsequent call as `Authorization: Bearer ers_…`; the server stores only its hash. A wrong password and an unknown username get one indistinguishable answer — `401 invalid_credentials` — while a disabled account is its own honest `403 account_disabled`.
 
 !!! note "Session lifetime"
     A sign-in lasts **168 hours (7 days)** by default. Admins change this with the `auth.session_ttl_hours` platform setting on the Settings page; the new value applies to sessions minted after the change — existing sessions keep the expiry they were issued with. **Sign out** (in the profile menu) revokes the presented session immediately.
@@ -6099,12 +6126,12 @@ An API key is a long-lived programmatic bearer — the recommended way for **you
 
 ```bash
 curl -X POST http://localhost:8080/auth/api-keys \
-  -H "Authorization: Bearer tys_your-session-token" \
+  -H "Authorization: Bearer ers_your-session-token" \
   -H "Content-Type: application/json" \
   -d '{"name": "deploy-script"}'
 ```
 
-The `201` response contains the raw `tyk_…` token **exactly once** — it is stored hashed and can never be shown again. Afterwards, only the key's first characters identify it in the list.
+The `201` response contains the raw `erk_…` token **exactly once** — it is stored hashed and can never be shown again. Afterwards, only the key's first characters identify it in the list.
 
 The rules that keep keys safe:
 
@@ -6115,20 +6142,20 @@ A key opens **both** the regular API surface and the unattended invoke endpoint.
 
 ```bash
 curl http://localhost:8080/agents \
-  -H "Authorization: Bearer tyk_your-api-key"
+  -H "Authorization: Bearer erk_your-api-key"
 ```
 
 Calling a published agent's [unattended invoke endpoint](triggers.md#token-invoke):
 
 ```bash
 curl -X POST http://localhost:8080/agents/agent.my-agent/invoke \
-  -H "Authorization: Bearer tyk_your-api-key" \
+  -H "Authorization: Bearer erk_your-api-key" \
   -H "Content-Type: application/json" \
   -d '{"input": "summarize today'\''s incidents"}'
 ```
 
 !!! note "What opens `/invoke`"
-    `POST /agents/{id}/invoke` accepts an API key **or** the per-deploy `THEYGENT_INVOKE_TOKEN` (see [Triggers](triggers.md#token-invoke)). Interactive `tys_…` session tokens deliberately do **not** open it — it is the unattended surface. With neither credential configured nor any key presented, the endpoint stays closed (`401`).
+    `POST /agents/{id}/invoke` accepts an API key **or** the per-deploy `ERTIR_INVOKE_TOKEN` (see [Triggers](triggers.md#token-invoke)). Interactive `ers_…` session tokens deliberately do **not** open it — it is the unattended surface. With neither credential configured nor any key presented, the endpoint stays closed (`401`).
 
 ## Single sign-on
 
@@ -6142,7 +6169,7 @@ A provider comes in two shapes:
 Common to both: `client_id`, a **client secret** (write-only — encrypted at rest, never echoed back; sending a new one rotates it in place), `scopes` (default `openid profile email`), and the provisioning policy below.
 
 !!! warning "Set a persistent secret key first"
-    The client secret is encrypted with `THEYGENT_SECRET_KEY`. If that variable is unset, the control plane falls back to an **ephemeral key that does not survive a restart** — so after the next restart the stored secret can no longer be decrypted and sign-in fails until you re-enter it. Set a stable [`THEYGENT_SECRET_KEY`](../reference/environment.md) *before* configuring a provider (generate one with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`).
+    The client secret is encrypted with `ERTIR_SECRET_KEY`. If that variable is unset, the control plane falls back to an **ephemeral key that does not survive a restart** — so after the next restart the stored secret can no longer be decrypted and sign-in fails until you re-enter it. Set a stable [`ERTIR_SECRET_KEY`](../reference/environment.md) *before* configuring a provider (generate one with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`).
 
 ### The redirect URL
 
@@ -6152,7 +6179,7 @@ When you register the app with your provider, the redirect / callback URL to ent
 http://localhost:8080/auth/oidc/callback
 ```
 
-— that is, `{control-plane}/auth/oidc/callback`. If your control plane is reached at a different address (a reverse proxy, a non-default bind), change it with the `auth.oidc_redirect_url` platform setting or pin it with the `THEYGENT_OIDC_REDIRECT_URL` [environment variable](../reference/environment.md).
+— that is, `{control-plane}/auth/oidc/callback`. If your control plane is reached at a different address (a reverse proxy, a non-default bind), change it with the `auth.oidc_redirect_url` platform setting or pin it with the `ERTIR_OIDC_REDIRECT_URL` [environment variable](../reference/environment.md).
 
 ### Worked example: an OIDC provider (Google-style)
 
@@ -6161,7 +6188,7 @@ http://localhost:8080/auth/oidc/callback
 
 ```bash
 curl -X POST http://localhost:8080/auth/providers \
-  -H "Authorization: Bearer tys_your-admin-session" \
+  -H "Authorization: Bearer ers_your-admin-session" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Google",
@@ -6212,7 +6239,7 @@ Deleting a provider removes the sign-in button and its stored secret; accounts c
 ## Related pages
 
 - [Triggers & webhooks](triggers.md) — the unattended entry points API keys open.
-- [Environment variables](../reference/environment.md) — `THEYGENT_OIDC_REDIRECT_URL`, `THEYGENT_INVOKE_TOKEN`.
+- [Environment variables](../reference/environment.md) — `ERTIR_OIDC_REDIRECT_URL`, `ERTIR_INVOKE_TOKEN`.
 - [Import & export](../import-export/index.md) — admin-only, like everything that moves the whole install.
 - [Runs & sessions](../concepts/runs-and-sessions.md) — the history that outlives accounts.
 
@@ -6308,8 +6335,8 @@ There are three ordered levels:
 
 The effective level for a run is the **minimum** of three things: a deployment ceiling, a topology default (used when an agent has set no policy of its own), and any per-agent policy.
 
-- **The deployment ceiling** is the environment variable `THEYGENT_IO_CAPTURE` (`off`, `metadata`, or `full`). It defaults to **`full`** — the sensible default for a local daily driver — and no agent can capture above it.
-- **The topology default** is `THEYGENT_TOPOLOGY` (`local` or `hosted`), default `local`. A `local` topology defaults to `full`; a `hosted` topology defaults to `metadata`, so raw payloads never land in a hosted database by default (an agent can still opt back up to `full`, capped by the ceiling).
+- **The deployment ceiling** is the environment variable `ERTIR_IO_CAPTURE` (`off`, `metadata`, or `full`). It defaults to **`full`** — the sensible default for a local daily driver — and no agent can capture above it.
+- **The topology default** is `ERTIR_TOPOLOGY` (`local` or `hosted`), default `local`. A `local` topology defaults to `full`; a `hosted` topology defaults to `metadata`, so raw payloads never land in a hosted database by default (an agent can still opt back up to `full`, capped by the ceiling).
 
 So out of the box, on a local install, full input/output capture is on and the inspector shows everything.
 
@@ -6361,7 +6388,7 @@ run, its timing and its spans stay. Only the inputs and outputs go.
 
 ### The size cap
 
-Individual payloads are capped so a single huge value can't bloat the store. The cap is `THEYGENT_IO_CAPTURE_MAX_BYTES`, default `262144` (256 KiB). An over-cap value is not dropped — it is stored as a preview plus its true byte size, and the inspector shows an amber note: "Payload truncated to the capture cap (the byte counts are the true sizes)."
+Individual payloads are capped so a single huge value can't bloat the store. The cap is `ERTIR_IO_CAPTURE_MAX_BYTES`, default `262144` (256 KiB). An over-cap value is not dropped — it is stored as a preview plus its true byte size, and the inspector shows an amber note: "Payload truncated to the capture cap (the byte counts are the true sizes)."
 
 ## Token usage on model spans
 
@@ -6398,8 +6425,8 @@ With the endpoint unset, export is off. When it is set, spans are pushed over OT
 What crosses, and what does not:
 
 - **Only span scalars are exported** — timing, status, model id, token usage, byte sizes, worker attribution. The captured input/output **payloads never leave the machine** via OTLP; they stay in the local store.
-- Exported spans carry `service.name = theygent-control-plane` plus `theygent.run_id`, `theygent.node_id`, `theygent.status`, `theygent.executor_id`, and `theygent.worker_host`. The ids are deterministic, so the exported trace nests exactly like the in-app waterfall — including when a durable run resumes on a different worker after a crash.
-- To scrub an attribute on the exported copy, list its names in `THEYGENT_OTEL_REDACT_ATTRS` (comma-separated). Those values are replaced with `[redacted]` on the way out while the local span keeps them intact.
+- Exported spans carry `service.name = ertir-control-plane` plus `ertir.run_id`, `ertir.node_id`, `ertir.status`, `ertir.executor_id`, and `ertir.worker_host`. The ids are deterministic, so the exported trace nests exactly like the in-app waterfall — including when a durable run resumes on a different worker after a crash.
+- To scrub an attribute on the exported copy, list its names in `ERTIR_OTEL_REDACT_ATTRS` (comma-separated). Those values are replaced with `[redacted]` on the way out while the local span keeps them intact.
 
 ## When the trace is empty
 
@@ -6411,7 +6438,7 @@ If observability is off or a run recorded no spans, the waterfall shows a plain 
 - [The Bench](bench.md) — where you compare runs and read token usage and cost.
 - [Runs and sessions](../concepts/runs-and-sessions.md) — the run lifecycle and where output comes from.
 - [Rate limit & quota nodes](../building/nodes/ratelimit-quota.md) — the quota gate that meters the same token usage.
-- [Environment variables](../reference/environment.md) — the full list of `THEYGENT_*` and OTLP settings.
+- [Environment variables](../reference/environment.md) — the full list of `ERTIR_*` and OTLP settings.
 
 ---
 
@@ -6493,7 +6520,7 @@ The **Run** control is a split button:
 Agents that contain `human`, `subgraph`, `loop`, or `map` nodes are **durable-only** — they can run only on the durable runtime, so the modal shows a single **Run durably** button for them.
 
 !!! warning "Durable mode must be enabled"
-    If the control plane isn't running in durable mode, a durable run returns a `durable_required` error and the modal shows: "The control-plane isn't running in durable mode — start it with `THEYGENT_DURABLE=1` to run durably." See [durable runs](durable.md).
+    If the control plane isn't running in durable mode, a durable run returns a `durable_required` error and the modal shows: "The control-plane isn't running in durable mode — start it with `ERTIR_DURABLE=1` to run durably." See [durable runs](durable.md).
 
 ### Reading an agent bench result
 
@@ -6567,7 +6594,7 @@ The Export card offers seven sections; each maps to a slice of your install:
 
 1. Open **Settings** from the sidebar and switch to the **Import / Export** tab.
 2. In the **Export** card, tick the sections you want — **All** is pre-selected. Ticking **Traces** pulls **Runs** along automatically (and unticking Runs drops Traces).
-3. Click **Export**. Your browser downloads one file, named like `theygent-export-2026-07-18.zip`.
+3. Click **Export**. Your browser downloads one file, named like `ertir-export-2026-07-18.zip`.
 
 If an artifact referenced by a trace no longer exists on disk, the export skips it and tells you in a toast — the zip still completes.
 
@@ -6591,7 +6618,7 @@ curl http://localhost:8081/admin/export -o models.json
 
 ## Importing
 
-1. In the **Import** card, click **Choose file…** and pick a theygent export zip — or a single exported agent `.json`.
+1. In the **Import** card, click **Choose file…** and pick a Ertir export zip — or a single exported agent `.json`.
 2. Read the **preview**: per-section counts plus prominent warnings — how many models will download weights from Hugging Face, how many connections will need credentials re-entered or re-authorized, which MCP servers need env values, which RAG sources need re-crawling or re-uploading, and the credential **names** the source inference plane had (values never travel — re-enter them on the target). **Nothing is written at this point.**
 3. Click **Import…** and confirm in the dialog.
 4. The report shows what was created, what was skipped, and every warning. Any model weight downloads the import kicked off appear as progress cards in the notification center (bottom-right), exactly like a catalog install.
@@ -6661,7 +6688,7 @@ The interface uses these same endpoints, so anything you can do in the UI you ca
     Control-plane **request bodies and stored run/session records use `snake_case`** (`session_id`, `content_hash`). The immediate run **result** envelope and streaming (SSE) frames use `camelCase` (`runId`). The **inference plane** (`/v1/*` and `/admin/*`) is `camelCase` throughout. The graph document (`ir`) is always `camelCase`. Keep them straight when you assemble a body.
 
 !!! warning "Authentication"
-    Every control-plane endpoint below requires a bearer token — `Authorization: Bearer <token>` — where the token is either your interactive session or, for scripts and your own frontends, an **API key** minted from your profile. Endpoints are gated by role (viewer / editor / admin); see [Users, roles & sign-in](../running/users.md). Three surfaces differ: `/healthz` + `/readyz` are open, webhook delivery `POST /hooks/{id}` carries an HMAC signature instead, and `POST /agents/{id}/invoke` accepts an API key or the shared [`THEYGENT_INVOKE_TOKEN`](environment.md). The inference plane is a separate, locally-trusted service — still do not expose either plane to an untrusted network.
+    Every control-plane endpoint below requires a bearer token — `Authorization: Bearer <token>` — where the token is either your interactive session or, for scripts and your own frontends, an **API key** minted from your profile. Endpoints are gated by role (viewer / editor / admin); see [Users, roles & sign-in](../running/users.md). Three surfaces differ: `/healthz` + `/readyz` are open, webhook delivery `POST /hooks/{id}` carries an HMAC signature instead, and `POST /agents/{id}/invoke` accepts an API key or the shared [`ERTIR_INVOKE_TOKEN`](environment.md). The inference plane is a separate, locally-trusted service — still do not expose either plane to an untrusted network.
 
 ---
 
@@ -6784,7 +6811,7 @@ A trigger deploys a published, pinned agent behind an unattended entry point. Se
 | POST | `/triggers` | Create a trigger. Body `{agent_id, kind, version?|content_hash?, config, enabled?}`. Pin exactly one of `version`/`content_hash`. |
 | GET | `/triggers` | List triggers (webhook secrets redacted to `"***"`). |
 | GET / PATCH / DELETE | `/triggers/{id}` | Read / update (`enabled`, `config` only — kind and pin are immutable) / delete a trigger. |
-| POST | `/hooks/{id}` | Fire a `webhook` trigger. The raw JSON body is the run input; requires the `X-TheYgent-Signature` header. Returns `202`. |
+| POST | `/hooks/{id}` | Fire a `webhook` trigger. The raw JSON body is the run input; requires the `X-Ertir-Signature` header. Returns `202`. |
 
 Trigger `config` keys: `schedule` needs `config.cron` (a valid cron expression) and takes optional `config.input`; `webhook` needs `config.secret` (the inbound signing secret).
 
@@ -6794,7 +6821,7 @@ Trigger `config` keys: `schedule` needs `config.cron` (a valid cron expression) 
 BODY='{"question":"Where is my order?"}'
 SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "YOUR_WEBHOOK_SECRET" | awk '{print $2}')
 curl -X POST http://localhost:8080/hooks/TRIGGER_ID \
-  -H "X-TheYgent-Signature: sha256=$SIG" \
+  -H "X-Ertir-Signature: sha256=$SIG" \
   -H 'Content-Type: application/json' \
   -d "$BODY"
 ```
@@ -6898,7 +6925,7 @@ Browse MCP registries and install published servers. Bodies and responses on thi
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/admin/mcp/registries` | The browsable registries: the two built-ins plus any from [`THEYGENT_MCP_REGISTRIES`](environment.md). |
+| GET | `/admin/mcp/registries` | The browsable registries: the two built-ins plus any from [`ERTIR_MCP_REGISTRIES`](environment.md). |
 | GET | `/admin/mcp/catalog` | One page of a registry's servers (`registry`, `search`, `limit` 1–100, `cursor`); entries carry installed-state stamps. A registry that can't be reached → `502 mcp_registry_error`. |
 | GET | `/admin/mcp/catalog/entry` | One server (`registry`, `name`, `version` default `latest`) with its install candidates and their declared inputs. |
 | POST | `/admin/mcp/catalog/install` | Install a candidate as an `mcp_server` connection. Body `{registry, name, version?, candidateId, connectionName, values, useOauth?}`. Secret-flagged values go to the encrypted store server-side. Returns `201` with the connection. |
@@ -7001,7 +7028,7 @@ curl http://localhost:8081/readyz
 
 ## Related pages
 
-- [Environment variables](environment.md) — the `THEYGENT_*` knobs these services read.
+- [Environment variables](environment.md) — the `ERTIR_*` knobs these services read.
 - [Troubleshooting](troubleshooting.md) — what the error codes mean and how to fix them.
 - [Glossary](glossary.md) — terms used above (logical id, binding, run, trigger, artifact).
 
@@ -7020,28 +7047,28 @@ Every setting Ertir reads from the environment. You configure these in the `.env
 
 | Variable | Default | Effect |
 |---|---|---|
-| `DATABASE_URL` | *(required)* | The Postgres connection string for the control plane and worker. Must be an async DSN: `postgresql+asyncpg://user:pass@host:5432/dbname`. The example value is `postgresql+asyncpg://theygent:theygent@localhost:5432/theygent`. Missing or unreachable → the control plane fails readiness and migrations refuse to run. |
+| `DATABASE_URL` | *(required)* | The Postgres connection string for the control plane and worker. Must be an async DSN: `postgresql+asyncpg://user:pass@host:5432/dbname`. The example value is `postgresql+asyncpg://ertir:ertir@localhost:5432/ertir`. Missing or unreachable → the control plane fails readiness and migrations refuse to run. |
 
 ## Connecting the planes
 
 | Variable | Default | Effect |
 |---|---|---|
-| `THEYGENT_INFERENCE_PLANE_URL` | `http://127.0.0.1:8081/v1` | Where the control plane reaches the inference data plane. **Must include the `/v1` suffix.** Point this at a remote inference host to run models on another machine. |
-| `THEYGENT_CONTROL_PLANE_HOST` | `127.0.0.1` | Address the control plane listens on. |
-| `THEYGENT_CONTROL_PLANE_PORT` | `8080` | Port the control plane listens on. |
-| `THEYGENT_INFERENCE_PLANE_HOST` | `127.0.0.1` | Address the inference plane listens on. |
-| `THEYGENT_INFERENCE_PLANE_PORT` | `8081` | Port the inference plane listens on. |
-| `THEYGENT_CORS_ORIGINS` | `localhost` / `127.0.0.1` on `:5173` and `:5174` when unset | Comma-separated list of browser origins allowed to call both planes. The shipped `.env.example` sets it to `http://localhost:5174`. An empty string disables CORS. Add your interface origin here if you serve it from a non-default port. |
+| `ERTIR_INFERENCE_PLANE_URL` | `http://127.0.0.1:8081/v1` | Where the control plane reaches the inference data plane. **Must include the `/v1` suffix.** Point this at a remote inference host to run models on another machine. |
+| `ERTIR_CONTROL_PLANE_HOST` | `127.0.0.1` | Address the control plane listens on. |
+| `ERTIR_CONTROL_PLANE_PORT` | `8080` | Port the control plane listens on. |
+| `ERTIR_INFERENCE_PLANE_HOST` | `127.0.0.1` | Address the inference plane listens on. |
+| `ERTIR_INFERENCE_PLANE_PORT` | `8081` | Port the inference plane listens on. |
+| `ERTIR_CORS_ORIGINS` | `localhost` / `127.0.0.1` on `:5173` and `:5174` when unset | Comma-separated list of browser origins allowed to call both planes. The shipped `.env.example` sets it to `http://localhost:5174`. An empty string disables CORS. Add your interface origin here if you serve it from a non-default port. |
 
 ## Control-plane behavior
 
 | Variable | Default | Effect |
 |---|---|---|
-| `THEYGENT_DURABLE` | off | Set to `1` (also `true`/`yes`/`on`) to run the durable runtime in-process, enabling crash-resumable runs and the `human`/`subgraph`/`loop`/`map` node types. Interactive runs are unchanged either way. See [Durable runs](../running/durable.md). |
-| `THEYGENT_INVOKE_TOKEN` | unset | A shared per-deploy bearer token for `POST /agents/{id}/invoke`. Personal [API keys](../running/users.md#personal-api-keys) (`tyk_…`) also open that endpoint, so this variable is optional; **with it unset and no API key presented, the endpoint is closed and every call returns 401.** |
-| `THEYGENT_OIDC_REDIRECT_URL` | `http://localhost:8080/auth/oidc/callback` | Pins the `auth.oidc_redirect_url` platform setting — the redirect URL [sign-in providers](../running/users.md#single-sign-on) send the browser back to, and the exact URL you register with each provider. Change it when the control plane sits behind a reverse proxy or a non-default bind. |
-| `THEYGENT_SECRET_KEY` | unset → ephemeral dev key | Fernet key(s) encrypting the connection secret store. **Unset means an in-memory key: stored secrets do not survive a restart** (you'll see a loud warning). Generate a real key and set it to persist secrets; supply a comma-separated list to rotate (the first encrypts, all decrypt). |
-| `THEYGENT_ARTIFACT_DIR` | `<system tmp>/theygent-artifacts` | Where generated audio/image artifacts are stored on local disk. |
+| `ERTIR_DURABLE` | off | Set to `1` (also `true`/`yes`/`on`) to run the durable runtime in-process, enabling crash-resumable runs and the `human`/`subgraph`/`loop`/`map` node types. Interactive runs are unchanged either way. See [Durable runs](../running/durable.md). |
+| `ERTIR_INVOKE_TOKEN` | unset | A shared per-deploy bearer token for `POST /agents/{id}/invoke`. Personal [API keys](../running/users.md#personal-api-keys) (`erk_…`) also open that endpoint, so this variable is optional; **with it unset and no API key presented, the endpoint is closed and every call returns 401.** |
+| `ERTIR_OIDC_REDIRECT_URL` | `http://localhost:8080/auth/oidc/callback` | Pins the `auth.oidc_redirect_url` platform setting — the redirect URL [sign-in providers](../running/users.md#single-sign-on) send the browser back to, and the exact URL you register with each provider. Change it when the control plane sits behind a reverse proxy or a non-default bind. |
+| `ERTIR_SECRET_KEY` | unset → ephemeral dev key | Fernet key(s) encrypting the connection secret store. **Unset means an in-memory key: stored secrets do not survive a restart** (you'll see a loud warning). Generate a real key and set it to persist secrets; supply a comma-separated list to rotate (the first encrypts, all decrypt). |
+| `ERTIR_ARTIFACT_DIR` | `<system tmp>/ertir-artifacts` | Where generated audio/image artifacts are stored on local disk. |
 | `DBOS_SYSTEM_DATABASE_URL` | your `DATABASE_URL` | Optional override to put durable-runtime checkpoints on a different Postgres. State is confined to a separate `dbos` schema. |
 
 ## Observability
@@ -7050,19 +7077,19 @@ See [Observability](../running/observability.md) for how these interact.
 
 | Variable | Default | Effect |
 |---|---|---|
-| `THEYGENT_IO_CAPTURE` | `full` | The ceiling for per-node input/output capture: `off`, `metadata` (byte sizes only), or `full` (payloads + sizes). This is a hard cap — no agent policy can capture above it. |
-| `THEYGENT_TOPOLOGY` | `local` | `local` defaults capture to `full`; `hosted` defaults it to `metadata` (raw payloads never land by default in a hosted database). An agent can still opt back up to the ceiling. |
-| `THEYGENT_IO_CAPTURE_MAX_BYTES` | `262144` (256 KiB) | Per-payload size cap. Larger values are stored truncated with the true byte count preserved, never silently dropped. |
+| `ERTIR_IO_CAPTURE` | `full` | The ceiling for per-node input/output capture: `off`, `metadata` (byte sizes only), or `full` (payloads + sizes). This is a hard cap — no agent policy can capture above it. |
+| `ERTIR_TOPOLOGY` | `local` | `local` defaults capture to `full`; `hosted` defaults it to `metadata` (raw payloads never land by default in a hosted database). An agent can still opt back up to the ceiling. |
+| `ERTIR_IO_CAPTURE_MAX_BYTES` | `262144` (256 KiB) | Per-payload size cap. Larger values are stored truncated with the true byte count preserved, never silently dropped. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | unset → export off | When set, span *scalars* (never payloads) are exported to this OTLP/HTTP endpoint in addition to the local waterfall. |
-| `THEYGENT_OTEL_REDACT_ATTRS` | unset | Comma-separated span-attribute names whose values are replaced with `[redacted]` on the exported copy (the local row keeps them). |
+| `ERTIR_OTEL_REDACT_ATTRS` | unset | Comma-separated span-attribute names whose values are replaced with `[redacted]` on the exported copy (the local row keeps them). |
 
 ## Inference plane
 
 | Variable | Default | Effect |
 |---|---|---|
-| `THEYGENT_MAX_RESIDENT` | `2` | How many model engines may be loaded in memory at once. When full, the least-important, least-recently-used engine is evicted to make room. Raise it if you have RAM to spare and switch models often. |
-| `THEYGENT_INFERENCE_PLANE_STATE_DIR` | `~/.theygent/inference` | Where the local model registry (`registry.json`) and credentials (`credentials.json`) live. |
-| `THEYGENT_INFERENCE_PLANE_MODEL_DIR` | `<state dir>/models` | Where catalog-installed model weights download. Point it at an external volume to keep large weights off your system disk. |
+| `ERTIR_MAX_RESIDENT` | `2` | How many model engines may be loaded in memory at once. When full, the least-important, least-recently-used engine is evicted to make room. Raise it if you have RAM to spare and switch models often. |
+| `ERTIR_INFERENCE_PLANE_STATE_DIR` | `~/.ertir/inference` | Where the local model registry (`registry.json`) and credentials (`credentials.json`) live. |
+| `ERTIR_INFERENCE_PLANE_MODEL_DIR` | `<state dir>/models` | Where catalog-installed model weights download. Point it at an external volume to keep large weights off your system disk. |
 
 ### Engine binary overrides
 
@@ -7070,23 +7097,23 @@ Each engine binary is resolved from `PATH` by default; set the matching variable
 
 | Variable | Engine binary |
 |---|---|
-| `THEYGENT_LLAMACPP_BIN` | `llama-server` (chat, embeddings, vision) |
-| `THEYGENT_WHISPERCPP_BIN` | `whisper-server` (speech-to-text) |
-| `THEYGENT_MLX_BIN` | `mlx_lm.server` (chat, Apple Silicon) |
-| `THEYGENT_MLX_PYTHON` | The Python that mlx-lm is installed in, for [expert streaming](../models/engines.md#moe-models-bigger-than-memory-expert-streaming). Found from `mlx_lm.server` when unset; set it if that fails. |
-| `THEYGENT_MLX_VLM_BIN` | `mlx_vlm.server` (vision, Apple Silicon) |
-| `THEYGENT_MLX_AUDIO_BIN` | `mlx_audio.server` (text-to-speech, Apple Silicon) |
-| `THEYGENT_SDCPP_BIN` | `sd-cli` (image generation) |
-| `THEYGENT_MFLUX_BIN` | `mflux-generate` (image generation, Apple Silicon) |
-| `THEYGENT_VLLM_BIN` | `vllm` (chat, CUDA hosts) |
+| `ERTIR_LLAMACPP_BIN` | `llama-server` (chat, embeddings, vision) |
+| `ERTIR_WHISPERCPP_BIN` | `whisper-server` (speech-to-text) |
+| `ERTIR_MLX_BIN` | `mlx_lm.server` (chat, Apple Silicon) |
+| `ERTIR_MLX_PYTHON` | The Python that mlx-lm is installed in, for [expert streaming](../models/engines.md#moe-models-bigger-than-memory-expert-streaming). Found from `mlx_lm.server` when unset; set it if that fails. |
+| `ERTIR_MLX_VLM_BIN` | `mlx_vlm.server` (vision, Apple Silicon) |
+| `ERTIR_MLX_AUDIO_BIN` | `mlx_audio.server` (text-to-speech, Apple Silicon) |
+| `ERTIR_SDCPP_BIN` | `sd-cli` (image generation) |
+| `ERTIR_MFLUX_BIN` | `mflux-generate` (image generation, Apple Silicon) |
+| `ERTIR_VLLM_BIN` | `vllm` (chat, CUDA hosts) |
 
 ## Worker (server topology only)
 
-The standalone [worker](../running/durable.md) reads `DATABASE_URL` (required) and `THEYGENT_INFERENCE_PLANE_URL`. For the inference URL it also accepts a legacy fallback name:
+The standalone [worker](../running/durable.md) reads `DATABASE_URL` (required) and `ERTIR_INFERENCE_PLANE_URL`. For the inference URL it also accepts a legacy fallback name:
 
 | Variable | Default | Effect |
 |---|---|---|
-| `THEYGENT_INFERENCE_PLANE_BASE_URL` | falls back to `THEYGENT_INFERENCE_PLANE_URL`, then `http://127.0.0.1:8081/v1` | Legacy alias the worker checks for the inference URL. Prefer `THEYGENT_INFERENCE_PLANE_URL`. |
+| `ERTIR_INFERENCE_PLANE_BASE_URL` | falls back to `ERTIR_INFERENCE_PLANE_URL`, then `http://127.0.0.1:8081/v1` | Legacy alias the worker checks for the inference URL. Prefer `ERTIR_INFERENCE_PLANE_URL`. |
 
 ## MCP server (coding agents)
 
@@ -7095,11 +7122,11 @@ environment the coding tool launches it with.
 
 | Variable | Default | Effect |
 |---|---|---|
-| `THEYGENT_API_KEY` | unset | A personal API key (`tyk_…`, from the profile menu → **API keys**). Required by the agent, run, sample and retrieval tools; the model tools work without it. |
-| `THEYGENT_CONTROL_PLANE_URL` | `http://127.0.0.1:8080` | The control plane the agent, run and retrieval tools call. |
-| `THEYGENT_INFERENCE_PLANE_URL` | `http://127.0.0.1:8081/v1` | The inference plane the model tools call directly. **Must include the `/v1` suffix.** |
-| `THEYGENT_MCP_DEFAULT_MODEL` | the first chat model | The logical model id `ask_model` uses when the coding agent names none. |
-| `THEYGENT_MCP_RUN_TIMEOUT_S` | `600` | Seconds an agent run or a model call may take before the tool reports a timeout. |
+| `ERTIR_API_KEY` | unset | A personal API key (`erk_…`, from the profile menu → **API keys**). Required by the agent, run, sample and retrieval tools; the model tools work without it. |
+| `ERTIR_CONTROL_PLANE_URL` | `http://127.0.0.1:8080` | The control plane the agent, run and retrieval tools call. |
+| `ERTIR_INFERENCE_PLANE_URL` | `http://127.0.0.1:8081/v1` | The inference plane the model tools call directly. **Must include the `/v1` suffix.** |
+| `ERTIR_MCP_DEFAULT_MODEL` | the first chat model | The logical model id `ask_model` uses when the coding agent names none. |
+| `ERTIR_MCP_RUN_TIMEOUT_S` | `600` | Seconds an agent run or a model call may take before the tool reports a timeout. |
 
 ## Interface (build-time)
 
@@ -7114,13 +7141,13 @@ The web app reads these at build time (Vite `VITE_*` variables). Change them onl
 
 | Variable | Default | Effect |
 |---|---|---|
-| `THEYGENT_MCP_CALL_TIMEOUT_S` | `120` | Timeout, in seconds, for a single MCP tool call before it errors. Raise it for slow tools. |
-| `THEYGENT_CRAWLER_MAX_CHARGE_USD` | *(unset)* | Caps the **Settings → Crawlers** spend ceiling: the most one crawler call may charge, in USD. The setting stays editable below this value. See [Crawler](../building/nodes/crawler.md#spend). |
-| `THEYGENT_MCP_REGISTRIES` | *(unset)* | Extra MCP hubs for the catalog browser: a JSON array of `{"id", "label", "url"}` objects. Any registry speaking the standard subregistry API works; a self-hosted one doubles as an allowlist for air-gapped setups. A malformed value is a loud error, never a silently dropped registry. See [MCP servers](../mcp/index.md). |
-| `THEYGENT_OAUTH_REDIRECT_URL` | `http://localhost:8080/mcp/oauth/callback` | Where an MCP OAuth sign-in redirects the browser back to. Change it only if the control plane is reached at a different address than the default. |
+| `ERTIR_MCP_CALL_TIMEOUT_S` | `120` | Timeout, in seconds, for a single MCP tool call before it errors. Raise it for slow tools. |
+| `ERTIR_CRAWLER_MAX_CHARGE_USD` | *(unset)* | Caps the **Settings → Crawlers** spend ceiling: the most one crawler call may charge, in USD. The setting stays editable below this value. See [Crawler](../building/nodes/crawler.md#spend). |
+| `ERTIR_MCP_REGISTRIES` | *(unset)* | Extra MCP hubs for the catalog browser: a JSON array of `{"id", "label", "url"}` objects. Any registry speaking the standard subregistry API works; a self-hosted one doubles as an allowlist for air-gapped setups. A malformed value is a loud error, never a silently dropped registry. See [MCP servers](../mcp/index.md). |
+| `ERTIR_OAUTH_REDIRECT_URL` | `http://localhost:8080/mcp/oauth/callback` | Where an MCP OAuth sign-in redirects the browser back to. Change it only if the control plane is reached at a different address than the default. |
 
 !!! note
-    A number of other `THEYGENT_*` names exist only to drive tests and integration harnesses — they are not end-user configuration and are omitted here. If a name is not on this page, treat it as internal.
+    A number of other `ERTIR_*` names exist only to drive tests and integration harnesses — they are not end-user configuration and are omitted here. If a name is not on this page, treat it as internal.
 
 ## Related pages
 
@@ -7160,13 +7187,13 @@ The default is about 4,000 tokens: a default retrieval (five 450-token chunks) r
 
 | Setting | Default | Environment | What it does |
 |---|---|---|---|
-| `telemetry.io_capture` | `full` | `THEYGENT_IO_CAPTURE` (cap) | The deployment-wide ceiling on node input/output capture: `off`, `metadata` or `full`. Each agent's own policy applies under it. |
-| `telemetry.io_capture_max_bytes` | `262144` | `THEYGENT_IO_CAPTURE_MAX_BYTES` (cap) | The size cap for one captured payload. A larger payload is stored truncated, with its true size. |
+| `telemetry.io_capture` | `full` | `ERTIR_IO_CAPTURE` (cap) | The deployment-wide ceiling on node input/output capture: `off`, `metadata` or `full`. Each agent's own policy applies under it. |
+| `telemetry.io_capture_max_bytes` | `262144` | `ERTIR_IO_CAPTURE_MAX_BYTES` (cap) | The size cap for one captured payload. A larger payload is stored truncated, with its true size. |
 | `telemetry.io_retention_days` | `0` | — | Delete captured run inputs and outputs after this many days, for agents that set no retention of their own. `0` keeps them. |
 | `telemetry.otlp_enabled` | on only when an endpoint is set in the environment | — | Export spans to an OTLP collector. Storing `false` stops export even when the environment sets an endpoint. |
 | `telemetry.otlp_endpoint` | unset | `OTEL_EXPORTER_OTLP_ENDPOINT` (pin) | The OTLP/HTTP collector endpoint. |
 | `telemetry.otlp_headers` | unset | — | Headers sent with every export, such as collector auth. Write-only: reads return the header names, never the values. |
-| `telemetry.otlp_redact_attrs` | none | `THEYGENT_OTEL_REDACT_ATTRS` (pin) | Span attribute names replaced with `[redacted]` before export. The local span store keeps them. |
+| `telemetry.otlp_redact_attrs` | none | `ERTIR_OTEL_REDACT_ATTRS` (pin) | Span attribute names replaced with `[redacted]` before export. The local span store keeps them. |
 
 See [Observability](../running/observability.md).
 
@@ -7188,10 +7215,10 @@ See [RAG sources](../rag/index.md).
 
 | Setting | Default | Environment | What it does |
 |---|---|---|---|
-| `mcp.call_timeout_s` | `120` | `THEYGENT_MCP_CALL_TIMEOUT_S` (pin) | Seconds one MCP tool call may take. Applies to new and reconnected server connections. |
+| `mcp.call_timeout_s` | `120` | `ERTIR_MCP_CALL_TIMEOUT_S` (pin) | Seconds one MCP tool call may take. Applies to new and reconnected server connections. |
 | `mcp.connect_timeout_s` | `30` | — | Seconds starting and connecting to one MCP server may take. |
-| `mcp.extra_registries` | none | `THEYGENT_MCP_REGISTRIES` (pin) | Self-hosted MCP registries to browse alongside the public ones. |
-| `mcp.oauth_redirect_url` | `http://localhost:8080/mcp/oauth/callback` | `THEYGENT_OAUTH_REDIRECT_URL` (pin) | Where an authorization server sends the browser back after consent. Change it behind a reverse proxy. |
+| `mcp.extra_registries` | none | `ERTIR_MCP_REGISTRIES` (pin) | Self-hosted MCP registries to browse alongside the public ones. |
+| `mcp.oauth_redirect_url` | `http://localhost:8080/mcp/oauth/callback` | `ERTIR_OAUTH_REDIRECT_URL` (pin) | Where an authorization server sends the browser back after consent. Change it behind a reverse proxy. |
 
 See [MCP servers](../mcp/index.md).
 
@@ -7200,7 +7227,7 @@ See [MCP servers](../mcp/index.md).
 | Setting | Default | Environment | What it does |
 |---|---|---|---|
 | `auth.session_ttl_hours` | `168` | — | How long an interactive sign-in stays valid. Applies to sign-ins after the change. |
-| `auth.oidc_redirect_url` | `http://localhost:8080/auth/oidc/callback` | `THEYGENT_OIDC_REDIRECT_URL` (pin) | The redirect URI to register with each sign-in provider. |
+| `auth.oidc_redirect_url` | `http://localhost:8080/auth/oidc/callback` | `ERTIR_OIDC_REDIRECT_URL` (pin) | The redirect URI to register with each sign-in provider. |
 
 See [Users, roles & sign-in](../running/users.md).
 
@@ -7304,7 +7331,7 @@ A node that checks its input against a rule (regex, length, allow/deny list, JSO
 
 ### Hub (MCP registry)
 
-A catalog of published MCP servers you can browse and install from: the Official MCP Registry, the GitHub MCP Registry, or a self-hosted registry added via `THEYGENT_MCP_REGISTRIES` (which doubles as an allowlist for air-gapped setups). Installing an entry creates an `mcp_server` [connection](#connection) stamped with its origin (registry + version). See [MCP servers](../mcp/index.md).
+A catalog of published MCP servers you can browse and install from: the Official MCP Registry, the GitHub MCP Registry, or a self-hosted registry added via `ERTIR_MCP_REGISTRIES` (which doubles as an allowlist for air-gapped setups). Installing an entry creates an `mcp_server` [connection](#connection) stamped with its origin (registry + version). See [MCP servers](../mcp/index.md).
 
 ### Hybrid search
 
@@ -7376,7 +7403,7 @@ One node in a run's trace: a timed bar in the [observability](../running/observa
 
 ### Trigger
 
-A deployed entry point that fires a published, pinned agent unattended: a `schedule` (cron) or a `webhook` (an HTTP POST with an HMAC signature). A published agent can also be reached through the always-on token-invoke endpoint, which is gated by `THEYGENT_INVOKE_TOKEN` rather than created as a trigger. See [Triggers & webhooks](../running/triggers.md).
+A deployed entry point that fires a published, pinned agent unattended: a `schedule` (cron) or a `webhook` (an HTTP POST with an HMAC signature). A published agent can also be reached through the always-on token-invoke endpoint, which is gated by `ERTIR_INVOKE_TOKEN` rather than created as a trigger. See [Triggers & webhooks](../running/triggers.md).
 
 ### Version
 
@@ -7388,7 +7415,7 @@ A [trigger](#trigger) kind that runs an agent when an external system POSTs to `
 
 ### Worker
 
-The standalone process (`theygent-worker`) that runs the durable queue in a server or air-gapped deployment. On your own machine you don't need it — setting `THEYGENT_DURABLE=1` runs the same runtime inside the control plane. See [Durable runs](../running/durable.md).
+The standalone process (`ertir-worker`) that runs the durable queue in a server or air-gapped deployment. On your own machine you don't need it — setting `ERTIR_DURABLE=1` runs the same runtime inside the control plane. See [Durable runs](../running/durable.md).
 
 ## Related pages
 
@@ -7445,7 +7472,7 @@ Common problems, what causes them, and how to fix them. Most issues fall into on
 ```bash
 make migrate
 # or, directly:
-uv run --package theygent-control-plane alembic upgrade head
+uv run --package ertir-control-plane alembic upgrade head
 ```
 
 Durable-runtime tables live in a separate `dbos` schema on the same Postgres and are migrated automatically when durable mode starts — there is no separate step for them.
@@ -7468,7 +7495,7 @@ Durable-runtime tables live in a separate `dbos` schema on the same Postgres and
 
 **Cause.** That `(engine, modality)` combination has no runnable binary — for example `llamacpp:audio.transcription` needs `whisper-server`, and image generation needs `sd-cli` or `mflux-generate`, which `make engines` does **not** install.
 
-**Fix.** Install the named binary, or point the matching [binary-override variable](environment.md#engine-binary-overrides) (e.g. `THEYGENT_WHISPERCPP_BIN`, `THEYGENT_SDCPP_BIN`) at your build, then restart the inference plane. The service stays generally "ready" as long as any one engine works, so a single missing slot doesn't take everything down.
+**Fix.** Install the named binary, or point the matching [binary-override variable](environment.md#engine-binary-overrides) (e.g. `ERTIR_WHISPERCPP_BIN`, `ERTIR_SDCPP_BIN`) at your build, then restart the inference plane. The service stays generally "ready" as long as any one engine works, so a single missing slot doesn't take everything down.
 
 ### `incomplete_weights` (422 on install or registration, 503 on use)
 
@@ -7478,9 +7505,9 @@ Durable-runtime tables live in a separate `dbos` schema on the same Postgres and
 
 ### `no_capacity` (503)
 
-**Cause.** Every resident engine slot is full and busy — the inference plane keeps at most `THEYGENT_MAX_RESIDENT` engines loaded (default 2), and none could be evicted because they're all handling requests.
+**Cause.** Every resident engine slot is full and busy — the inference plane keeps at most `ERTIR_MAX_RESIDENT` engines loaded (default 2), and none could be evicted because they're all handling requests.
 
-**Fix.** Wait for an in-flight request to finish, evict a model you're not using (the **Evict** action on Registries, or `POST /admin/models/{id}:evict`), or raise `THEYGENT_MAX_RESIDENT` if you have the RAM.
+**Fix.** Wait for an in-flight request to finish, evict a model you're not using (the **Evict** action on Registries, or `POST /admin/models/{id}:evict`), or raise `ERTIR_MAX_RESIDENT` if you have the RAM.
 
 ### `engine_failed` (503)
 
@@ -7544,7 +7571,7 @@ For a [remote model](../models/remote.md), the server behind it closed the conne
 
 **Cause.** You tried to run an agent that contains a `human`, `subgraph`, `loop`, or `map` node — or you asked for a durable run — but the control plane isn't in durable mode.
 
-**Fix.** Set `THEYGENT_DURABLE=1` in `.env` and `make restart`, then run it with **Run durably** (or `POST /agents/{id}/durable-runs`). See [Durable runs](../running/durable.md).
+**Fix.** Set `ERTIR_DURABLE=1` in `.env` and `make restart`, then run it with **Run durably** (or `POST /agents/{id}/durable-runs`). See [Durable runs](../running/durable.md).
 
 ### A run failed with "interrupted: control-plane restarted while run was in-flight"
 
@@ -7594,15 +7621,15 @@ For a [remote model](../models/remote.md), the server behind it closed the conne
 
 ### Webhook returns `invalid_signature` (401)
 
-**Cause.** The `X-TheYgent-Signature` header didn't match. The signature must be the HMAC-SHA256 of the **exact raw request body**, keyed by the trigger's `config.secret`.
+**Cause.** The `X-Ertir-Signature` header didn't match. The signature must be the HMAC-SHA256 of the **exact raw request body**, keyed by the trigger's `config.secret`.
 
 **Fix.** Sign the raw bytes you send (any reformatting of the JSON changes the signature). Both `sha256=<hex>` and a bare hex digest are accepted. Confirm you're using the right secret. See [Triggers & webhooks](../running/triggers.md).
 
 ### `invoke` returns `unauthorized` (401)
 
-**Cause.** `POST /agents/{id}/invoke` requires the bearer token `THEYGENT_INVOKE_TOKEN`, and it's either unset (the endpoint is closed by default) or your `Authorization` header doesn't match.
+**Cause.** `POST /agents/{id}/invoke` requires the bearer token `ERTIR_INVOKE_TOKEN`, and it's either unset (the endpoint is closed by default) or your `Authorization` header doesn't match.
 
-**Fix.** Set `THEYGENT_INVOKE_TOKEN` in `.env`, restart, and send `Authorization: Bearer <that token>`.
+**Fix.** Set `ERTIR_INVOKE_TOKEN` in `.env`, restart, and send `Authorization: Bearer <that token>`.
 
 ### `trigger_disabled` (409) or `trigger_not_found` (404) on a webhook
 
@@ -7614,9 +7641,9 @@ For a [remote model](../models/remote.md), the server behind it closed the conne
 
 ### Connection secrets disappear after a restart
 
-**Cause.** `THEYGENT_SECRET_KEY` is unset, so the secret store uses an ephemeral in-memory key (you'll have seen a loud warning at startup). Encrypted secrets don't survive a restart with an ephemeral key.
+**Cause.** `ERTIR_SECRET_KEY` is unset, so the secret store uses an ephemeral in-memory key (you'll have seen a loud warning at startup). Encrypted secrets don't survive a restart with an ephemeral key.
 
-**Fix.** Generate a real Fernet key and set `THEYGENT_SECRET_KEY` in `.env`. To rotate later, supply a comma-separated list — the first key encrypts, all decrypt.
+**Fix.** Generate a real Fernet key and set `ERTIR_SECRET_KEY` in `.env`. To rotate later, supply a comma-separated list — the first key encrypts, all decrypt.
 
 ### `credential_error` (502) from a remote model
 
@@ -7628,7 +7655,7 @@ For a [remote model](../models/remote.md), the server behind it closed the conne
 
 **Cause.** The connection was deleted, disabled, or its secret can't be decrypted (for example after rotating away the key that encrypted it). Connections resolve at step time, not at save time, so this surfaces as a clean `err` — never a crash.
 
-**Fix.** Re-enable or re-create the connection, or set the correct `THEYGENT_SECRET_KEY`.
+**Fix.** Re-enable or re-create the connection, or set the correct `ERTIR_SECRET_KEY`.
 
 ## Import and export
 
@@ -7686,7 +7713,7 @@ For a [remote model](../models/remote.md), the server behind it closed the conne
 
 **Cause.** Your browser origin isn't in the allowed CORS list, or a plane is on a non-default port the interface wasn't built to call.
 
-**Fix.** Add your origin to `THEYGENT_CORS_ORIGINS` (comma-separated), and if you moved a plane's port, rebuild the interface with the matching `VITE_CONTROL_PLANE_URL` / `VITE_INFERENCE_URL`. See [Environment variables](environment.md).
+**Fix.** Add your origin to `ERTIR_CORS_ORIGINS` (comma-separated), and if you moved a plane's port, rebuild the interface with the matching `VITE_CONTROL_PLANE_URL` / `VITE_INFERENCE_URL`. See [Environment variables](environment.md).
 
 ### The model catalog is empty — "No local engine is ready"
 

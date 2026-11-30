@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href=".." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href=".." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3185,7 +3185,7 @@ you typed (so don't paste sensitive data into the question itself).</p>
 <div class="admonition note">
 <p class="admonition-title">The demo database</p>
 <p>The installer writes a deterministic SQLite file (8 customers, 20 orders) under the
-control plane's artifact directory (<code>THEYGENT_ARTIFACT_DIR</code>). Reinstalling never overwrites
+control plane's artifact directory (<code>ERTIR_ARTIFACT_DIR</code>). Reinstalling never overwrites
 it. The stdio server needs <code>uvx</code> on the control plane's machine — the Docker images ship it.</p>
 </div>
 <h3 id="expense-approver-human-in-the-loop">Expense approver — human in the loop<a class="headerlink" href="#expense-approver-human-in-the-loop" title="Permanent link">&para;</a></h3>
@@ -3199,7 +3199,7 @@ times out after <strong>24 hours</strong> (<code>timeout: 86400</code>, <code>on
 <code>timeout</code> to <code>null</code> to wait forever, if your approvals take longer.</p>
 <div class="admonition warning">
 <p class="admonition-title">Needs the durable runtime</p>
-<p>Human nodes run only on the durable runtime — start the stack with <code>THEYGENT_DURABLE=1</code>
+<p>Human nodes run only on the durable runtime — start the stack with <code>ERTIR_DURABLE=1</code>
 (the Kubernetes deploy enables it by default) and use <strong>Run durably</strong>. See
 <a href="../running/durable/">Durable runs</a> and
 <a href="../running/human-in-the-loop/">Human-in-the-loop</a> for the resume flow.</p>

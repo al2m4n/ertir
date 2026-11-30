@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href=".." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href=".." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -666,10 +666,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-changed" class="md-nav__link">
+  <a href="#what-changed-in-version-200" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What changed
+        What changed in version 2.0.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-changed-in-version-400" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What changed in version 4.0.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#upgrading-from-version-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrading from version 3
       
     </span>
   </a>
@@ -2996,10 +3018,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-changed" class="md-nav__link">
+  <a href="#what-changed-in-version-200" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What changed
+        What changed in version 2.0.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-changed-in-version-400" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What changed in version 4.0.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#upgrading-from-version-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrading from version 3
       
     </span>
   </a>
@@ -3038,45 +3082,92 @@
 
 
 <h1 id="the-name-change-theygent-is-now-ertir">The name change: TheYgent is now Ertir<a class="headerlink" href="#the-name-change-theygent-is-now-ertir" title="Permanent link">&para;</a></h1>
-<p>Ertir is the new name of TheYgent. It is the same project: the same code, the same maintainer and the same license (<a href="https://github.com/al2m4n/ertir/blob/main/LICENSE.md">Sustainable Use License</a>). Version 2.0.0 is the first release under the new name.</p>
-<h2 id="what-changed">What changed<a class="headerlink" href="#what-changed" title="Permanent link">&para;</a></h2>
+<p>Ertir is the new name of TheYgent. It is the same project: the same code, the same maintainer and the same license (<a href="https://github.com/al2m4n/ertir/blob/main/LICENSE.md">Sustainable Use License</a>). Version 2.0.0 was the first release under the new name, and version 4.0.0 renamed the technical names as well.</p>
+<h2 id="what-changed-in-version-200">What changed in version 2.0.0<a class="headerlink" href="#what-changed-in-version-200" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>The name.</strong> The app, these docs and the website say Ertir.</li>
 <li><strong>The website and docs addresses.</strong> The website is <a href="https://ertir.dev">ertir.dev</a> and the docs are at <a href="https://docs.ertir.dev">docs.ertir.dev</a>. Links to <code>theygent.ai</code> and <code>docs.theygent.ai</code> redirect to the matching page on the new addresses.</li>
 <li><strong>The GitHub repository.</strong> It is <a href="https://github.com/al2m4n/ertir">github.com/al2m4n/ertir</a>. GitHub redirects the old <code>al2m4n/TheYgent</code> URLs, so existing clones, issues and pull requests keep working.</li>
 </ul>
-<h2 id="what-stays-the-same">What stays the same<a class="headerlink" href="#what-stays-the-same" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Your installation and your data.</strong> Agents, versions, runs, conversations, models, credentials and settings are untouched. There is nothing to migrate.</li>
-<li><strong>Technical names.</strong> They keep the old spelling, so scripts and configuration you already have keep working:</li>
-</ul>
+<h2 id="what-changed-in-version-400">What changed in version 4.0.0<a class="headerlink" href="#what-changed-in-version-400" title="Permanent link">&para;</a></h2>
+<p>Every technical name now says Ertir. The old names are not read any more, so an install upgraded from version 3 needs the steps below.</p>
 <table>
 <thead>
 <tr>
 <th>What</th>
-<th>Name</th>
+<th>Before 4.0.0</th>
+<th>From 4.0.0</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Environment variables</td>
-<td><code>THEYGENT_*</code> (see <a href="../reference/environment/">environment variables</a>)</td>
+<td><code>THEYGENT_*</code></td>
+<td><code>ERTIR_*</code> (see <a href="../reference/environment/">environment variables</a>)</td>
 </tr>
 <tr>
 <td>Data folder</td>
 <td><code>~/.theygent</code></td>
+<td><code>~/.ertir</code></td>
 </tr>
 <tr>
 <td>Webhook signature header</td>
 <td><code>X-TheYgent-Signature</code></td>
+<td><code>X-Ertir-Signature</code></td>
 </tr>
 <tr>
-<td>Python packages and modules, npm packages, Docker and Kubernetes names</td>
-<td><code>theygent…</code></td>
+<td>Session and API key prefixes</td>
+<td><code>tys_…</code>, <code>tyk_…</code></td>
+<td><code>ers_…</code>, <code>erk_…</code></td>
+</tr>
+<tr>
+<td>MCP server command and env var</td>
+<td><code>theygent-mcp</code>, <code>THEYGENT_API_KEY</code></td>
+<td><code>ertir-mcp</code>, <code>ERTIR_API_KEY</code></td>
+</tr>
+<tr>
+<td>Default Postgres user and database</td>
+<td><code>theygent</code></td>
+<td><code>ertir</code></td>
+</tr>
+<tr>
+<td>Docker Compose project, Kubernetes namespace, images</td>
+<td><code>theygent</code></td>
+<td><code>ertir</code></td>
+</tr>
+<tr>
+<td>Python packages and modules, npm packages</td>
+<td><code>theygent…</code>, <code>@theygent/…</code></td>
+<td><code>ertir…</code>, <code>@ertir/…</code></td>
 </tr>
 </tbody>
 </table>
-<p>If a later release renames any of these, its release notes say how to switch, and the old names keep working during the change.</p>
+<h2 id="upgrading-from-version-3">Upgrading from version 3<a class="headerlink" href="#upgrading-from-version-3" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Finish or cancel durable runs</strong> that are waiting or in progress. Durable runs are recovered by name after a restart, and the names changed.</li>
+<li>
+<p><strong>Rename your environment variables.</strong> In a <code>.env</code> file:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sed<span class="w"> </span>-i.bak<span class="w"> </span><span class="s1">&#39;s/^THEYGENT_/ERTIR_/&#39;</span><span class="w"> </span>.env
+</code></pre></div>
+</li>
+<li>
+<p><strong>Move the data folder</strong>, which holds the model registry, downloaded weights and local credentials:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mv<span class="w"> </span>~/.theygent<span class="w"> </span>~/.ertir
+</code></pre></div>
+</li>
+<li>
+<p><strong>Keep pointing at your database.</strong> An existing database keeps its old user and database name. Keep your current <code>DATABASE_URL</code>, or rename the user and database in Postgres to match the new default.</p>
+<ul>
+<li>With <code>make up</code>, the dev database container and volume are now <code>ertir-pg</code> and <code>ertir-pgdata</code>. To keep using the old ones, set <code>PG_CONTAINER=theygent-pg PG_VOLUME=theygent-pgdata</code>.</li>
+<li>With Docker Compose, the project is now <code>ertir</code>, so its volumes are new and start empty. Copy the old <code>theygent_*</code> volumes into the <code>ertir_*</code> ones before starting the stack.</li>
+</ul>
+</li>
+<li><strong>Sign in again and create new API keys.</strong> Session tokens and API keys from version 3 stop working. Update every script and coding-agent setup that uses a key.</li>
+<li><strong>Update webhook senders</strong> to sign with the <code>X-Ertir-Signature</code> header.</li>
+<li><strong>Re-add the MCP server</strong> in your coding agents with the <code>ertir-mcp</code> command and <code>ERTIR_API_KEY</code> (see <a href="../coding-agents/">coding agents</a>).</li>
+</ol>
+<h2 id="what-stays-the-same">What stays the same<a class="headerlink" href="#what-stays-the-same" title="Permanent link">&para;</a></h2>
+<p>Your agents, versions, runs, conversations, models, credentials and settings carry over once the steps above are done. Saved agents keep their content hashes.</p>
 
 
 

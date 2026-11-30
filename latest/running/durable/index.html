@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3266,13 +3266,13 @@
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>Set the environment variable in your <code>.env</code> and restart:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">THEYGENT_DURABLE</span><span class="o">=</span><span class="m">1</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">ERTIR_DURABLE</span><span class="o">=</span><span class="m">1</span>
 </code></pre></div>
 <p>(<code>true</code>, <code>yes</code>, and <code>on</code> also work, case-insensitively.) The control plane then runs the durable runtime <strong>in-process</strong> — there is no separate program to launch. This is the right choice for desktop and single-machine use.</p>
 </div>
 <div class="tabbed-block">
 <p>Run the standalone <strong>durable worker</strong> as its own process, pointed at the same Postgres:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>run<span class="w"> </span>--package<span class="w"> </span>theygent-worker<span class="w"> </span>theygent-worker
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>run<span class="w"> </span>--package<span class="w"> </span>ertir-worker<span class="w"> </span>ertir-worker
 </code></pre></div>
 <p>The worker is <strong>not</strong> started by <code>make up</code> — you start it yourself. It is the right choice when you want unattended runs to keep going independently of the API process, or to scale that work across machines.</p>
 </div>
@@ -3291,7 +3291,7 @@
 <li>Reconciles <a href="../triggers/">cron schedules</a> to the enabled schedule triggers.</li>
 <li>Blocks, consuming the durable work queue and recovering any workflows a crash left pending.</li>
 </ol>
-<p>It reads <code>DATABASE_URL</code> (required) and <code>THEYGENT_INFERENCE_PLANE_URL</code> (default <code>http://127.0.0.1:8081/v1</code>) — the same variables the control plane uses. See <a href="../../reference/environment/">Environment variables</a>.</p>
+<p>It reads <code>DATABASE_URL</code> (required) and <code>ERTIR_INFERENCE_PLANE_URL</code> (default <code>http://127.0.0.1:8081/v1</code>) — the same variables the control plane uses. See <a href="../../reference/environment/">Environment variables</a>.</p>
 <h2 id="running-an-agent-durably">Running an agent durably<a class="headerlink" href="#running-an-agent-durably" title="Permanent link">&para;</a></h2>
 <h3 id="from-the-interface">From the interface<a class="headerlink" href="#from-the-interface" title="Permanent link">&para;</a></h3>
 <p>Open a published agent's <strong>Run</strong> modal from the <a href="../../building/saving-agents/">Agents page</a>. The Run button is a split control:</p>
@@ -3299,7 +3299,7 @@
 <li>Its main segment runs the agent normally (streaming).</li>
 <li>Its caret menu offers <strong>Run durably</strong> — <em>"checkpoints each step so it resumes after a crash (no token streaming)."</em></li>
 </ul>
-<p>A durable run is enqueued and then polled — it does not stream tokens; you watch its progress in the trace waterfall and read the persisted output when it finishes. If the server isn't in durable mode, you get an amber note: <em>"The control-plane isn't running in durable mode — start it with <code>THEYGENT_DURABLE=1</code> to run durably."</em></p>
+<p>A durable run is enqueued and then polled — it does not stream tokens; you watch its progress in the trace waterfall and read the persisted output when it finishes. If the server isn't in durable mode, you get an amber note: <em>"The control-plane isn't running in durable mode — start it with <code>ERTIR_DURABLE=1</code> to run durably."</em></p>
 <h3 id="over-the-api">Over the API<a class="headerlink" href="#over-the-api" title="Permanent link">&para;</a></h3>
 <p><code>POST /agents/{id}/durable-runs</code> runs a published agent durably. It is fire-and-poll: it returns <strong><code>202</code></strong> with the run id, and you poll <a href="../"><code>GET /runs/{id}</code></a> for progress and output.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:8080/agents/agent.my-agent/durable-runs<span class="w"> </span><span class="se">\</span>
@@ -3320,7 +3320,7 @@
 <li><a href="../human-in-the-loop/">Human-in-the-loop</a> — the human approval flow, which requires durable mode.</li>
 <li><a href="../../building/nodes/orchestration/">Subgraph, loop &amp; map nodes</a> — the other durable-only node types.</li>
 <li><a href="../triggers/">Triggers &amp; webhooks</a> — unattended fires become crash-resumable in durable mode.</li>
-<li><a href="../../reference/environment/">Environment variables</a> — <code>THEYGENT_DURABLE</code> and the worker's variables.</li>
+<li><a href="../../reference/environment/">Environment variables</a> — <code>ERTIR_DURABLE</code> and the worker's variables.</li>
 </ul>
 
 

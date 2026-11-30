@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3271,7 +3271,7 @@
 <tr>
 <td><code>DATABASE_URL</code></td>
 <td><em>(required)</em></td>
-<td>The Postgres connection string for the control plane and worker. Must be an async DSN: <code>postgresql+asyncpg://user:pass@host:5432/dbname</code>. The example value is <code>postgresql+asyncpg://theygent:theygent@localhost:5432/theygent</code>. Missing or unreachable → the control plane fails readiness and migrations refuse to run.</td>
+<td>The Postgres connection string for the control plane and worker. Must be an async DSN: <code>postgresql+asyncpg://user:pass@host:5432/dbname</code>. The example value is <code>postgresql+asyncpg://ertir:ertir@localhost:5432/ertir</code>. Missing or unreachable → the control plane fails readiness and migrations refuse to run.</td>
 </tr>
 </tbody>
 </table>
@@ -3286,32 +3286,32 @@
 </thead>
 <tbody>
 <tr>
-<td><code>THEYGENT_INFERENCE_PLANE_URL</code></td>
+<td><code>ERTIR_INFERENCE_PLANE_URL</code></td>
 <td><code>http://127.0.0.1:8081/v1</code></td>
 <td>Where the control plane reaches the inference data plane. <strong>Must include the <code>/v1</code> suffix.</strong> Point this at a remote inference host to run models on another machine.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_CONTROL_PLANE_HOST</code></td>
+<td><code>ERTIR_CONTROL_PLANE_HOST</code></td>
 <td><code>127.0.0.1</code></td>
 <td>Address the control plane listens on.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_CONTROL_PLANE_PORT</code></td>
+<td><code>ERTIR_CONTROL_PLANE_PORT</code></td>
 <td><code>8080</code></td>
 <td>Port the control plane listens on.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_INFERENCE_PLANE_HOST</code></td>
+<td><code>ERTIR_INFERENCE_PLANE_HOST</code></td>
 <td><code>127.0.0.1</code></td>
 <td>Address the inference plane listens on.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_INFERENCE_PLANE_PORT</code></td>
+<td><code>ERTIR_INFERENCE_PLANE_PORT</code></td>
 <td><code>8081</code></td>
 <td>Port the inference plane listens on.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_CORS_ORIGINS</code></td>
+<td><code>ERTIR_CORS_ORIGINS</code></td>
 <td><code>localhost</code> / <code>127.0.0.1</code> on <code>:5173</code> and <code>:5174</code> when unset</td>
 <td>Comma-separated list of browser origins allowed to call both planes. The shipped <code>.env.example</code> sets it to <code>http://localhost:5174</code>. An empty string disables CORS. Add your interface origin here if you serve it from a non-default port.</td>
 </tr>
@@ -3328,28 +3328,28 @@
 </thead>
 <tbody>
 <tr>
-<td><code>THEYGENT_DURABLE</code></td>
+<td><code>ERTIR_DURABLE</code></td>
 <td>off</td>
 <td>Set to <code>1</code> (also <code>true</code>/<code>yes</code>/<code>on</code>) to run the durable runtime in-process, enabling crash-resumable runs and the <code>human</code>/<code>subgraph</code>/<code>loop</code>/<code>map</code> node types. Interactive runs are unchanged either way. See <a href="../../running/durable/">Durable runs</a>.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_INVOKE_TOKEN</code></td>
+<td><code>ERTIR_INVOKE_TOKEN</code></td>
 <td>unset</td>
-<td>A shared per-deploy bearer token for <code>POST /agents/{id}/invoke</code>. Personal <a href="../../running/users/#personal-api-keys">API keys</a> (<code>tyk_…</code>) also open that endpoint, so this variable is optional; <strong>with it unset and no API key presented, the endpoint is closed and every call returns 401.</strong></td>
+<td>A shared per-deploy bearer token for <code>POST /agents/{id}/invoke</code>. Personal <a href="../../running/users/#personal-api-keys">API keys</a> (<code>erk_…</code>) also open that endpoint, so this variable is optional; <strong>with it unset and no API key presented, the endpoint is closed and every call returns 401.</strong></td>
 </tr>
 <tr>
-<td><code>THEYGENT_OIDC_REDIRECT_URL</code></td>
+<td><code>ERTIR_OIDC_REDIRECT_URL</code></td>
 <td><code>http://localhost:8080/auth/oidc/callback</code></td>
 <td>Pins the <code>auth.oidc_redirect_url</code> platform setting — the redirect URL <a href="../../running/users/#single-sign-on">sign-in providers</a> send the browser back to, and the exact URL you register with each provider. Change it when the control plane sits behind a reverse proxy or a non-default bind.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_SECRET_KEY</code></td>
+<td><code>ERTIR_SECRET_KEY</code></td>
 <td>unset → ephemeral dev key</td>
 <td>Fernet key(s) encrypting the connection secret store. <strong>Unset means an in-memory key: stored secrets do not survive a restart</strong> (you'll see a loud warning). Generate a real key and set it to persist secrets; supply a comma-separated list to rotate (the first encrypts, all decrypt).</td>
 </tr>
 <tr>
-<td><code>THEYGENT_ARTIFACT_DIR</code></td>
-<td><code>&lt;system tmp&gt;/theygent-artifacts</code></td>
+<td><code>ERTIR_ARTIFACT_DIR</code></td>
+<td><code>&lt;system tmp&gt;/ertir-artifacts</code></td>
 <td>Where generated audio/image artifacts are stored on local disk.</td>
 </tr>
 <tr>
@@ -3371,17 +3371,17 @@
 </thead>
 <tbody>
 <tr>
-<td><code>THEYGENT_IO_CAPTURE</code></td>
+<td><code>ERTIR_IO_CAPTURE</code></td>
 <td><code>full</code></td>
 <td>The ceiling for per-node input/output capture: <code>off</code>, <code>metadata</code> (byte sizes only), or <code>full</code> (payloads + sizes). This is a hard cap — no agent policy can capture above it.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_TOPOLOGY</code></td>
+<td><code>ERTIR_TOPOLOGY</code></td>
 <td><code>local</code></td>
 <td><code>local</code> defaults capture to <code>full</code>; <code>hosted</code> defaults it to <code>metadata</code> (raw payloads never land by default in a hosted database). An agent can still opt back up to the ceiling.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_IO_CAPTURE_MAX_BYTES</code></td>
+<td><code>ERTIR_IO_CAPTURE_MAX_BYTES</code></td>
 <td><code>262144</code> (256 KiB)</td>
 <td>Per-payload size cap. Larger values are stored truncated with the true byte count preserved, never silently dropped.</td>
 </tr>
@@ -3391,7 +3391,7 @@
 <td>When set, span <em>scalars</em> (never payloads) are exported to this OTLP/HTTP endpoint in addition to the local waterfall.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_OTEL_REDACT_ATTRS</code></td>
+<td><code>ERTIR_OTEL_REDACT_ATTRS</code></td>
 <td>unset</td>
 <td>Comma-separated span-attribute names whose values are replaced with <code>[redacted]</code> on the exported copy (the local row keeps them).</td>
 </tr>
@@ -3408,17 +3408,17 @@
 </thead>
 <tbody>
 <tr>
-<td><code>THEYGENT_MAX_RESIDENT</code></td>
+<td><code>ERTIR_MAX_RESIDENT</code></td>
 <td><code>2</code></td>
 <td>How many model engines may be loaded in memory at once. When full, the least-important, least-recently-used engine is evicted to make room. Raise it if you have RAM to spare and switch models often.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_INFERENCE_PLANE_STATE_DIR</code></td>
-<td><code>~/.theygent/inference</code></td>
+<td><code>ERTIR_INFERENCE_PLANE_STATE_DIR</code></td>
+<td><code>~/.ertir/inference</code></td>
 <td>Where the local model registry (<code>registry.json</code>) and credentials (<code>credentials.json</code>) live.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_INFERENCE_PLANE_MODEL_DIR</code></td>
+<td><code>ERTIR_INFERENCE_PLANE_MODEL_DIR</code></td>
 <td><code>&lt;state dir&gt;/models</code></td>
 <td>Where catalog-installed model weights download. Point it at an external volume to keep large weights off your system disk.</td>
 </tr>
@@ -3435,45 +3435,45 @@
 </thead>
 <tbody>
 <tr>
-<td><code>THEYGENT_LLAMACPP_BIN</code></td>
+<td><code>ERTIR_LLAMACPP_BIN</code></td>
 <td><code>llama-server</code> (chat, embeddings, vision)</td>
 </tr>
 <tr>
-<td><code>THEYGENT_WHISPERCPP_BIN</code></td>
+<td><code>ERTIR_WHISPERCPP_BIN</code></td>
 <td><code>whisper-server</code> (speech-to-text)</td>
 </tr>
 <tr>
-<td><code>THEYGENT_MLX_BIN</code></td>
+<td><code>ERTIR_MLX_BIN</code></td>
 <td><code>mlx_lm.server</code> (chat, Apple Silicon)</td>
 </tr>
 <tr>
-<td><code>THEYGENT_MLX_PYTHON</code></td>
+<td><code>ERTIR_MLX_PYTHON</code></td>
 <td>The Python that mlx-lm is installed in, for <a href="../../models/engines/#moe-models-bigger-than-memory-expert-streaming">expert streaming</a>. Found from <code>mlx_lm.server</code> when unset; set it if that fails.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_MLX_VLM_BIN</code></td>
+<td><code>ERTIR_MLX_VLM_BIN</code></td>
 <td><code>mlx_vlm.server</code> (vision, Apple Silicon)</td>
 </tr>
 <tr>
-<td><code>THEYGENT_MLX_AUDIO_BIN</code></td>
+<td><code>ERTIR_MLX_AUDIO_BIN</code></td>
 <td><code>mlx_audio.server</code> (text-to-speech, Apple Silicon)</td>
 </tr>
 <tr>
-<td><code>THEYGENT_SDCPP_BIN</code></td>
+<td><code>ERTIR_SDCPP_BIN</code></td>
 <td><code>sd-cli</code> (image generation)</td>
 </tr>
 <tr>
-<td><code>THEYGENT_MFLUX_BIN</code></td>
+<td><code>ERTIR_MFLUX_BIN</code></td>
 <td><code>mflux-generate</code> (image generation, Apple Silicon)</td>
 </tr>
 <tr>
-<td><code>THEYGENT_VLLM_BIN</code></td>
+<td><code>ERTIR_VLLM_BIN</code></td>
 <td><code>vllm</code> (chat, CUDA hosts)</td>
 </tr>
 </tbody>
 </table>
 <h2 id="worker-server-topology-only">Worker (server topology only)<a class="headerlink" href="#worker-server-topology-only" title="Permanent link">&para;</a></h2>
-<p>The standalone <a href="../../running/durable/">worker</a> reads <code>DATABASE_URL</code> (required) and <code>THEYGENT_INFERENCE_PLANE_URL</code>. For the inference URL it also accepts a legacy fallback name:</p>
+<p>The standalone <a href="../../running/durable/">worker</a> reads <code>DATABASE_URL</code> (required) and <code>ERTIR_INFERENCE_PLANE_URL</code>. For the inference URL it also accepts a legacy fallback name:</p>
 <table>
 <thead>
 <tr>
@@ -3484,9 +3484,9 @@
 </thead>
 <tbody>
 <tr>
-<td><code>THEYGENT_INFERENCE_PLANE_BASE_URL</code></td>
-<td>falls back to <code>THEYGENT_INFERENCE_PLANE_URL</code>, then <code>http://127.0.0.1:8081/v1</code></td>
-<td>Legacy alias the worker checks for the inference URL. Prefer <code>THEYGENT_INFERENCE_PLANE_URL</code>.</td>
+<td><code>ERTIR_INFERENCE_PLANE_BASE_URL</code></td>
+<td>falls back to <code>ERTIR_INFERENCE_PLANE_URL</code>, then <code>http://127.0.0.1:8081/v1</code></td>
+<td>Legacy alias the worker checks for the inference URL. Prefer <code>ERTIR_INFERENCE_PLANE_URL</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -3503,27 +3503,27 @@ environment the coding tool launches it with.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>THEYGENT_API_KEY</code></td>
+<td><code>ERTIR_API_KEY</code></td>
 <td>unset</td>
-<td>A personal API key (<code>tyk_…</code>, from the profile menu → <strong>API keys</strong>). Required by the agent, run, sample and retrieval tools; the model tools work without it.</td>
+<td>A personal API key (<code>erk_…</code>, from the profile menu → <strong>API keys</strong>). Required by the agent, run, sample and retrieval tools; the model tools work without it.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_CONTROL_PLANE_URL</code></td>
+<td><code>ERTIR_CONTROL_PLANE_URL</code></td>
 <td><code>http://127.0.0.1:8080</code></td>
 <td>The control plane the agent, run and retrieval tools call.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_INFERENCE_PLANE_URL</code></td>
+<td><code>ERTIR_INFERENCE_PLANE_URL</code></td>
 <td><code>http://127.0.0.1:8081/v1</code></td>
 <td>The inference plane the model tools call directly. <strong>Must include the <code>/v1</code> suffix.</strong></td>
 </tr>
 <tr>
-<td><code>THEYGENT_MCP_DEFAULT_MODEL</code></td>
+<td><code>ERTIR_MCP_DEFAULT_MODEL</code></td>
 <td>the first chat model</td>
 <td>The logical model id <code>ask_model</code> uses when the coding agent names none.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_MCP_RUN_TIMEOUT_S</code></td>
+<td><code>ERTIR_MCP_RUN_TIMEOUT_S</code></td>
 <td><code>600</code></td>
 <td>Seconds an agent run or a model call may take before the tool reports a timeout.</td>
 </tr>
@@ -3563,22 +3563,22 @@ environment the coding tool launches it with.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>THEYGENT_MCP_CALL_TIMEOUT_S</code></td>
+<td><code>ERTIR_MCP_CALL_TIMEOUT_S</code></td>
 <td><code>120</code></td>
 <td>Timeout, in seconds, for a single MCP tool call before it errors. Raise it for slow tools.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_CRAWLER_MAX_CHARGE_USD</code></td>
+<td><code>ERTIR_CRAWLER_MAX_CHARGE_USD</code></td>
 <td><em>(unset)</em></td>
 <td>Caps the <strong>Settings → Crawlers</strong> spend ceiling: the most one crawler call may charge, in USD. The setting stays editable below this value. See <a href="../../building/nodes/crawler/#spend">Crawler</a>.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_MCP_REGISTRIES</code></td>
+<td><code>ERTIR_MCP_REGISTRIES</code></td>
 <td><em>(unset)</em></td>
 <td>Extra MCP hubs for the catalog browser: a JSON array of <code>{"id", "label", "url"}</code> objects. Any registry speaking the standard subregistry API works; a self-hosted one doubles as an allowlist for air-gapped setups. A malformed value is a loud error, never a silently dropped registry. See <a href="../../mcp/">MCP servers</a>.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_OAUTH_REDIRECT_URL</code></td>
+<td><code>ERTIR_OAUTH_REDIRECT_URL</code></td>
 <td><code>http://localhost:8080/mcp/oauth/callback</code></td>
 <td>Where an MCP OAuth sign-in redirects the browser back to. Change it only if the control plane is reached at a different address than the default.</td>
 </tr>
@@ -3586,7 +3586,7 @@ environment the coding tool launches it with.</p>
 </table>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>A number of other <code>THEYGENT_*</code> names exist only to drive tests and integration harnesses — they are not end-user configuration and are omitted here. If a name is not on this page, treat it as internal.</p>
+<p>A number of other <code>ERTIR_*</code> names exist only to drive tests and integration harnesses — they are not end-user configuration and are omitted here. If a name is not on this page, treat it as internal.</p>
 </div>
 <h2 id="related-pages">Related pages<a class="headerlink" href="#related-pages" title="Permanent link">&para;</a></h2>
 <ul>

@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3307,14 +3307,14 @@
 <h2 id="token-invoke">Token invoke<a class="headerlink" href="#token-invoke" title="Permanent link">&para;</a></h2>
 <p>The simplest unattended entry point: a single endpoint, <code>POST /agents/{id}/invoke</code>, gated by a bearer token. Nothing to register — it accepts two kinds of credential:</p>
 <ul>
-<li><strong>A personal API key</strong> (<code>tyk_…</code>) — the recommended, per-user way; mint one from your profile menu. See <a href="../users/#personal-api-keys">API keys</a>.</li>
-<li><strong>The shared <code>THEYGENT_INVOKE_TOKEN</code></strong> — one per-deploy secret set in the control plane's environment (see <a href="../../reference/environment/">Environment variables</a>):</li>
+<li><strong>A personal API key</strong> (<code>erk_…</code>) — the recommended, per-user way; mint one from your profile menu. See <a href="../users/#personal-api-keys">API keys</a>.</li>
+<li><strong>The shared <code>ERTIR_INVOKE_TOKEN</code></strong> — one per-deploy secret set in the control plane's environment (see <a href="../../reference/environment/">Environment variables</a>):</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">THEYGENT_INVOKE_TOKEN</span><span class="o">=</span>a-long-random-secret
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">ERTIR_INVOKE_TOKEN</span><span class="o">=</span>a-long-random-secret
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Deny by default</p>
-<p>With <code>THEYGENT_INVOKE_TOKEN</code> <strong>unset</strong> and no API key presented, the invoke endpoint is <strong>closed</strong> — every call returns <code>401</code>. This is deliberate: an open unattended surface is never the default. Interactive sign-in tokens (<code>tys_…</code>) deliberately do not open it either.</p>
+<p>With <code>ERTIR_INVOKE_TOKEN</code> <strong>unset</strong> and no API key presented, the invoke endpoint is <strong>closed</strong> — every call returns <code>401</code>. This is deliberate: an open unattended surface is never the default. Interactive sign-in tokens (<code>ers_…</code>) deliberately do not open it either.</p>
 </div>
 <p><strong>Call it</strong> with either credential in the <code>Authorization</code> header:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:8080/agents/agent.my-agent/invoke<span class="w"> </span><span class="se">\</span>
@@ -3341,14 +3341,14 @@
 </code></pre></div>
 <p>This returns <code>201</code> with the trigger, including its <strong>id</strong> (which you need for the inbound URL). The <code>secret</code> is redacted to <code>"***"</code> in every response — store your copy of it safely; it is never readable back.</p>
 <h3 id="2-sign-and-send-the-payload">2. Sign and send the payload<a class="headerlink" href="#2-sign-and-send-the-payload" title="Permanent link">&para;</a></h3>
-<p>The caller POSTs the raw JSON payload to <code>POST /hooks/{trigger_id}</code> with header <strong><code>X-TheYgent-Signature</code></strong> set to the <strong>HMAC-SHA256</strong> of the <strong>raw request body</strong>, keyed by the <code>config.secret</code>. Both <code>sha256=&lt;hex&gt;</code> (a common convention) and a bare <code>&lt;hex&gt;</code> digest are accepted, and the comparison is constant-time.</p>
+<p>The caller POSTs the raw JSON payload to <code>POST /hooks/{trigger_id}</code> with header <strong><code>X-Ertir-Signature</code></strong> set to the <strong>HMAC-SHA256</strong> of the <strong>raw request body</strong>, keyed by the <code>config.secret</code>. Both <code>sha256=&lt;hex&gt;</code> (a common convention) and a bare <code>&lt;hex&gt;</code> digest are accepted, and the comparison is constant-time.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">SECRET</span><span class="o">=</span><span class="s1">&#39;shared-signing-secret&#39;</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">BODY</span><span class="o">=</span><span class="s1">&#39;{&quot;repo&quot;:&quot;acme/app&quot;,&quot;branch&quot;:&quot;main&quot;}&#39;</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">SIG</span><span class="o">=</span><span class="k">$(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;%s&#39;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BODY</span><span class="s2">&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>dgst<span class="w"> </span>-sha256<span class="w"> </span>-hmac<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$SECRET</span><span class="s2">&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span><span class="s1">&#39;s/^.* //&#39;</span><span class="k">)</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:8080/hooks/TRIGGER_ID<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;X-TheYgent-Signature: sha256=</span><span class="nv">$SIG</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;X-Ertir-Signature: sha256=</span><span class="nv">$SIG</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BODY</span><span class="s2">&quot;</span>
 </code></pre></div>
 <div class="admonition warning">
@@ -3479,7 +3479,7 @@
 <li><a href="../../building/input-references/">Referencing inputs</a> — how a webhook payload maps into the graph.</li>
 <li><a href="../">Runs</a> — every fire produces a run you can inspect.</li>
 <li><a href="../users/">Users, roles &amp; sign-in</a> — API keys, the per-user credential for the invoke endpoint.</li>
-<li><a href="../../reference/environment/">Environment variables</a> — <code>THEYGENT_INVOKE_TOKEN</code> and the rest.</li>
+<li><a href="../../reference/environment/">Environment variables</a> — <code>ERTIR_INVOKE_TOKEN</code> and the rest.</li>
 </ul>
 
 

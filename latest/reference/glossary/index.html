@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3963,7 +3963,7 @@
 <h3 id="guardrail">Guardrail<a class="headerlink" href="#guardrail" title="Permanent link">&para;</a></h3>
 <p>A node that checks its input against a rule (regex, length, allow/deny list, JSON-shape, PII) or an LLM judge, then routes to a <code>pass</code> or <code>block</code> port. Wire <code>block</code> to an output to refuse a request before doing expensive work. See <a href="../../building/nodes/guardrail/">Guardrail</a>.</p>
 <h3 id="hub-mcp-registry">Hub (MCP registry)<a class="headerlink" href="#hub-mcp-registry" title="Permanent link">&para;</a></h3>
-<p>A catalog of published MCP servers you can browse and install from: the Official MCP Registry, the GitHub MCP Registry, or a self-hosted registry added via <code>THEYGENT_MCP_REGISTRIES</code> (which doubles as an allowlist for air-gapped setups). Installing an entry creates an <code>mcp_server</code> <a href="#connection">connection</a> stamped with its origin (registry + version). See <a href="../../mcp/">MCP servers</a>.</p>
+<p>A catalog of published MCP servers you can browse and install from: the Official MCP Registry, the GitHub MCP Registry, or a self-hosted registry added via <code>ERTIR_MCP_REGISTRIES</code> (which doubles as an allowlist for air-gapped setups). Installing an entry creates an <code>mcp_server</code> <a href="#connection">connection</a> stamped with its origin (registry + version). See <a href="../../mcp/">MCP servers</a>.</p>
 <h3 id="hybrid-search">Hybrid search<a class="headerlink" href="#hybrid-search" title="Permanent link">&para;</a></h3>
 <p>How a <a href="#rag-source">RAG source</a> is searched: semantic (vector) similarity fused with keyword full-text ranking, so paraphrases and exact identifiers both surface. Runs entirely inside your Postgres. See <a href="../../rag/">RAG sources</a>.</p>
 <h3 id="inference-plane">Inference plane<a class="headerlink" href="#inference-plane" title="Permanent link">&para;</a></h3>
@@ -3999,13 +3999,13 @@
 <h3 id="span">Span<a class="headerlink" href="#span" title="Permanent link">&para;</a></h3>
 <p>One node in a run's trace: a timed bar in the <a href="../../running/observability/">observability</a> waterfall, with a status (<code>ok</code>, <code>err</code>, <code>skipped</code>, <code>running</code>) and, on model-generation phases, token counts. Spans carry timing and metadata; payloads are stored separately and gated by the <a href="#io-capture">I/O capture</a> policy.</p>
 <h3 id="trigger">Trigger<a class="headerlink" href="#trigger" title="Permanent link">&para;</a></h3>
-<p>A deployed entry point that fires a published, pinned agent unattended: a <code>schedule</code> (cron) or a <code>webhook</code> (an HTTP POST with an HMAC signature). A published agent can also be reached through the always-on token-invoke endpoint, which is gated by <code>THEYGENT_INVOKE_TOKEN</code> rather than created as a trigger. See <a href="../../running/triggers/">Triggers &amp; webhooks</a>.</p>
+<p>A deployed entry point that fires a published, pinned agent unattended: a <code>schedule</code> (cron) or a <code>webhook</code> (an HTTP POST with an HMAC signature). A published agent can also be reached through the always-on token-invoke endpoint, which is gated by <code>ERTIR_INVOKE_TOKEN</code> rather than created as a trigger. See <a href="../../running/triggers/">Triggers &amp; webhooks</a>.</p>
 <h3 id="version">Version<a class="headerlink" href="#version" title="Permanent link">&para;</a></h3>
 <p>An immutable, content-addressed snapshot of an agent, identified by its <code>version</code> string and <a href="#content-hash">content hash</a>. Publishing new content mints a new version; the old ones remain runnable. See <a href="../../concepts/versioning/">Agent versioning</a>.</p>
 <h3 id="webhook">Webhook<a class="headerlink" href="#webhook" title="Permanent link">&para;</a></h3>
 <p>A <a href="#trigger">trigger</a> kind that runs an agent when an external system POSTs to <code>/hooks/{id}</code>. The request body becomes the run input; a per-webhook secret authenticates the call via an HMAC signature. See <a href="../../running/triggers/">Triggers &amp; webhooks</a>.</p>
 <h3 id="worker">Worker<a class="headerlink" href="#worker" title="Permanent link">&para;</a></h3>
-<p>The standalone process (<code>theygent-worker</code>) that runs the durable queue in a server or air-gapped deployment. On your own machine you don't need it — setting <code>THEYGENT_DURABLE=1</code> runs the same runtime inside the control plane. See <a href="../../running/durable/">Durable runs</a>.</p>
+<p>The standalone process (<code>ertir-worker</code>) that runs the durable queue in a server or air-gapped deployment. On your own machine you don't need it — setting <code>ERTIR_DURABLE=1</code> runs the same runtime inside the control plane. See <a href="../../running/durable/">Durable runs</a>.</p>
 <h2 id="related-pages">Related pages<a class="headerlink" href="#related-pages" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../concepts/">Architecture</a> — how the two planes fit together.</li>

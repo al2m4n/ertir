@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3407,7 +3407,7 @@
 <p>Agents that contain <code>human</code>, <code>subgraph</code>, <code>loop</code>, or <code>map</code> nodes are <strong>durable-only</strong> — they can run only on the durable runtime, so the modal shows a single <strong>Run durably</strong> button for them.</p>
 <div class="admonition warning">
 <p class="admonition-title">Durable mode must be enabled</p>
-<p>If the control plane isn't running in durable mode, a durable run returns a <code>durable_required</code> error and the modal shows: "The control-plane isn't running in durable mode — start it with <code>THEYGENT_DURABLE=1</code> to run durably." See <a href="../durable/">durable runs</a>.</p>
+<p>If the control plane isn't running in durable mode, a durable run returns a <code>durable_required</code> error and the modal shows: "The control-plane isn't running in durable mode — start it with <code>ERTIR_DURABLE=1</code> to run durably." See <a href="../durable/">durable runs</a>.</p>
 </div>
 <h3 id="reading-an-agent-bench-result">Reading an agent bench result<a class="headerlink" href="#reading-an-agent-bench-result" title="Permanent link">&para;</a></h3>
 <p>Once the stream ends, the canonical output is re-read from the persisted run row (a graph that ends at a tool or router emits no tokens — the stored output is what counts). The answer renders like a chat reply: a collapsible thinking block above a markdown bubble — or, for an <code>audio</code> or <code>image</code> output boundary, a player or the image itself rather than the artifact reference behind it. A <strong>Stop</strong> button aborts a streaming run mid-flight, and leaving the modal aborts it too.</p>

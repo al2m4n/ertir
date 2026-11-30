@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3519,7 +3519,7 @@
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Authentication</p>
-<p>Every control-plane endpoint below requires a bearer token — <code>Authorization: Bearer &lt;token&gt;</code> — where the token is either your interactive session or, for scripts and your own frontends, an <strong>API key</strong> minted from your profile. Endpoints are gated by role (viewer / editor / admin); see <a href="../../running/users/">Users, roles &amp; sign-in</a>. Three surfaces differ: <code>/healthz</code> + <code>/readyz</code> are open, webhook delivery <code>POST /hooks/{id}</code> carries an HMAC signature instead, and <code>POST /agents/{id}/invoke</code> accepts an API key or the shared <a href="../environment/"><code>THEYGENT_INVOKE_TOKEN</code></a>. The inference plane is a separate, locally-trusted service — still do not expose either plane to an untrusted network.</p>
+<p>Every control-plane endpoint below requires a bearer token — <code>Authorization: Bearer &lt;token&gt;</code> — where the token is either your interactive session or, for scripts and your own frontends, an <strong>API key</strong> minted from your profile. Endpoints are gated by role (viewer / editor / admin); see <a href="../../running/users/">Users, roles &amp; sign-in</a>. Three surfaces differ: <code>/healthz</code> + <code>/readyz</code> are open, webhook delivery <code>POST /hooks/{id}</code> carries an HMAC signature instead, and <code>POST /agents/{id}/invoke</code> accepts an API key or the shared <a href="../environment/"><code>ERTIR_INVOKE_TOKEN</code></a>. The inference plane is a separate, locally-trusted service — still do not expose either plane to an untrusted network.</p>
 </div>
 <hr />
 <h2 id="control-plane">Control plane<a class="headerlink" href="#control-plane" title="Permanent link">&para;</a></h2>
@@ -3790,7 +3790,7 @@ connections the sample needs. See <a href="../../samples/">Sample agents</a>.</p
 <tr>
 <td>POST</td>
 <td><code>/hooks/{id}</code></td>
-<td>Fire a <code>webhook</code> trigger. The raw JSON body is the run input; requires the <code>X-TheYgent-Signature</code> header. Returns <code>202</code>.</td>
+<td>Fire a <code>webhook</code> trigger. The raw JSON body is the run input; requires the <code>X-Ertir-Signature</code> header. Returns <code>202</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -3799,7 +3799,7 @@ connections the sample needs. See <a href="../../samples/">Sample agents</a>.</p
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">BODY</span><span class="o">=</span><span class="s1">&#39;{&quot;question&quot;:&quot;Where is my order?&quot;}&#39;</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">SIG</span><span class="o">=</span><span class="k">$(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;%s&#39;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BODY</span><span class="s2">&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>dgst<span class="w"> </span>-sha256<span class="w"> </span>-hmac<span class="w"> </span><span class="s2">&quot;YOUR_WEBHOOK_SECRET&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">&#39;{print $2}&#39;</span><span class="k">)</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:8080/hooks/TRIGGER_ID<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;X-TheYgent-Signature: sha256=</span><span class="nv">$SIG</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;X-Ertir-Signature: sha256=</span><span class="nv">$SIG</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BODY</span><span class="s2">&quot;</span>
 </code></pre></div>
@@ -4067,7 +4067,7 @@ connections the sample needs. See <a href="../../samples/">Sample agents</a>.</p
 <tr>
 <td>GET</td>
 <td><code>/admin/mcp/registries</code></td>
-<td>The browsable registries: the two built-ins plus any from <a href="../environment/"><code>THEYGENT_MCP_REGISTRIES</code></a>.</td>
+<td>The browsable registries: the two built-ins plus any from <a href="../environment/"><code>ERTIR_MCP_REGISTRIES</code></a>.</td>
 </tr>
 <tr>
 <td>GET</td>
@@ -4328,7 +4328,7 @@ connections the sample needs. See <a href="../../samples/">Sample agents</a>.</p
 </code></pre></div>
 <h2 id="related-pages">Related pages<a class="headerlink" href="#related-pages" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../environment/">Environment variables</a> — the <code>THEYGENT_*</code> knobs these services read.</li>
+<li><a href="../environment/">Environment variables</a> — the <code>ERTIR_*</code> knobs these services read.</li>
 <li><a href="../troubleshooting/">Troubleshooting</a> — what the error codes mean and how to fix them.</li>
 <li><a href="../glossary/">Glossary</a> — terms used above (logical id, binding, run, trigger, artifact).</li>
 </ul>

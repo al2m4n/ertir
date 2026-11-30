@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3340,7 +3340,7 @@
 <li><strong>Error contract.</strong> A tool-level error the server reports, an unknown tool name, or a connection failure all bind the node's <code>err</code> port; the run continues. A tool error is structured output, not a run failure.</li>
 <li><strong>Reconnect once, then fail honestly.</strong> On a transport failure the manager retries the connection once; if it still fails, the node binds <code>err</code>.</li>
 <li><strong>Lazy connect and reuse.</strong> A server connects on first use and stays connected for the control plane's lifetime (there is no idle-timeout teardown — server processes are cheap). <strong>Warm</strong> pre-connects; <strong>Close</strong> tears the connection down but keeps the registration.</li>
-<li><strong>Per-call timeout.</strong> A single tool call is capped at 120 seconds by default, tunable with <code>THEYGENT_MCP_CALL_TIMEOUT_S</code> (see the <a href="../../../reference/environment/">environment reference</a>).</li>
+<li><strong>Per-call timeout.</strong> A single tool call is capped at 120 seconds by default, tunable with <code>ERTIR_MCP_CALL_TIMEOUT_S</code> (see the <a href="../../../reference/environment/">environment reference</a>).</li>
 <li><strong>Wrong node type.</strong> A plain <code>tool</code> node pointing at an MCP binding is rejected up front (<code>tool_binding_mismatch</code>) — use an <code>mcp_tool</code> node instead.</li>
 </ul>
 <h2 id="worked-example-a-filesystem-tool-as-a-capability">Worked example — a filesystem tool as a capability<a class="headerlink" href="#worked-example-a-filesystem-tool-as-a-capability" title="Permanent link">&para;</a></h2>

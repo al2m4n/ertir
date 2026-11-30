@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3174,7 +3174,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>cp<span class="w"> </span>.env.example<span class="w"> </span>.env
 </code></pre></div>
 <p>The one value you <strong>must</strong> set is <code>DATABASE_URL</code> — an async Postgres connection string in the <code>postgresql+asyncpg://</code> form. The example ships with a sensible default:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">DATABASE_URL</span><span class="o">=</span>postgresql+asyncpg://theygent:theygent@localhost:5432/theygent
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">DATABASE_URL</span><span class="o">=</span>postgresql+asyncpg://ertir:ertir@localhost:5432/ertir
 </code></pre></div>
 <p>The other keys already have working defaults; you rarely need to change them for a local install:</p>
 <table>
@@ -3192,27 +3192,27 @@
 <td>Postgres connection for the control plane. Migrations and the control plane fail loudly if this is unset or unreachable.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_INFERENCE_PLANE_URL</code></td>
+<td><code>ERTIR_INFERENCE_PLANE_URL</code></td>
 <td><code>http://127.0.0.1:8081/v1</code></td>
 <td>Where the control plane reaches the inference plane. Must include the <code>/v1</code> suffix.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_INFERENCE_PLANE_HOST</code> / <code>_PORT</code></td>
+<td><code>ERTIR_INFERENCE_PLANE_HOST</code> / <code>_PORT</code></td>
 <td><code>127.0.0.1</code> / <code>8081</code></td>
 <td>The inference plane's listen address.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_CONTROL_PLANE_HOST</code> / <code>_PORT</code></td>
+<td><code>ERTIR_CONTROL_PLANE_HOST</code> / <code>_PORT</code></td>
 <td><code>127.0.0.1</code> / <code>8080</code></td>
 <td>The control plane's listen address.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_MAX_RESIDENT</code></td>
+<td><code>ERTIR_MAX_RESIDENT</code></td>
 <td><code>2</code></td>
 <td>How many local model engines may be loaded at once.</td>
 </tr>
 <tr>
-<td><code>THEYGENT_CORS_ORIGINS</code></td>
+<td><code>ERTIR_CORS_ORIGINS</code></td>
 <td>localhost / 127.0.0.1 on <code>:5173</code> and <code>:5174</code> when unset</td>
 <td>Browser origins allowed to call both planes. The shipped <code>.env.example</code> pins it to <code>http://localhost:5174</code>; leave it unless you serve the interface from another port.</td>
 </tr>
@@ -3258,7 +3258,7 @@
 <h2 id="where-things-land">Where things land<a class="headerlink" href="#where-things-land" title="Permanent link">&para;</a></h2>
 <p>After installation, Ertir keeps your data in three places, all under your control:</p>
 <ul>
-<li><strong><code>~/.theygent/inference/</code></strong> — the local model registry, downloaded model weights (under <code>models/</code>), and local credentials for remote APIs.</li>
+<li><strong><code>~/.ertir/inference/</code></strong> — the local model registry, downloaded model weights (under <code>models/</code>), and local credentials for remote APIs.</li>
 <li><strong>Your Postgres</strong> (<code>DATABASE_URL</code>) — agents and their versions, runs, chat sessions, triggers, MCP registrations, connections, and observability traces.</li>
 <li><strong><code>.run/</code></strong> — development log files and process ids (ignored by git).</li>
 </ul>

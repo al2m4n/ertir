@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3653,7 +3653,7 @@
 <p>…with the token itself supplied in the write-only Secret field.</p>
 <div class="admonition warning">
 <p class="admonition-title">Encryption key</p>
-<p>Encrypted secrets are keyed by <code>THEYGENT_SECRET_KEY</code>. If you do not set it, an ephemeral key is generated with a loud warning and your stored secrets will not survive a restart. See the <a href="../../../reference/environment/">environment reference</a>.</p>
+<p>Encrypted secrets are keyed by <code>ERTIR_SECRET_KEY</code>. If you do not set it, an ephemeral key is generated with a loud warning and your stored secrets will not survive a restart. See the <a href="../../../reference/environment/">environment reference</a>.</p>
 </div>
 <h2 id="the-success-error-contract">The success / error contract<a class="headerlink" href="#the-success-error-contract" title="Permanent link">&para;</a></h2>
 <p>On success, a tool binds its return value to <code>out</code> (and any other non-error handle). On failure it binds the error <strong>message</strong> to <code>err</code> and <strong>the run keeps going</strong> — a tool error is structured output, not a crashed run. Downstream nodes fed only by the un-taken branch are skipped. Wire the <code>err</code> port somewhere (an output node, a fallback branch) if you want to handle failures; leave it unwired to simply stop that branch.</p>

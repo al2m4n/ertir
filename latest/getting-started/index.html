@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href=".." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href=".." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3098,7 +3098,7 @@
   CP --&gt;|OpenAI-compatible HTTP| IP
   CP --&gt; PG[(Postgres)]
   IP --&gt; E[Local engine servers]</code></pre>
-<p>Everything runs where <em>you</em> point it: model weights download to <code>~/.theygent/inference/models/</code> on your machine, the model registry stays in a local file, and the control plane's data sits in your own Postgres. Nothing reaches a hosted API unless you explicitly register one — you own every hop. All services bind to localhost by default. Accounts are local too: the first time you open the interface, a short wizard creates the install's admin account, and any further <a href="../running/users/">users, roles, and sign-in providers</a> are yours to manage. Once the services are up, you work entirely in your browser at <code>http://localhost:5174</code>. Read more in <a href="../concepts/">Architecture</a>.</p>
+<p>Everything runs where <em>you</em> point it: model weights download to <code>~/.ertir/inference/models/</code> on your machine, the model registry stays in a local file, and the control plane's data sits in your own Postgres. Nothing reaches a hosted API unless you explicitly register one — you own every hop. All services bind to localhost by default. Accounts are local too: the first time you open the interface, a short wizard creates the install's admin account, and any further <a href="../running/users/">users, roles, and sign-in providers</a> are yours to manage. Once the services are up, you work entirely in your browser at <code>http://localhost:5174</code>. Read more in <a href="../concepts/">Architecture</a>.</p>
 <h2 id="the-ten-minute-path">The ten-minute path<a class="headerlink" href="#the-ten-minute-path" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong><a href="installation/">Installation</a></strong> — clone the repo, create <code>.env</code>, install the engines and dependencies.</li>

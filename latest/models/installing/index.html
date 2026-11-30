@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3182,9 +3182,9 @@
 </code></pre></div>
 <h2 id="where-weights-live-on-disk">Where weights live on disk<a class="headerlink" href="#where-weights-live-on-disk" title="Permanent link">&para;</a></h2>
 <p>Catalog downloads land under your inference plane's model directory:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>~/.theygent/inference/models/&lt;org_name&gt;/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>~/.ertir/inference/models/&lt;org_name&gt;/
 </code></pre></div>
-<p>The repository's <code>org/name</code> is sanitized to <code>org_name</code> (the slash becomes an underscore). To keep weights somewhere else — an external volume, say — set <code>THEYGENT_INFERENCE_PLANE_MODEL_DIR</code> before starting the inference plane. The registry that maps logical ids to weights is a separate file, <code>~/.theygent/inference/registry.json</code>; its parent directory is set by <code>THEYGENT_INFERENCE_PLANE_STATE_DIR</code>. Both are covered in the <a href="../../reference/environment/">environment reference</a>.</p>
+<p>The repository's <code>org/name</code> is sanitized to <code>org_name</code> (the slash becomes an underscore). To keep weights somewhere else — an external volume, say — set <code>ERTIR_INFERENCE_PLANE_MODEL_DIR</code> before starting the inference plane. The registry that maps logical ids to weights is a separate file, <code>~/.ertir/inference/registry.json</code>; its parent directory is set by <code>ERTIR_INFERENCE_PLANE_STATE_DIR</code>. Both are covered in the <a href="../../reference/environment/">environment reference</a>.</p>
 <p>Models registered with <strong>source <code>local-path</code></strong> are <em>not</em> copied here — they stay wherever you pointed the registration.</p>
 <p>Catalog installs also record <em>where they came from</em> (the repository and variant), so a registry export can re-download the same weights on another machine — the weights themselves are never part of an export. See <a href="../#moving-models-to-another-machine">Moving models to another machine</a>.</p>
 <h2 id="editing-a-registered-model">Editing a registered model<a class="headerlink" href="#editing-a-registered-model" title="Permanent link">&para;</a></h2>
@@ -3212,7 +3212,7 @@
 <li><a href="../remote/">Remote models</a> — registering a hosted or remote endpoint under a logical id</li>
 <li><a href="../engines/">The engines</a> — which binding your weights need, and platform support</li>
 <li><a href="../../getting-started/first-chat/">Your first chat</a> — install a model and talk to it</li>
-<li><a href="../../reference/environment/">Environment variables</a> — <code>THEYGENT_INFERENCE_PLANE_MODEL_DIR</code> and friends</li>
+<li><a href="../../reference/environment/">Environment variables</a> — <code>ERTIR_INFERENCE_PLANE_MODEL_DIR</code> and friends</li>
 </ul>
 
 

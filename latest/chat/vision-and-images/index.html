@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3316,20 +3316,20 @@
 <tr>
 <td><code>(llamacpp, images.generation)</code></td>
 <td>stable-diffusion.cpp's <code>sd-cli</code></td>
-<td><code>THEYGENT_SDCPP_BIN</code> or on <code>PATH</code></td>
+<td><code>ERTIR_SDCPP_BIN</code> or on <code>PATH</code></td>
 <td>20 steps</td>
 </tr>
 <tr>
 <td><code>(mlx, images.generation)</code></td>
 <td><code>mflux-generate</code> (FLUX, Apple Silicon)</td>
-<td><code>THEYGENT_MFLUX_BIN</code> (e.g. <code>uv tool install mflux</code>)</td>
+<td><code>ERTIR_MFLUX_BIN</code> (e.g. <code>uv tool install mflux</code>)</td>
 <td>3 steps</td>
 </tr>
 </tbody>
 </table>
 <p><code>sd-cli</code> runs anywhere its binary exists; the FLUX path is Apple Silicon only. If the underlying CLI is missing, the model shows as not-ready on <code>GET /readyz</code> with an install hint rather than failing with a 500. See <a href="../../models/engines/">the engines page</a> for the full matrix.</p>
 <h2 id="artifact-storage">Artifact storage<a class="headerlink" href="#artifact-storage" title="Permanent link">&para;</a></h2>
-<p>Images (and audio) produced by <strong>agents</strong> are stored as local artifacts on the machine running the control plane, under <code>THEYGENT_ARTIFACT_DIR</code> (default: a <code>theygent-artifacts</code> folder in the system temp directory). Artifact ids look like <code>art_&lt;ULID&gt;</code>, and <code>GET /artifacts/{ref}</code> serves only stored <code>art_…</code> ids — passing anything else returns <code>400 invalid_artifact_ref</code>, and an unknown id returns <code>404 artifact_not_found</code>, so the route cannot read arbitrary files. The bytes are never journaled into run history or exported with telemetry, which is why a resumed durable run replays the reference instead of the image.</p>
+<p>Images (and audio) produced by <strong>agents</strong> are stored as local artifacts on the machine running the control plane, under <code>ERTIR_ARTIFACT_DIR</code> (default: a <code>ertir-artifacts</code> folder in the system temp directory). Artifact ids look like <code>art_&lt;ULID&gt;</code>, and <code>GET /artifacts/{ref}</code> serves only stored <code>art_…</code> ids — passing anything else returns <code>400 invalid_artifact_ref</code>, and an unknown id returns <code>404 artifact_not_found</code>, so the route cannot read arbitrary files. The bytes are never journaled into run history or exported with telemetry, which is why a resumed durable run replays the reference instead of the image.</p>
 <p>Direct image-<strong>model</strong> generation creates no artifact: the bytes come back inline and the reply renders straight from them.</p>
 <h2 id="related-pages">Related pages<a class="headerlink" href="#related-pages" title="Permanent link">&para;</a></h2>
 <ul>

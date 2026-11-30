@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3246,11 +3246,11 @@
 <p>Most agents run on the normal interactive path and need nothing beyond the three services above. <strong>Durable execution</strong> — runs that checkpoint each step so they survive a crash and can pause for human input — is required for the <code>human</code>, <code>subgraph</code>, <code>loop</code>, and <code>map</code> node types, and for durable runs launched from the Bench (the <code>POST /agents/{id}/durable-runs</code> path).</p>
 <p>There are two ways to enable it:</p>
 <ul>
-<li><strong>On your own machine:</strong> set <code>THEYGENT_DURABLE=1</code> in your <code>.env</code> and restart. The control plane then runs the durable runtime in-process — no separate program.</li>
-<li><strong>In a server or air-gapped deployment:</strong> run the standalone worker, <code>uv run --package theygent-worker theygent-worker</code>. It is <strong>not</strong> started by <code>make up</code>.</li>
+<li><strong>On your own machine:</strong> set <code>ERTIR_DURABLE=1</code> in your <code>.env</code> and restart. The control plane then runs the durable runtime in-process — no separate program.</li>
+<li><strong>In a server or air-gapped deployment:</strong> run the standalone worker, <code>uv run --package ertir-worker ertir-worker</code>. It is <strong>not</strong> started by <code>make up</code>.</li>
 </ul>
 <p>The durable runtime keeps its bookkeeping in a separate <code>dbos</code> schema inside the same Postgres, and migrates it automatically — there is no extra migration step to remember.</p>
-<p>Without durable mode, running a durable-only agent returns a <code>durable_required</code> error (the interface shows a note telling you to set <code>THEYGENT_DURABLE=1</code>). See <a href="../../running/durable/">Durable runs</a> for the full story.</p>
+<p>Without durable mode, running a durable-only agent returns a <code>durable_required</code> error (the interface shows a note telling you to set <code>ERTIR_DURABLE=1</code>). See <a href="../../running/durable/">Durable runs</a> for the full story.</p>
 <h2 id="make-targets-at-a-glance">Make targets at a glance<a class="headerlink" href="#make-targets-at-a-glance" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

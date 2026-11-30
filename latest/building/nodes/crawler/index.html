@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3487,7 +3487,7 @@
 <p>Apify bills the account that owns the token. Three things bound what a crawler node can spend:</p>
 <ul>
 <li><strong>The node's charge cap</strong>, <code>limits.maxChargeUsd</code>, sent with every run. It is the cap that matters for pay-per-event Actors, which most popular Actors are.</li>
-<li><strong>The platform ceiling</strong>, <strong>Settings → Crawlers</strong> (<code>crawler.max_charge_usd</code>, default $1.00). Every run's cap is held under it, so no agent can raise its own. Lowering it applies to the next call. An administrator can cap it from the environment with <code>THEYGENT_CRAWLER_MAX_CHARGE_USD</code>.</li>
+<li><strong>The platform ceiling</strong>, <strong>Settings → Crawlers</strong> (<code>crawler.max_charge_usd</code>, default $1.00). Every run's cap is held under it, so no agent can raise its own. Lowering it applies to the next call. An administrator can cap it from the environment with <code>ERTIR_CRAWLER_MAX_CHARGE_USD</code>.</li>
 <li><strong>The fixed input</strong>: result counts and add-ons the model can't touch.</li>
 </ul>
 <p>The <a href="../../../running/observability/">run waterfall</a> shows what each crawl returned and cost: a crawler node's row (or, in capability mode, the tool call's row inside the llm) shows the number of items and the charge Apify reported. Only durable runs report the charge — the synchronous call an interactive run uses names no run to ask about.</p>

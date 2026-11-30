@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3537,19 +3537,19 @@
 <p>A registered model whose exact (engine, modality) combination has no server is refused with a clear error rather than being served wrong. <code>openai-compatible</code> endpoints aren't in this table — they serve whatever the upstream serves, and you declare the modality when you register them.</p>
 <div class="admonition note">
 <p class="admonition-title">Image generation needs extra setup</p>
-<p>The image-generation engines (stable-diffusion.cpp's <code>sd-cli</code> and <code>mflux</code>) are the newest and least-exercised paths, and their binaries are <strong>not</strong> installed by the standard engine install. You must build/install them yourself and point Ertir at them (<code>THEYGENT_SDCPP_BIN</code>, <code>THEYGENT_MFLUX_BIN</code>) before an image-generation model will run. See <a href="../../chat/vision-and-images/">Image generation in chat</a>.</p>
+<p>The image-generation engines (stable-diffusion.cpp's <code>sd-cli</code> and <code>mflux</code>) are the newest and least-exercised paths, and their binaries are <strong>not</strong> installed by the standard engine install. You must build/install them yourself and point Ertir at them (<code>ERTIR_SDCPP_BIN</code>, <code>ERTIR_MFLUX_BIN</code>) before an image-generation model will run. See <a href="../../chat/vision-and-images/">Image generation in chat</a>.</p>
 </div>
 <h2 id="how-managed-engines-run">How managed engines run<a class="headerlink" href="#how-managed-engines-run" title="Permanent link">&para;</a></h2>
 <p>You never start or stop a managed engine by hand. Ertir handles the whole lifecycle, and understanding it explains a few things you'll notice.</p>
 <p><strong>Lazy start.</strong> An engine spawns on the <strong>first call</strong> to one of its logical ids, on a free local port, and Ertir waits for it to become healthy before forwarding your request. This is why the very first call to a model is slower than the ones after it — the model is loading. Large models take longer; startup waits allow a few minutes for llama.cpp and MLX, and up to ten for vLLM. Once loaded, the engine stays <strong>warm</strong> for subsequent calls.</p>
-<p><strong>A resident ceiling.</strong> Only a limited number of engines stay loaded at once — <strong>two by default</strong> (<code>THEYGENT_MAX_RESIDENT</code>). When a new engine is needed and the ceiling is full, Ertir <strong>evicts</strong> one to make room, choosing the lowest-priority, least-recently-used engine. An engine with a request in flight is <strong>never</strong> evicted; if nothing can be freed, the new call is refused with a <code>no_capacity</code> error rather than thrashing.</p>
+<p><strong>A resident ceiling.</strong> Only a limited number of engines stay loaded at once — <strong>two by default</strong> (<code>ERTIR_MAX_RESIDENT</code>). When a new engine is needed and the ceiling is full, Ertir <strong>evicts</strong> one to make room, choosing the lowest-priority, least-recently-used engine. An engine with a request in flight is <strong>never</strong> evicted; if nothing can be freed, the new call is refused with a <code>no_capacity</code> error rather than thrashing.</p>
 <p><strong>Abandoned calls are cancelled.</strong> If the caller hangs up before an answer arrives — its client timed out, or the connection closed — Ertir closes the request to the engine right away instead of holding it open for an answer nobody will read. That holds for every call that returns one answer rather than a stream: chat answers, embeddings, transcriptions, speech, and generated images. Engines that watch for a closed connection stop working on the request at once, so the engine is free for the next call — llama.cpp stops generating a chat answer, and the bundled image generator stops an abandoned render and skips one still waiting its turn, which matters most because a render can take minutes. Either way, a model you asked to evict no longer waits for the abandoned answer before it unloads. A request to a hosted endpoint is closed the same way.</p>
 <p><strong>Idle reaping.</strong> An engine left idle longer than its idle timeout (<strong>900 seconds</strong> by default) is torn down automatically by a background sweep, freeing its memory. Mark a model <strong>Keep warm</strong> to exempt it from reaping.</p>
 <p><strong>Manual control.</strong> From a model's row in <a href="../">Registries</a>, <strong>Warm</strong> preloads an engine (so the next call skips the cold start) and <strong>Evict</strong> frees it now. Both are safe no-ops for reachable endpoints and models that aren't loaded.</p>
 <p><strong>Missing binaries fail cleanly.</strong> If a model's engine binary isn't installed on the machine, the call returns <code>engine_unavailable</code> — a clear, up-front error — never a mysterious crash on first inference.</p>
 <p><strong>A failed engine is replaced.</strong> If an engine reports that it can no longer compute (llama.cpp's <code>Compute error</code>, usually after it ran out of GPU memory) or its process dies, Ertir stops using it: the call fails with <code>engine_failed</code> (503, safe to retry), the engine is shut down, and the next call starts a fresh one. The model's row in <a href="../">Registries</a> shows a red <strong>failed</strong> badge, with the reason on hover, until the replacement starts.</p>
 <p><strong>A dropped request is named.</strong> If an engine closes the connection before it finishes an answer, the call fails with <code>engine_dropped_request</code>, and the engine keeps serving other requests. This covers a reply cut off partway through a stream, which would otherwise read as a finished, shorter answer. The inference plane doesn't retry a request to a local engine; the caller's own retry policy decides. See <a href="../../reference/troubleshooting/#engine_dropped_request-502-or-an-error-at-the-end-of-a-stream">troubleshooting</a> for the known MLX tool-call cause.</p>
-<p><strong>Engine logs.</strong> Each managed engine writes its own output — model loading, warnings, errors — to a log file under the inference plane's state directory (<code>~/.theygent/inference/logs/</code> by default), one file per model and modality, kept across restarts and rotated at 8 MB. Open it from the <strong>Logs</strong> button on the model's row, or with <code>GET /admin/models/{id}/logs</code>.</p>
+<p><strong>Engine logs.</strong> Each managed engine writes its own output — model loading, warnings, errors — to a log file under the inference plane's state directory (<code>~/.ertir/inference/logs/</code> by default), one file per model and modality, kept across restarts and rotated at 8 MB. Open it from the <strong>Logs</strong> button on the model's row, or with <code>GET /admin/models/{id}/logs</code>.</p>
 <pre class="mermaid"><code>stateDiagram-v2
   [*] --&gt; Cold
   Cold --&gt; Loading: first call to the id
@@ -3573,7 +3573,7 @@
 </div>
 </div>
 </div>
-<p>Ertir finds each binary by checking an explicit environment override first, then your <code>PATH</code>, then (for Python-module servers) <code>python -m …</code>. To point at a binary in a non-standard location, set its override — <code>THEYGENT_LLAMACPP_BIN</code>, <code>THEYGENT_MLX_BIN</code>, <code>THEYGENT_MLX_VLM_BIN</code>, <code>THEYGENT_MLX_AUDIO_BIN</code>, <code>THEYGENT_WHISPERCPP_BIN</code>, <code>THEYGENT_VLLM_BIN</code>, <code>THEYGENT_SDCPP_BIN</code>, or <code>THEYGENT_MFLUX_BIN</code>. The full list is in the <a href="../../reference/environment/">environment reference</a>.</p>
+<p>Ertir finds each binary by checking an explicit environment override first, then your <code>PATH</code>, then (for Python-module servers) <code>python -m …</code>. To point at a binary in a non-standard location, set its override — <code>ERTIR_LLAMACPP_BIN</code>, <code>ERTIR_MLX_BIN</code>, <code>ERTIR_MLX_VLM_BIN</code>, <code>ERTIR_MLX_AUDIO_BIN</code>, <code>ERTIR_WHISPERCPP_BIN</code>, <code>ERTIR_VLLM_BIN</code>, <code>ERTIR_SDCPP_BIN</code>, or <code>ERTIR_MFLUX_BIN</code>. The full list is in the <a href="../../reference/environment/">environment reference</a>.</p>
 <p>Ertir launches and supervises these binaries but never builds or downloads them — that part is on you (or on <code>make engines</code>).</p>
 <h2 id="checking-whats-ready">Checking what's ready<a class="headerlink" href="#checking-whats-ready" title="Permanent link">&para;</a></h2>
 <p>Which engines and modalities your machine can actually run is reported by the inference plane's readiness endpoint. Every (engine, modality) <strong>slot</strong> shows separately — a chat slot as the bare engine name (<code>llamacpp</code>, <code>mlx</code>), a non-chat slot as <code>engine:modality</code> (<code>mlx:vision</code>, <code>llamacpp:audio.transcription</code>) — and a not-ready slot carries a reason with an install hint:</p>
@@ -3587,7 +3587,7 @@
 <li><a href="../installing/">Installing local models</a> — installing weights for these engines</li>
 <li><a href="../remote/">Remote models</a> — the <code>openai-compatible</code> binding</li>
 <li><a href="../../getting-started/installation/">Installation</a> — running <code>make engines</code></li>
-<li><a href="../../reference/environment/">Environment variables</a> — <code>THEYGENT_MAX_RESIDENT</code>, binary overrides, and more</li>
+<li><a href="../../reference/environment/">Environment variables</a> — <code>ERTIR_MAX_RESIDENT</code>, binary overrides, and more</li>
 </ul>
 
 

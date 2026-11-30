@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3197,13 +3197,13 @@
 <tr>
 <td><code>telemetry.io_capture</code></td>
 <td><code>full</code></td>
-<td><code>THEYGENT_IO_CAPTURE</code> (cap)</td>
+<td><code>ERTIR_IO_CAPTURE</code> (cap)</td>
 <td>The deployment-wide ceiling on node input/output capture: <code>off</code>, <code>metadata</code> or <code>full</code>. Each agent's own policy applies under it.</td>
 </tr>
 <tr>
 <td><code>telemetry.io_capture_max_bytes</code></td>
 <td><code>262144</code></td>
-<td><code>THEYGENT_IO_CAPTURE_MAX_BYTES</code> (cap)</td>
+<td><code>ERTIR_IO_CAPTURE_MAX_BYTES</code> (cap)</td>
 <td>The size cap for one captured payload. A larger payload is stored truncated, with its true size.</td>
 </tr>
 <tr>
@@ -3233,7 +3233,7 @@
 <tr>
 <td><code>telemetry.otlp_redact_attrs</code></td>
 <td>none</td>
-<td><code>THEYGENT_OTEL_REDACT_ATTRS</code> (pin)</td>
+<td><code>ERTIR_OTEL_REDACT_ATTRS</code> (pin)</td>
 <td>Span attribute names replaced with <code>[redacted]</code> before export. The local span store keeps them.</td>
 </tr>
 </tbody>
@@ -3309,7 +3309,7 @@
 <tr>
 <td><code>mcp.call_timeout_s</code></td>
 <td><code>120</code></td>
-<td><code>THEYGENT_MCP_CALL_TIMEOUT_S</code> (pin)</td>
+<td><code>ERTIR_MCP_CALL_TIMEOUT_S</code> (pin)</td>
 <td>Seconds one MCP tool call may take. Applies to new and reconnected server connections.</td>
 </tr>
 <tr>
@@ -3321,13 +3321,13 @@
 <tr>
 <td><code>mcp.extra_registries</code></td>
 <td>none</td>
-<td><code>THEYGENT_MCP_REGISTRIES</code> (pin)</td>
+<td><code>ERTIR_MCP_REGISTRIES</code> (pin)</td>
 <td>Self-hosted MCP registries to browse alongside the public ones.</td>
 </tr>
 <tr>
 <td><code>mcp.oauth_redirect_url</code></td>
 <td><code>http://localhost:8080/mcp/oauth/callback</code></td>
-<td><code>THEYGENT_OAUTH_REDIRECT_URL</code> (pin)</td>
+<td><code>ERTIR_OAUTH_REDIRECT_URL</code> (pin)</td>
 <td>Where an authorization server sends the browser back after consent. Change it behind a reverse proxy.</td>
 </tr>
 </tbody>
@@ -3353,7 +3353,7 @@
 <tr>
 <td><code>auth.oidc_redirect_url</code></td>
 <td><code>http://localhost:8080/auth/oidc/callback</code></td>
-<td><code>THEYGENT_OIDC_REDIRECT_URL</code> (pin)</td>
+<td><code>ERTIR_OIDC_REDIRECT_URL</code> (pin)</td>
 <td>The redirect URI to register with each sign-in provider.</td>
 </tr>
 </tbody>

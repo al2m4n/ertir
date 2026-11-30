@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3441,8 +3441,8 @@
 <h3 id="what-is-captured-by-default">What is captured by default<a class="headerlink" href="#what-is-captured-by-default" title="Permanent link">&para;</a></h3>
 <p>The effective level for a run is the <strong>minimum</strong> of three things: a deployment ceiling, a topology default (used when an agent has set no policy of its own), and any per-agent policy.</p>
 <ul>
-<li><strong>The deployment ceiling</strong> is the environment variable <code>THEYGENT_IO_CAPTURE</code> (<code>off</code>, <code>metadata</code>, or <code>full</code>). It defaults to <strong><code>full</code></strong> — the sensible default for a local daily driver — and no agent can capture above it.</li>
-<li><strong>The topology default</strong> is <code>THEYGENT_TOPOLOGY</code> (<code>local</code> or <code>hosted</code>), default <code>local</code>. A <code>local</code> topology defaults to <code>full</code>; a <code>hosted</code> topology defaults to <code>metadata</code>, so raw payloads never land in a hosted database by default (an agent can still opt back up to <code>full</code>, capped by the ceiling).</li>
+<li><strong>The deployment ceiling</strong> is the environment variable <code>ERTIR_IO_CAPTURE</code> (<code>off</code>, <code>metadata</code>, or <code>full</code>). It defaults to <strong><code>full</code></strong> — the sensible default for a local daily driver — and no agent can capture above it.</li>
+<li><strong>The topology default</strong> is <code>ERTIR_TOPOLOGY</code> (<code>local</code> or <code>hosted</code>), default <code>local</code>. A <code>local</code> topology defaults to <code>full</code>; a <code>hosted</code> topology defaults to <code>metadata</code>, so raw payloads never land in a hosted database by default (an agent can still opt back up to <code>full</code>, capped by the ceiling).</li>
 </ul>
 <p>So out of the box, on a local install, full input/output capture is on and the inspector shows everything.</p>
 <h3 id="changing-capture-for-one-agent">Changing capture for one agent<a class="headerlink" href="#changing-capture-for-one-agent" title="Permanent link">&para;</a></h3>
@@ -3480,7 +3480,7 @@ Telemetry → io retention days</strong>, which covers every agent without a ret
 default, keeps everything). Once an hour the control plane deletes payloads older than that. The
 run, its timing and its spans stay. Only the inputs and outputs go.</p>
 <h3 id="the-size-cap">The size cap<a class="headerlink" href="#the-size-cap" title="Permanent link">&para;</a></h3>
-<p>Individual payloads are capped so a single huge value can't bloat the store. The cap is <code>THEYGENT_IO_CAPTURE_MAX_BYTES</code>, default <code>262144</code> (256 KiB). An over-cap value is not dropped — it is stored as a preview plus its true byte size, and the inspector shows an amber note: "Payload truncated to the capture cap (the byte counts are the true sizes)."</p>
+<p>Individual payloads are capped so a single huge value can't bloat the store. The cap is <code>ERTIR_IO_CAPTURE_MAX_BYTES</code>, default <code>262144</code> (256 KiB). An over-cap value is not dropped — it is stored as a preview plus its true byte size, and the inspector shows an amber note: "Payload truncated to the capture cap (the byte counts are the true sizes)."</p>
 <h2 id="token-usage-on-model-spans">Token usage on model spans<a class="headerlink" href="#token-usage-on-model-spans" title="Permanent link">&para;</a></h2>
 <p>When a model reports usage, it lands on that model's <code>model.generate</code> phase span as three attributes: <code>gen_ai.usage.input_tokens</code>, <code>gen_ai.usage.output_tokens</code>, and <code>gen_ai.usage.total_tokens</code>. Per-node and per-run totals shown in the inspector are summed over these — so a multi-turn tool-calling loop accumulates all its turns onto the one LLM node, and the run-root row shows the whole-run total.</p>
 <p>Two things worth knowing:</p>
@@ -3505,8 +3505,8 @@ run, its timing and its spans stay. Only the inputs and outputs go.</p>
 <p>What crosses, and what does not:</p>
 <ul>
 <li><strong>Only span scalars are exported</strong> — timing, status, model id, token usage, byte sizes, worker attribution. The captured input/output <strong>payloads never leave the machine</strong> via OTLP; they stay in the local store.</li>
-<li>Exported spans carry <code>service.name = theygent-control-plane</code> plus <code>theygent.run_id</code>, <code>theygent.node_id</code>, <code>theygent.status</code>, <code>theygent.executor_id</code>, and <code>theygent.worker_host</code>. The ids are deterministic, so the exported trace nests exactly like the in-app waterfall — including when a durable run resumes on a different worker after a crash.</li>
-<li>To scrub an attribute on the exported copy, list its names in <code>THEYGENT_OTEL_REDACT_ATTRS</code> (comma-separated). Those values are replaced with <code>[redacted]</code> on the way out while the local span keeps them intact.</li>
+<li>Exported spans carry <code>service.name = ertir-control-plane</code> plus <code>ertir.run_id</code>, <code>ertir.node_id</code>, <code>ertir.status</code>, <code>ertir.executor_id</code>, and <code>ertir.worker_host</code>. The ids are deterministic, so the exported trace nests exactly like the in-app waterfall — including when a durable run resumes on a different worker after a crash.</li>
+<li>To scrub an attribute on the exported copy, list its names in <code>ERTIR_OTEL_REDACT_ATTRS</code> (comma-separated). Those values are replaced with <code>[redacted]</code> on the way out while the local span keeps them intact.</li>
 </ul>
 <h2 id="when-the-trace-is-empty">When the trace is empty<a class="headerlink" href="#when-the-trace-is-empty" title="Permanent link">&para;</a></h2>
 <p>If observability is off or a run recorded no spans, the waterfall shows a plain note — "Trace unavailable — observability may be off, or no spans were recorded for this run." — rather than hammering the server. Telemetry is also fail-safe by design: a capture or write failure degrades with a warning and never fails the run it was observing.</p>
@@ -3516,7 +3516,7 @@ run, its timing and its spans stay. Only the inputs and outputs go.</p>
 <li><a href="../bench/">The Bench</a> — where you compare runs and read token usage and cost.</li>
 <li><a href="../../concepts/runs-and-sessions/">Runs and sessions</a> — the run lifecycle and where output comes from.</li>
 <li><a href="../../building/nodes/ratelimit-quota/">Rate limit &amp; quota nodes</a> — the quota gate that meters the same token usage.</li>
-<li><a href="../../reference/environment/">Environment variables</a> — the full list of <code>THEYGENT_*</code> and OTLP settings.</li>
+<li><a href="../../reference/environment/">Environment variables</a> — the full list of <code>ERTIR_*</code> and OTLP settings.</li>
 </ul>
 
 

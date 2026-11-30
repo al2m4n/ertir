@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3331,14 +3331,14 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;username&quot;: &quot;ada&quot;, &quot;password&quot;: &quot;correct-horse-battery&quot;, &quot;display_name&quot;: &quot;Ada&quot;}&#39;</span>
 </code></pre></div>
-<p>It returns <code>201</code> with <code>{"token": "tys_…", "user": {…}}</code> — you are already signed in. Once <strong>any</strong> account exists, setup is permanently closed: further calls return <code>409 setup_already_complete</code>.</p>
+<p>It returns <code>201</code> with <code>{"token": "ers_…", "user": {…}}</code> — you are already signed in. Once <strong>any</strong> account exists, setup is permanently closed: further calls return <code>409 setup_already_complete</code>.</p>
 <h2 id="signing-in">Signing in<a class="headerlink" href="#signing-in" title="Permanent link">&para;</a></h2>
 <p>Local accounts sign in with a username and password:</p>
 <ul>
 <li><strong>Usernames are lowercase handles</strong> — letters and digits, with <code>.</code> <code>_</code> <code>-</code> allowed after the first character. Sign-in is case-insensitive (<code>Ada</code> and <code>ada</code> are the same account); the display name is free text.</li>
 <li><strong>Passwords are at least 8 characters</strong> and are stored only as a memory-hard hash — never recoverable, by anyone.</li>
 </ul>
-<p><code>POST /auth/login</code> returns <code>{token, user}</code>. The token is an opaque <code>tys_…</code> bearer that you present on every subsequent call as <code>Authorization: Bearer tys_…</code>; the server stores only its hash. A wrong password and an unknown username get one indistinguishable answer — <code>401 invalid_credentials</code> — while a disabled account is its own honest <code>403 account_disabled</code>.</p>
+<p><code>POST /auth/login</code> returns <code>{token, user}</code>. The token is an opaque <code>ers_…</code> bearer that you present on every subsequent call as <code>Authorization: Bearer ers_…</code>; the server stores only its hash. A wrong password and an unknown username get one indistinguishable answer — <code>401 invalid_credentials</code> — while a disabled account is its own honest <code>403 account_disabled</code>.</p>
 <div class="admonition note">
 <p class="admonition-title">Session lifetime</p>
 <p>A sign-in lasts <strong>168 hours (7 days)</strong> by default. Admins change this with the <code>auth.session_ttl_hours</code> platform setting on the Settings page; the new value applies to sessions minted after the change — existing sessions keep the expiry they were issued with. <strong>Sign out</strong> (in the profile menu) revokes the presented session immediately.</p>
@@ -3441,11 +3441,11 @@
 <h2 id="personal-api-keys">Personal API keys<a class="headerlink" href="#personal-api-keys" title="Permanent link">&para;</a></h2>
 <p>An API key is a long-lived programmatic bearer — the recommended way for <strong>your own frontends, scripts, and CI jobs</strong> to call the control plane. Any user can mint one from the profile menu (<strong>API keys → Create</strong>), or over the API:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:8080/auth/api-keys<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer tys_your-session-token&quot;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer ers_your-session-token&quot;</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;name&quot;: &quot;deploy-script&quot;}&#39;</span>
 </code></pre></div>
-<p>The <code>201</code> response contains the raw <code>tyk_…</code> token <strong>exactly once</strong> — it is stored hashed and can never be shown again. Afterwards, only the key's first characters identify it in the list.</p>
+<p>The <code>201</code> response contains the raw <code>erk_…</code> token <strong>exactly once</strong> — it is stored hashed and can never be shown again. Afterwards, only the key's first characters identify it in the list.</p>
 <p>The rules that keep keys safe:</p>
 <ul>
 <li><strong>A key never widens.</strong> Its role is capped at your role when minted (requesting more is a <code>400</code>), <em>and</em> narrowed to your current role at use — demote an account and every key it owns instantly narrows with it, no rotation needed.</li>
@@ -3453,17 +3453,17 @@
 </ul>
 <p>A key opens <strong>both</strong> the regular API surface and the unattended invoke endpoint. Calling a regular endpoint:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>http://localhost:8080/agents<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer tyk_your-api-key&quot;</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer erk_your-api-key&quot;</span>
 </code></pre></div>
 <p>Calling a published agent's <a href="../triggers/#token-invoke">unattended invoke endpoint</a>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:8080/agents/agent.my-agent/invoke<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer tyk_your-api-key&quot;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer erk_your-api-key&quot;</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;input&quot;: &quot;summarize today&#39;</span><span class="se">\&#39;</span><span class="s1">&#39;s incidents&quot;}&#39;</span>
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">What opens <code>/invoke</code></p>
-<p><code>POST /agents/{id}/invoke</code> accepts an API key <strong>or</strong> the per-deploy <code>THEYGENT_INVOKE_TOKEN</code> (see <a href="../triggers/#token-invoke">Triggers</a>). Interactive <code>tys_…</code> session tokens deliberately do <strong>not</strong> open it — it is the unattended surface. With neither credential configured nor any key presented, the endpoint stays closed (<code>401</code>).</p>
+<p><code>POST /agents/{id}/invoke</code> accepts an API key <strong>or</strong> the per-deploy <code>ERTIR_INVOKE_TOKEN</code> (see <a href="../triggers/#token-invoke">Triggers</a>). Interactive <code>ers_…</code> session tokens deliberately do <strong>not</strong> open it — it is the unattended surface. With neither credential configured nor any key presented, the endpoint stays closed (<code>401</code>).</p>
 </div>
 <h2 id="single-sign-on">Single sign-on<a class="headerlink" href="#single-sign-on" title="Permanent link">&para;</a></h2>
 <p>Admins configure sign-in providers under <strong>Settings → Sign-in</strong>. Each enabled provider becomes a button on the login screen; the whole flow is authorization code + PKCE, resolved server-side — the control plane exchanges the code and reads the provider's userinfo endpoint, then bounces the browser back to the interface with a fresh session token.</p>
@@ -3475,20 +3475,20 @@
 <p>Common to both: <code>client_id</code>, a <strong>client secret</strong> (write-only — encrypted at rest, never echoed back; sending a new one rotates it in place), <code>scopes</code> (default <code>openid profile email</code>), and the provisioning policy below.</p>
 <div class="admonition warning">
 <p class="admonition-title">Set a persistent secret key first</p>
-<p>The client secret is encrypted with <code>THEYGENT_SECRET_KEY</code>. If that variable is unset, the control plane falls back to an <strong>ephemeral key that does not survive a restart</strong> — so after the next restart the stored secret can no longer be decrypted and sign-in fails until you re-enter it. Set a stable <a href="../../reference/environment/"><code>THEYGENT_SECRET_KEY</code></a> <em>before</em> configuring a provider (generate one with <code>python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"</code>).</p>
+<p>The client secret is encrypted with <code>ERTIR_SECRET_KEY</code>. If that variable is unset, the control plane falls back to an <strong>ephemeral key that does not survive a restart</strong> — so after the next restart the stored secret can no longer be decrypted and sign-in fails until you re-enter it. Set a stable <a href="../../reference/environment/"><code>ERTIR_SECRET_KEY</code></a> <em>before</em> configuring a provider (generate one with <code>python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"</code>).</p>
 </div>
 <h3 id="the-redirect-url">The redirect URL<a class="headerlink" href="#the-redirect-url" title="Permanent link">&para;</a></h3>
 <p>When you register the app with your provider, the redirect / callback URL to enter is:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>http://localhost:8080/auth/oidc/callback
 </code></pre></div>
-<p>— that is, <code>{control-plane}/auth/oidc/callback</code>. If your control plane is reached at a different address (a reverse proxy, a non-default bind), change it with the <code>auth.oidc_redirect_url</code> platform setting or pin it with the <code>THEYGENT_OIDC_REDIRECT_URL</code> <a href="../../reference/environment/">environment variable</a>.</p>
+<p>— that is, <code>{control-plane}/auth/oidc/callback</code>. If your control plane is reached at a different address (a reverse proxy, a non-default bind), change it with the <code>auth.oidc_redirect_url</code> platform setting or pin it with the <code>ERTIR_OIDC_REDIRECT_URL</code> <a href="../../reference/environment/">environment variable</a>.</p>
 <h3 id="worked-example-an-oidc-provider-google-style">Worked example: an OIDC provider (Google-style)<a class="headerlink" href="#worked-example-an-oidc-provider-google-style" title="Permanent link">&para;</a></h3>
 <ol>
 <li>In the provider's console, create an OAuth client, register the redirect URL above, and note the client id and secret.</li>
 <li>Create the provider (interface: <strong>Settings → Sign-in → Add provider</strong>; API below):</li>
 </ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:8080/auth/providers<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer tys_your-admin-session&quot;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer ers_your-admin-session&quot;</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{</span>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="s1">    &quot;name&quot;: &quot;Google&quot;,</span>
@@ -3531,7 +3531,7 @@
 <h2 id="related-pages">Related pages<a class="headerlink" href="#related-pages" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../triggers/">Triggers &amp; webhooks</a> — the unattended entry points API keys open.</li>
-<li><a href="../../reference/environment/">Environment variables</a> — <code>THEYGENT_OIDC_REDIRECT_URL</code>, <code>THEYGENT_INVOKE_TOKEN</code>.</li>
+<li><a href="../../reference/environment/">Environment variables</a> — <code>ERTIR_OIDC_REDIRECT_URL</code>, <code>ERTIR_INVOKE_TOKEN</code>.</li>
 <li><a href="../../import-export/">Import &amp; export</a> — admin-only, like everything that moves the whole install.</li>
 <li><a href="../../concepts/runs-and-sessions/">Runs &amp; sessions</a> — the history that outlives accounts.</li>
 </ul>

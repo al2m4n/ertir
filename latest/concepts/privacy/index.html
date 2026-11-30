@@ -100,7 +100,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Ertir Docs" class="md-header__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -552,7 +552,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Ertir Docs" class="md-nav__button md-logo" aria-label="Ertir Docs" data-md-component="logo">
       
-  <img src="../../assets/logo/theygent-mark-white.svg" alt="logo">
+  <img src="../../assets/logo/ertir-mark-white.svg" alt="logo">
 
     </a>
     Ertir Docs
@@ -3137,11 +3137,11 @@
 </tr>
 <tr>
 <td>Model weights</td>
-<td>The inference plane's model directory, <code>~/.theygent/inference/models/</code> by default (<code>THEYGENT_INFERENCE_PLANE_MODEL_DIR</code>). Weights you register by path stay where they are.</td>
+<td>The inference plane's model directory, <code>~/.ertir/inference/models/</code> by default (<code>ERTIR_INFERENCE_PLANE_MODEL_DIR</code>). Weights you register by path stay where they are.</td>
 </tr>
 <tr>
 <td>The model registry and hosted-API keys</td>
-<td>Local files under <code>~/.theygent/inference/</code> (<code>THEYGENT_INFERENCE_PLANE_STATE_DIR</code>). Keys are referenced as <code>secret://NAME</code> and never sent to the control plane.</td>
+<td>Local files under <code>~/.ertir/inference/</code> (<code>ERTIR_INFERENCE_PLANE_STATE_DIR</code>). Keys are referenced as <code>secret://NAME</code> and never sent to the control plane.</td>
 </tr>
 <tr>
 <td>Agents, runs, sessions, traces</td>
@@ -3153,7 +3153,7 @@
 </tr>
 <tr>
 <td>Tool and MCP secrets</td>
-<td>The control plane's secret store, encrypted with <code>THEYGENT_SECRET_KEY</code>. Agents carry references, never values.</td>
+<td>The control plane's secret store, encrypted with <code>ERTIR_SECRET_KEY</code>. Agents carry references, never values.</td>
 </tr>
 <tr>
 <td>What a crawler collects</td>
@@ -3161,7 +3161,7 @@
 </tr>
 <tr>
 <td>Audio and images</td>
-<td>Local artifacts under <code>THEYGENT_ARTIFACT_DIR</code> on the control-plane host — never written into run history or exported with traces.</td>
+<td>Local artifacts under <code>ERTIR_ARTIFACT_DIR</code> on the control-plane host — never written into run history or exported with traces.</td>
 </tr>
 </tbody>
 </table>
@@ -3189,7 +3189,7 @@
 <tr>
 <td>MCP registries</td>
 <td>When you open <strong>Browse hubs</strong> on the MCP page.</td>
-<td>Your searches. Replace the public hubs with a registry you host by setting <code>THEYGENT_MCP_REGISTRIES</code> — see <a href="../../mcp/#installing-from-a-hub">MCP servers</a>.</td>
+<td>Your searches. Replace the public hubs with a registry you host by setting <code>ERTIR_MCP_REGISTRIES</code> — see <a href="../../mcp/#installing-from-a-hub">MCP servers</a>.</td>
 </tr>
 <tr>
 <td>The Apify Store</td>
@@ -3212,14 +3212,14 @@
 <li><strong>Install while connected</strong> — or on a connected machine of the same platform that you then move across. Follow <a href="../../getting-started/installation/">Installation</a> through <code>make engines</code>, and run <code>make up</code> once so dependencies install and the schema migrates.</li>
 <li><strong>Bring the weights.</strong> Install models from the catalog while connected, or copy GGUF files and MLX model folders onto the host and <a href="../../models/installing/#register-a-model-already-on-disk">register them by path</a>. Avoid hand-registered <code>source: hf</code> models on an offline host: their engine looks for the weights on Hugging Face when it starts.</li>
 <li><strong>Keep retrieval local.</strong> Bind your <a href="../../rag/">retrieval sources</a> to a local embedding model, and ingest by uploading files or crawling sites on your own network.</li>
-<li><strong>Mirror what people browse.</strong> If the MCP hub browser should work, set <code>THEYGENT_MCP_REGISTRIES</code> to a registry you host; it doubles as an allowlist of servers people can install.</li>
+<li><strong>Mirror what people browse.</strong> If the MCP hub browser should work, set <code>ERTIR_MCP_REGISTRIES</code> to a registry you host; it doubles as an allowlist of servers people can install.</li>
 <li><strong>Run durable work in-house.</strong> On a server, run the standalone durable worker next to the control plane — see <a href="../../running/durable/">Durable runs</a>.</li>
 </ol>
 <p>The startup price-list request fails fast and falls back to the bundled copy; nothing else expects to be online.</p>
 <h2 id="who-can-reach-your-install">Who can reach your install<a class="headerlink" href="#who-can-reach-your-install" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>The control plane requires sign-in.</strong> A fresh install's API is closed until the first-run wizard creates an admin; after that, every call carries a bearer token. See <a href="../../running/users/">Users, roles and sign-in</a>.</li>
-<li><strong>The inference plane has no sign-in of its own.</strong> It listens on <code>127.0.0.1</code> by default (<code>THEYGENT_INFERENCE_PLANE_HOST</code>), and anything that can reach port 8081 can use your models. Keep it on loopback or a private network you trust.</li>
+<li><strong>The inference plane has no sign-in of its own.</strong> It listens on <code>127.0.0.1</code> by default (<code>ERTIR_INFERENCE_PLANE_HOST</code>), and anything that can reach port 8081 can use your models. Keep it on loopback or a private network you trust.</li>
 </ul>
 
 
