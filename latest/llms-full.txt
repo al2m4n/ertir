@@ -51,7 +51,7 @@ Screen recordings of the real product, if you would rather see it than read it f
 
 ## How it fits together
 
-Ertir runs as four local services, brought up together with `make up`:
+Ertir runs as three local services, brought up together with `make up`:
 
 ```mermaid
 graph LR
@@ -61,17 +61,11 @@ graph LR
     CP --> PG[(Postgres)]
     IP --> ENG[Local engines: llama.cpp / MLX / vLLM]
     IP --> API[Any OpenAI-compatible API you register]
-    CC[Claude Code] --> AG[AI gateway :8082]
-    AG --> ANT[Anthropic API]
-    AG -->|local models| IP
-    AG -->|metadata only| CP
 ```
 
 - The **interface** is the web app where you build, chat, and observe.
 - The **control plane** orchestrates agents: it stores agent versions, executes graphs, records runs and sessions, and handles triggers. It talks to models only over HTTP.
 - The **inference plane** is yours alone: it holds the model registry, downloads weights, spawns and supervises local engine servers, and proxies to any remote API you register. When you chat directly with a model, raw media (voice recordings, images) goes to it straight from your browser; in an agent run — which the control plane orchestrates — that media is uploaded to the control plane as an artifact and handed to nodes by reference.
-
-- The **AI gateway** sits between your team's Claude Code and its models to cut what it costs: it records what each exchange cost and what routing would save, then — when you choose — routes work to cheaper Claude models, and to models you run yourself in the shares you set. See [AI Gateway](ai-gateway/index.md).
 
 - The **MCP server** gives coding agents — Claude Code, Codex, OpenCode — Ertir as tools: offload work to your local models, run and build agents, and search your documents and code. See [Use Ertir from coding agents](coding-agents/index.md).
 
@@ -112,7 +106,6 @@ Ertir is the new name of TheYgent. It is the same project: the same code, the sa
 | Environment variables | `THEYGENT_*` (see [environment variables](reference/environment.md)) |
 | Data folder | `~/.theygent` |
 | Webhook signature header | `X-TheYgent-Signature` |
-| AI gateway key header | `X-TheYgent-Gateway-Key` |
 | Python packages and modules, npm packages, Docker and Kubernetes names | `theygent…` |
 
 If a later release renames any of these, its release notes say how to switch, and the old names keep working during the change.
@@ -273,7 +266,7 @@ vLLM is deliberately **not** installed by this target — it belongs on an NVIDI
 
 ## 4. Install dependencies and create the schema
 
-The recommended single command, [`make up`](running.md), installs dependencies, applies the database schema, and starts all four services in one step — so from a fresh clone with `.env` set and `make engines` done, you can jump straight to it.
+The recommended single command, [`make up`](running.md), installs dependencies, applies the database schema, and starts all three services in one step — so from a fresh clone with `.env` set and `make engines` done, you can jump straight to it.
 
 If you prefer to run the steps separately:
 
@@ -286,11 +279,10 @@ make migrate   # apply the control-plane database schema
 
 ## Where things land
 
-After installation, Ertir keeps your data in these places, all under your control:
+After installation, Ertir keeps your data in three places, all under your control:
 
 - **`~/.theygent/inference/`** — the local model registry, downloaded model weights (under `models/`), and local credentials for remote APIs.
 - **Your Postgres** (`DATABASE_URL`) — agents and their versions, runs, chat sessions, triggers, MCP registrations, connections, and observability traces.
-- **`~/.theygent/ai-gateway/`** — the [AI gateway](../ai-gateway/index.md)'s records not yet delivered, its last known configuration, and an organization key you set on it.
 - **`.run/`** — development log files and process ids (ignored by git).
 
 ## Next
@@ -303,7 +295,7 @@ Source: https://docs.ertir.dev/latest/getting-started/running/
 
 # Running Ertir
 
-With the code [installed](installation.md), a single command brings up all four services. This page covers starting them, checking they're healthy, stopping them, and the one optional process — the durable worker — you'll only need for certain agents.
+With the code [installed](installation.md), a single command brings up all three services. This page covers starting them, checking they're healthy, stopping them, and the one optional process — the durable worker — you'll only need for certain agents.
 
 ## Start everything: `make up`
 
@@ -317,7 +309,7 @@ make up
 
 1. **install** — `uv sync` (Python dependencies) and `pnpm install` (interface dependencies).
 2. **migrate** — apply the control-plane database schema to your `DATABASE_URL`.
-3. **start** — launch the four services as background processes.
+3. **start** — launch the three services as background processes.
 
 From a fresh clone with `.env` set and `make engines` done, this is the only command you need. Once it finishes, open the interface in your browser:
 
@@ -325,16 +317,15 @@ From a fresh clone with `.env` set and `make engines` done, this is the only com
 
 On a fresh install the interface greets you with a **first-run wizard**: pick a username and password to create the install's admin account, and you land in the app signed in. Everything about accounts, roles, and single sign-on is covered in [Users, roles & sign-in](../running/users.md).
 
-## The four services
+## The three services
 
 | Service | URL | What it does |
 |---|---|---|
 | Inference plane | `http://127.0.0.1:8081` | Runs your local model engines and proxies any remote APIs you register. Owns the model registry and the Hugging Face model catalog. |
 | Control plane | `http://127.0.0.1:8080` | Agents, runs, sessions, triggers, MCP servers, observability. Backed by your Postgres. |
 | Interface | `http://localhost:5174` | The web app you work in. Your browser talks to both planes directly. |
-| AI gateway | `http://127.0.0.1:8082` | Sits between Claude Code and the Anthropic API, recording what each exchange cost and what routing would save. As shipped it is a personal gateway for this machine; see [AI Gateway](../ai-gateway/index.md). |
 
-If a port is already taken, `make up` skips that service loudly rather than clobbering it — you'll see a message like `already on :8080 — skipping (use 'make restart')`. Process ids and logs land under `.run/` (`.run/inference-plane.log`, `.run/control-plane.log`, `.run/interface.log`, `.run/ai-gateway.log`).
+If a port is already taken, `make up` skips that service loudly rather than clobbering it — you'll see a message like `already on :8080 — skipping (use 'make restart')`. Process ids and logs land under `.run/` (`.run/inference-plane.log`, `.run/control-plane.log`, `.run/interface.log`).
 
 ```mermaid
 graph LR
@@ -349,12 +340,12 @@ graph LR
 
 ```bash
 make status   # which services are up
-make logs     # tail all four service logs
+make logs     # tail all three service logs
 ```
 
 ## Health checks
 
-Both planes (and the AI gateway, on `:8082`) expose two endpoints:
+Both planes expose two endpoints:
 
 - **`GET /healthz`** — a plain liveness check (is the process up?).
 - **`GET /readyz`** — a readiness check.
@@ -372,12 +363,12 @@ The **control plane's** `/readyz` checks both your Postgres and the inference pl
 
 ```bash
 make restart   # stop, then start — use this to pick up backend code changes
-make down      # stop all four services
+make down      # stop all three services
 ```
 
 ## When you need the worker (durable runs)
 
-Most agents run on the normal interactive path and need nothing beyond the services above. **Durable execution** — runs that checkpoint each step so they survive a crash and can pause for human input — is required for the `human`, `subgraph`, `loop`, and `map` node types, and for durable runs launched from the Bench (the `POST /agents/{id}/durable-runs` path).
+Most agents run on the normal interactive path and need nothing beyond the three services above. **Durable execution** — runs that checkpoint each step so they survive a crash and can pause for human input — is required for the `human`, `subgraph`, `loop`, and `map` node types, and for durable runs launched from the Bench (the `POST /agents/{id}/durable-runs` path).
 
 There are two ways to enable it:
 
@@ -393,11 +384,11 @@ Without durable mode, running a durable-only agent returns a `durable_required` 
 | Target | Does |
 |---|---|
 | `make up` | install + migrate + start (the golden path) |
-| `make start` | start the four services (no install/migrate) |
+| `make start` | start the three services (no install/migrate) |
 | `make restart` | stop, then start |
-| `make down` | stop all four services |
+| `make down` | stop all three services |
 | `make status` | show which services are up |
-| `make logs` | tail all four service logs |
+| `make logs` | tail all three service logs |
 | `make install` | install Python + interface dependencies |
 | `make engines` | install the local model engines (macOS) |
 | `make migrate` | apply the database schema |
@@ -1453,7 +1444,7 @@ This is the complete list for a running install. Apart from the first row, nothi
 | Hugging Face | When you browse the model catalog, install a model, or start a model you registered by hand with `source: hf`. | Your catalog searches and the files you download. A [gated repository](../models/installing.md#install-from-the-catalog) also sends your Hugging Face token. Catalog installs register as local files, so they load from disk afterwards. |
 | MCP registries | When you open **Browse hubs** on the MCP page. | Your searches. Replace the public hubs with a registry you host by setting `THEYGENT_MCP_REGISTRIES` — see [MCP servers](../mcp/index.md#installing-from-a-hub). |
 | The Apify Store | When you open the **Crawlers browser** in the editor. The control plane makes the request; your browser does not. | Your searches and the Actors you open. No token is sent. See [Crawler](../building/nodes/crawler.md#adding-a-crawler). |
-| Things you configure | When an agent or a setting uses them. | Exactly what you wired: a [hosted API](../models/remote.md) you registered, a remote MCP server, an HTTP tool, a crawler node's provider (which receives the node's input), a site you crawl for retrieval, a sign-in provider, an [OpenTelemetry collector](../running/observability.md), or the Claude Code traffic you route through the [AI Gateway](../ai-gateway/index.md). |
+| Things you configure | When an agent or a setting uses them. | Exactly what you wired: a [hosted API](../models/remote.md) you registered, a remote MCP server, an HTTP tool, a crawler node's provider (which receives the node's input), a site you crawl for retrieval, a sign-in provider, or an [OpenTelemetry collector](../running/observability.md). |
 
 Installing Ertir — cloning the repository, installing dependencies and engines, pulling container images — needs the network once.
 
@@ -1477,7 +1468,6 @@ The startup price-list request fails fast and falls back to the bundled copy; no
 
 - **The control plane requires sign-in.** A fresh install's API is closed until the first-run wizard creates an admin; after that, every call carries a bearer token. See [Users, roles and sign-in](../running/users.md).
 - **The inference plane has no sign-in of its own.** It listens on `127.0.0.1` by default (`THEYGENT_INFERENCE_PLANE_HOST`), and anything that can reach port 8081 can use your models. Keep it on loopback or a private network you trust.
-- **The AI Gateway** in personal mode refuses any listen address but loopback; in team mode, every developer has a gateway key. See [Running the gateway](../ai-gateway/running.md).
 
 ---
 
@@ -6140,9 +6130,6 @@ curl -X POST http://localhost:8080/agents/agent.my-agent/invoke \
 !!! note "What opens `/invoke`"
     `POST /agents/{id}/invoke` accepts an API key **or** the per-deploy `THEYGENT_INVOKE_TOKEN` (see [Triggers](triggers.md#token-invoke)). Interactive `tys_…` session tokens deliberately do **not** open it — it is the unattended surface. With neither credential configured nor any key presented, the endpoint stays closed (`401`).
 
-!!! note "Gateway keys and service keys are different"
-    The [AI Gateway](../ai-gateway/index.md) has keys of its own: a developer's **gateway key** (`tyg_…`, from **AI Gateway → Setup & keys**) identifies them to a gateway, and a **service key** (`tygs_…`, minted by an admin) lets a gateway reach the control plane. Neither opens the management API — that takes a personal API key or a session.
-
 ## Single sign-on
 
 Admins configure sign-in providers under **Settings → Sign-in**. Each enabled provider becomes a button on the login screen; the whole flow is authorization code + PKCE, resolved server-side — the control plane exchanges the code and reads the provider's userinfo endpoint, then bounces the browser back to the interface with a fresh session token.
@@ -6544,849 +6531,6 @@ Saved results are readable through the API (`GET /bench/runs`, filterable by `lo
 
 ---
 
-Source: https://docs.ertir.dev/latest/ai-gateway/
-
-# AI Gateway
-
-The AI Gateway sits between **Claude Code** — the CLI, IDE extensions, and the desktop app — and
-the Anthropic API. It records what each exchange cost, what it would have cost if subagents and
-cold-cache turns had run on a cheaper model, and why each request was or wasn't a candidate — and,
-once you choose to, it **routes** them there: to a cheaper Anthropic model, or to
-[models you run yourself](local-models.md). You see where your team's model spend goes, per day,
-model, developer and session, before you move anything.
-
-!!! note "Observe first, then route"
-    In **observer** mode every request reaches Anthropic exactly as Claude Code sent it; the
-    gateway reports what routing *would* save. When those figures convince you, an admin switches
-    to **router** mode, and the saving becomes real: a subagent asking for Opus 5.5 runs on
-    Sonnet 5.5, for example. Only the model changes — never the prompt — and a model that refuses
-    a request hands it back to the one Claude Code asked for before Claude Code notices. The one
-    setting the setup adds that changes Claude Code's own behavior, [tool search](setup.md#why-each-setting),
-    turns back on what a custom gateway address otherwise turns off.
-
-## What you get
-
-- **Spend and what routing would save — or saved** — per day, request class (main
-  conversation, subagents, compaction, side requests), model, client, developer and session. See
-  [Reports & policy](reports.md).
-- **Session timelines** — every request of a Claude Code session in order, with what the
-  policy would have done and the reasons, in plain words.
-- **Setup warnings** — for example, Claude Code sending every tool's definition with every
-  request because tool search is off, which can multiply input tokens several times.
-- **Subscription seats** — for developers on a claude.ai plan, how much of the plan's
-  five-hour and weekly allowance their traffic used.
-- **Local models** — a share of the work, per kind of request, answered by models on your
-  inference plane at no API spend, each measured on your own traffic first. See
-  [Local models](local-models.md).
-
-## What it sees, and what leaves it
-
-The gateway relays prompts, code, model responses and credentials, so it runs **where you run
-it** — your machine or your cluster — in the same trust domain as Claude Code. It never writes a
-prompt or a response anywhere, and never stores a credential except an organization key you give
-it.
-
-What it sends to the control plane is **metadata only**: timings, model names, token counts and
-costs, the routing decision and its reasons, Claude Code's session and agent ids, and the kind of
-each request. Never prompt or response text. Everyone sees their own records in full; admins see
-everyone's; other roles see organization totals without individual detail.
-
-## Personal or team
-
-| | Personal | Team |
-|---|---|---|
-| Who it serves | You, on your own machine | Every developer who points Claude Code at it |
-| Listens on | Loopback only (`127.0.0.1`) | Any address you choose |
-| Identifies callers by | Nobody — it is yours | Each developer's **gateway key** (`tyg_…`) |
-| Billing | Your own Claude login or API key | Each developer's own credential, or the organization's key |
-| Records | Kept locally; read them with the `report` command, or attach it to the control plane | Sent to the control plane: the **AI Gateway** page |
-
-[Running the gateway](running.md) covers both, on a machine, in Docker Compose, and in
-Kubernetes.
-
-## Observer, router and passthrough
-
-An admin chooses the gateway's **mode** on the AI Gateway **Settings** tab:
-
-- **Observer** records every exchange — its cost and what routing would have done — without
-  changing it.
-- **Router** records every exchange and applies the routing decisions: routed requests run on the
-  target model — a cheaper Anthropic model with the rest of the request exactly as Claude Code
-  sent it, or a [local model](local-models.md). A target that refuses
-  a request sends it back to the requested model, unseen, and that conversation stays there until
-  its cache goes cold. Switching back to observer stops routing within one heartbeat (30 seconds).
-- **Passthrough** forwards traffic without recording anything.
-
-A gateway attached to the control plane forwards in passthrough until an admin saves a
-configuration: your organization's traffic is recorded only once someone chose to record it. A
-personal gateway on its own records from the start.
-
-## Try it on your own machine
-
-A personal gateway needs no keys and no setup beyond Claude Code's settings:
-
-1. **Start Ertir** with `make up` ([Running Ertir](../getting-started/running.md)). The
-   gateway listens on `127.0.0.1:8082`.
-2. **Point Claude Code at it**, in the shell you start Claude Code from:
-
-    ```bash
-    export ANTHROPIC_BASE_URL='http://localhost:8082'
-    export CLAUDE_CODE_GATEWAY_HINT_HEADERS='1'
-    export ENABLE_TOOL_SEARCH='true'
-    ```
-
-3. **Work as usual.** Your own Claude login or API key goes through the gateway unchanged.
-4. **Read the report** — what your traffic cost, and what routing would save:
-
-    ```bash
-    uv run --package theygent-ai-gateway theygent-ai-gateway report --since 24h
-    ```
-
-5. **To see it on the AI Gateway page, and to route**, attach the gateway to the control plane
-   with a service key ([Running the gateway](running.md#attach-it-to-the-control-plane)). Then
-   save a configuration on **AI Gateway → Settings**: observer mode to record, router mode to
-   route.
-
-## Getting started with a team
-
-1. **Run a gateway** — [Running the gateway](running.md).
-2. **Turn recording on** — an admin opens **AI Gateway → Settings** and saves the configuration
-   with **Observer** selected.
-3. **Set up Claude Code** — each developer opens **AI Gateway → Setup & keys**, creates a gateway
-   key, and copies the setup for their terminal, IDE or desktop app —
-   [Set up Claude Code](setup.md).
-4. **Work as usual** — then watch **Overview**, **Report** and **Sessions**.
-5. **Route** — when the Report's saving is one you want, an admin selects **Router** on the
-   Settings tab (with a subagent target such as `claude-sonnet-5-5`). The Report then shows what
-   routing *saved*, against what the same traffic would have cost on the models Claude Code asked
-   for.
-
-## The AI Gateway page
-
-| Tab | Who | What it shows |
-|---|---|---|
-| **Overview** | everyone | The mode, the configuration version, each gateway instance's health (online, running the latest configuration, upstream reachable, records waiting to export) |
-| **Report** | everyone | Spend, what it would have cost with routing, the saving, spend by day, breakdowns, seats, setup warnings |
-| **Sessions** | everyone | Claude Code sessions, most recently active first, and each one's timeline of requests and decisions |
-| **Setup & keys** | everyone | How you are billed, your gateway keys, and copy-ready setups per client |
-| **Catalog** | admins | Kinds of side requests Claude Code sends (titles, suggestions, checks) and what routing may do with each |
-| **Settings** | admins | The configuration and its history, the organization's Anthropic key, developers' billing, service keys |
-
-## Related pages
-
-- [Set up Claude Code](setup.md) — the settings, per client, and why each one is there.
-- [Reports & policy](reports.md) — reading the figures, and how the policy decides.
-- [Local models](local-models.md) — sending work to models you run, measured first.
-- [Running the gateway](running.md) — run modes, the organization's key, errors.
-- [Environment variables](../reference/environment.md#ai-gateway) — the gateway's settings.
-
----
-
-Source: https://docs.ertir.dev/latest/ai-gateway/setup/
-
-# Set up Claude Code
-
-Pointing Claude Code at the AI Gateway is a handful of environment settings. The **Setup & keys**
-tab on the AI Gateway page builds them for you — with your key filled in, right after you create
-it — so this page explains what they are and why each one is there.
-
-## Before you start
-
-- **The gateway's address.** By default `http://localhost:8082`. If your team runs a shared
-  gateway, use its address; the Setup & keys tab lets you set the address its snippets use.
-- **A gateway key** (team gateways only). Create one on **Setup & keys → New key**. It is shown
-  **once**, in the dialog that creates it, together with setups that already contain it. A
-  gateway key identifies you to the gateway and opens nothing else in Ertir; revoke it there
-  when a machine is retired.
-- **How you are billed.** An admin sets it per developer (**Settings → Developers**):
-
-    | Billing | Your traffic reaches Anthropic with | Your gateway key travels as |
-    |---|---|---|
-    | **Your own Claude login or API key** | your claude.ai subscription or your own API key, as today | a header of its own (`X-TheYgent-Gateway-Key`) |
-    | **The organization's key** | the organization's Anthropic key, which the gateway adds in place of yours | your only credential (`ANTHROPIC_AUTH_TOKEN`) |
-
-    The Setup & keys tab shows which one applies to you and builds the matching setup.
-
-## Terminal and IDEs
-
-For the CLI — and IDE extensions launched from a terminal that has these set — export them in
-your shell profile. Billed to your own credential:
-
-```bash
-export ANTHROPIC_BASE_URL='http://localhost:8082'
-export ANTHROPIC_CUSTOM_HEADERS='X-TheYgent-Gateway-Key: tyg_…your gateway key'
-export CLAUDE_CODE_GATEWAY_HINT_HEADERS='1'
-export ENABLE_TOOL_SEARCH='true'
-```
-
-Billed to the organization's key, the gateway key *is* your credential:
-
-```bash
-export ANTHROPIC_BASE_URL='http://localhost:8082'
-export ANTHROPIC_AUTH_TOKEN='tyg_…your gateway key'
-export CLAUDE_CODE_GATEWAY_HINT_HEADERS='1'
-export ENABLE_TOOL_SEARCH='true'
-```
-
-On a **personal** gateway there is no key: set `ANTHROPIC_BASE_URL` and the last two lines.
-
-## `settings.json`
-
-The same settings work as the `env` block of `~/.claude/settings.json`, which every Claude Code
-session reads, however it was started:
-
-```json
-{
-  "env": {
-    "ANTHROPIC_BASE_URL": "http://localhost:8082",
-    "ANTHROPIC_CUSTOM_HEADERS": "X-TheYgent-Gateway-Key: tyg_…your gateway key",
-    "CLAUDE_CODE_GATEWAY_HINT_HEADERS": "1",
-    "ENABLE_TOOL_SEARCH": "true"
-  }
-}
-```
-
-## The desktop app
-
-The desktop app ignores `ANTHROPIC_BASE_URL` and `settings.json`; it reaches a gateway only
-through its own third-party inference settings, which carry an API key and never a claude.ai
-login. So it works through the gateway **for developers billed to the organization's key**:
-
-| Setting | Value |
-|---|---|
-| Inference provider | Gateway |
-| Gateway base URL | the gateway's address |
-| API key | your gateway key |
-| Tool search | On |
-
-Developers on their own claude.ai login keep using the CLI and IDEs through the gateway.
-
-## For admins: managed settings
-
-The **Managed settings** view on Setup & keys gives the `env` block for everyone at once — the
-gateway's address and the two flags, **never a key**; each developer adds their own. Distribute
-it the way you distribute Claude Code's managed settings today.
-
-## Why each setting
-
-- **`ANTHROPIC_BASE_URL`** sends Claude Code's model traffic to the gateway instead of straight
-  to Anthropic.
-- **`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1`** makes Claude Code label each request: the main
-  conversation, a subagent, compaction, a side request, and the session and agent it belongs
-  to. Without the labels the gateway cannot tell those apart, so no request is a routing
-  candidate. The Report warns when they are missing.
-- **`CLAUDE_CODE_AUTO_COMPACT_WINDOW`** (in a shell) or **`autoCompactWindow`** (in a settings
-  file) appears only when the gateway serves main conversations on a local model. Claude Code
-  compacts by the context window of the model it asked for, 1 million tokens for current models;
-  this tells it to compact while the conversation still fits the local model. See
-  [Local models](local-models.md#5-for-the-main-conversation-update-claude-codes-setup).
-- **`ENABLE_TOOL_SEARCH=true`** keeps MCP tool search on. Claude Code turns it **off for any
-  custom base URL**, and then every request carries the full definition of every connected tool.
-  In one measurement with many connectors loaded, a one-line prompt went from about 28,000 to
-  184,000 input tokens — 6.5 times as many. The Report flags this as *tool search is off*.
-
-## Claude Code's own cost display
-
-Claude Code prices every token at the model it **asked for**. In observer mode that is also the
-model that answered, so Claude Code's figures and the gateway's agree (at list prices; the gateway
-also applies any contracted rates an admin entered).
-
-In **router** mode, routed requests run on a cheaper model, but Claude Code still files and prices
-them under the model it asked for. Its own cost figures overstate spend: the session cost, the
-usage summary, a status line that shows cost, and the SDK's `total_cost_usd`. For example, one
-Explore subagent task cost $0.16 on Opus 5.5 and $0.08 on Sonnet 5.5, with near-identical token
-counts. Route that subagent to Sonnet and Claude Code still shows about $0.16 for it. On the AI
-Gateway **Report**, its spend is about $0.08, and $0.16 appears as *without routing*.
-
-The token counts still agree. Claude Code's per-model usage matches the Report grouped by **model
-requested**, and **served model** shows where the tokens actually went. The Report is the figure to
-trust for cost. On a subscription, dollar figures are the API-equivalent value of the traffic, not
-a bill; the Report shows plan usage separately.
-
-## Check that it works
-
-1. Run any Claude Code prompt.
-2. On **AI Gateway → Sessions**, your session appears with its requests, once the gateway is in
-   observer mode (records reach the page within a few seconds).
-3. If Claude Code reports an error from the gateway instead, the message names what is missing
-   — see [errors the gateway returns](running.md#errors-the-gateway-returns).
-
-## Related pages
-
-- [AI Gateway](index.md) — what the gateway does and what leaves it.
-- [Reports & policy](reports.md) — what the figures mean.
-- [Running the gateway](running.md) — starting one, and its errors.
-
----
-
-Source: https://docs.ertir.dev/latest/ai-gateway/reports/
-
-# Reports & policy
-
-What the AI Gateway page's figures mean, how the routing policy decides what moves, and how admins
-tune it. In observer mode the gateway only records each decision; in router mode it also applies
-it — changing nothing but the model.
-
-## The Report tab
-
-The report covers the last week unless you pick another range. Admins start on everyone's
-traffic; everyone else on their own (and can switch to organization totals).
-
-| Tile | Means |
-|---|---|
-| **Spend** | What the traffic cost, at list prices plus any contracted rates an admin entered. Once the gateway routes, its hint shows what the same traffic would have cost *without routing* — on the models Claude Code asked for |
-| **With routing** | What it costs with the policy's decisions applied: a request the gateway routed costs what it cost, one it only would have routed costs the target's price, everything else as it ran |
-| **Saving** | Without routing minus with routing: what routing saved (router mode) or would save (observer mode), and its share |
-| **Calls** | API calls, how many were routed, how many would have been, and how many could have been answered by a local model instead |
-
-Below them: spend by day (the full bar is what each day cost as requested, the filled part with
-routing; the gap is the saving), and a
-breakdown you can group by request class, client, the model Claude Code requested, the model that
-served it, the routing decision or its reason, the model a shadow run ran on — and, where you may
-see individuals, by developer or session. Grouping by requested model matches Claude Code's own usage summary, which files every
-token under the model it asked for.
-
-**Shadow runs.** A saving is an estimate: it assumes the target would have written as much as
-the model Claude Code asked for. Shadow runs check it. After a request that routing would have sent
-elsewhere, the gateway sends a copy to that target; after a request in a local dial's *trial* (see
-Settings below), it sends a copy to the local model. Claude Code never sees the copy, and it never
-delays Claude Code's answer. The **Shadow runs** table shows, per model, how many copies ran,
-how many of their answers routing could have used, and how much the target wrote compared with
-the model Claude Code asked for. For agent turns (subagents and the main conversation) it also
-shows how often the target picked the same next action as the real reply: the same tool first, or
-the answer where the reply answered. That is the measure to watch before trusting a local model
-with agent work. It also shows what the copies cost, which is kept apart from the spend above. The
-Sessions timeline shows the shadow run under each request that had one, a trial named as such.
-
-**Subscription seats.** For developers on a claude.ai plan, the dollar figures are the
-API-equivalent value of their traffic, not a bill. The seats table shows each developer's latest
-reading of the plan's five-hour and weekly allowance and how much of it was used in the range.
-
-**Setup warnings** appear above the figures when the traffic shows a problem, each with its fix:
-
-| Warning | Fix |
-|---|---|
-| Tool search is off — every tool's definition went with every request | Set `ENABLE_TOOL_SEARCH=true` (desktop app: tool search on) |
-| Claude Code is not labelling its requests | Set `CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` |
-| Unknown request classes | A newer Claude Code than this gateway knows: update Ertir |
-| No price known for a model | An admin adds its rates under **Settings → Contracted prices** |
-
-## The Sessions tab
-
-Sessions are listed most recently active first — yours, or everyone's for admins. Open one for its
-timeline: each request in order with its offset from the session start, its class (main,
-subagent, compaction, auxiliary), the agent type for subagents, the model requested and the one
-that served it, tokens, cost, errors, and the decision — *stays*; *routed →* a target, with what that
-saved against the requested model (router mode); or *would route →* a target, with what that would
-have cost (observer mode). Every reason is a short label; hover it for the explanation. A few of
-them:
-
-| Reason | Means |
-|---|---|
-| subagent spawn | A subagent starts with an empty cache, so moving it costs nothing extra |
-| cold cache | The main conversation's cache is cold (its start, after compaction, or expired) |
-| mid-conversation | Inside one prompt's tool loop: a conversation never switches mid-turn |
-| warm cache | Moving would throw away a warm cache and pay to rebuild it |
-| follows cache | The conversation keeps the model its cache is on until the cache goes cold |
-| switch pays | Staying would cost at least the configured margin times rebuilding the cache elsewhere |
-| no target set | The configuration names no target for this kind of request |
-| target can't take it | The target model would reject this request's shape |
-| target not cheaper | The target doesn't cost less than the model Claude Code asked for |
-| unreviewed kind | A side request whose kind an admin has not reviewed in the Catalog |
-| local share | The conversation is in the share its kind sends to a [local model](local-models.md) |
-| no local model fits | In the local share, but no listed local model can take this request (tool calls, images or prompt size) |
-| outgrew local model | The conversation grew past its local model: it moved to a larger listed one, or to Anthropic when none can take it |
-| target refused | The target, or the local model, could not take the request: it went to the model Claude Code asked for, unseen |
-
-## How the policy decides
-
-Prompt caches belong to one model, so moving a conversation mid-stream throws a warm cache away
-and pays to rebuild it. The policy therefore only considers a move where the cache is cold anyway:
-
-- **A subagent, when it starts.** Its cache is empty either way — the clearest saving. In
-  measurements, the same exploration subagent cost about half as much on Sonnet 5.5 as on
-  Opus 5.5.
-- **The main conversation, at a cold point** — its start, after compaction, or after its cache
-  expired — and only if the configuration names a main target.
-- **Then it stays where its cache is.** Every later request — the tool loop, and new prompts while
-  the cache is warm — follows the same decision until the next cold point (*follows cache*), so a
-  conversation never changes model mid-turn, and a routed one isn't pulled back to the requested
-  model either. A warm move happens only where staying would cost at least the **warm switch
-  margin** times rebuilding the cache on the other model (*switch pays*). If Claude Code switches
-  model itself, the policy decides afresh.
-
-Some traffic never moves: Claude Code's quota check, side requests that ride the main
-conversation's cache, auto mode's safety checks, and side requests of a kind nobody has reviewed.
-Compaction reads the main conversation's cache, so it moves only with the conversation: it runs
-on the model the conversation is on — the one asked for, a cheaper one, or a local one. And a target must accept the request: Sonnet 5.5
-takes Claude Code's requests to Opus 5.5 as they are; Haiku 4.5 rejects them, so a move to it is
-turned down as *target can't take it*. A target must also cost less, at your contracted prices
-where you set them. A request that already asks for a cheaper model, such as a subagent on
-Haiku 4.5, or for a model with no known price, stays as *target not cheaper*.
-
-**Estimates.** A "with routing" figure assumes the target model would have used the same number
-of tokens. Models differ in how much they write, so treat savings as estimates; the actual
-figures are exact.
-
-**Archived days.** Requests older than the retention period (90 days by default) are archived:
-the Report reads those days from daily totals, so every figure and grouping stays the same. Its
-footer says from which day that applies. Setup warnings, seat readings and the prices used cover
-only the days still kept in detail. A Sessions timeline lists only the requests still kept in
-detail, and its totals still count every request.
-
-**Prices.** Figures use Anthropic's published list prices. The Report's footer names the date
-they were read (*Prices: 2026-10-11*), and Ertir checks for changes every week. Requests in
-Claude Code's fast mode are priced at fast-mode rates. A model priced by prompt length, such as
-Haiku 5.5, is priced at its higher rates for a long prompt. Where your organization pays other
-rates, an admin enters them under **Settings → Contracted prices**.
-
-## Catalog (admins)
-
-Claude Code also sends small **side requests** — session titles, suggestions, checks. The Catalog
-lists each kind it has seen, told apart by the shape of the request, with how often it was seen,
-the Claude Code versions that sent it, and its status:
-
-| Status | Routing may |
-|---|---|
-| unreviewed | do nothing — it passes through untouched until someone decides |
-| observe only | record and report it, never route it |
-| cheaper model | send it to the configuration's subagent target |
-| local model | answer it with the configuration's local model |
-| never route | do nothing — it always stays on the model Claude Code asked for |
-
-Kinds the gateway recognises by their shape come with a **suggestion** — the quota check and
-side requests riding the main conversation's cache: *never route*; the session title: *local
-model* — which you can apply in one click or override with **Review**. A suggestion is only that:
-the status is your decision, and saving one creates a new configuration version.
-
-In router mode, a *local model* side request goes to a model on your inference plane, the
-**Side requests** dial's (see [Local models](local-models.md)). Claude Code gets the local
-model's answer in the form the Anthropic API would have given it, but only after the gateway has
-checked it: for a session title, JSON with a `title`. A request the local model cannot take goes to
-the model Claude Code asked for, marked *target refused*, and Claude Code never sees the
-difference. That covers a request carrying something that doesn't translate (a document, for
-example), an error, no answer in time, an answer of the wrong shape, or no inference plane
-running. A local answer costs no API spend; its *without routing* figure is an estimate, counted
-with the local model's tokens.
-
-## Settings (admins)
-
-- **Mode** — observer, router or passthrough (see
-  [AI Gateway](index.md#observer-router-and-passthrough)). Saving refuses a target no Claude Code
-  request could go to — a model the gateway has no data for, or one that rejects Claude Code's
-  requests, such as Haiku 4.5.
-- **Routing targets** — the Anthropic model a subagent could start on (for example
-  `claude-sonnet-5-5`), the model for the main conversation at cold points (empty: never
-  considered), and the local model for side requests the Catalog allows to run locally (a
-  [logical model id](../concepts/models-and-engines.md)).
-- **Local models** — the models on your inference plane that may take Claude Code's work, listed
-  small to large, each with its context size, the most it may write in a turn, whether it follows
-  tool calls and takes images, and optionally what it costs to run.
-  Beside each one is what the last week shows: the requests it served, and how often it picked the
-  same next action as Claude. Then one dial per kind of request (side requests, subagents, the
-  main conversation), each a **share** served locally, a **trial** measured locally while
-  Anthropic answers, and the **model** (or "smallest that fits"). How to set them, and their
-  limits: [Local models](local-models.md).
-- **Warm switch margin** — a conversation whose cache is warm moves only where staying would cost
-  at least this many times rebuilding its cache on the other model (at least 1). Cache reads cost
-  a fraction of cache writes, so in practice warm conversations stay put.
-- **Shadow runs** — which targets get shadow runs (see the Report tab above).
-    - *Local model* is on by default. It costs no API spend, only the local model's time. (A
-      dial's trial is its own choice and runs whatever this says.)
-    - *Cloud targets* are off by default, because each copy is a real API call. Cloud shadow runs
-      use only the organization's key (on a personal gateway, your own API key), never a
-      subscription seat's login or a developer's own key. They stop for the day at the **budget**
-      (per gateway instance, counted from its last restart), and pause for ten minutes when the
-      target's rate limit runs low.
-- **Contracted prices** — per-model rates (USD per million tokens: input, output, 5-minute and
-  1-hour cache writes, cache reads) where yours differ from list price.
-
-Every save creates a new, immutable **version**; gateways pick it up at their next heartbeat
-(every 30 seconds by default). The **History** lists every version; loading an older one starts
-an edit from it, and saving makes it the newest. If someone else saved meanwhile, the page keeps
-your edit and asks before replacing theirs — their Catalog reviews are kept either way.
-
-The same tab holds the [organization's Anthropic key](running.md#the-organizations-key),
-**Developers** (who pays for each developer's traffic) and the gateways' **service keys**
-([Running the gateway](running.md#attach-it-to-the-control-plane)).
-
-## Related pages
-
-- [AI Gateway](index.md) — what the gateway does and what leaves it.
-- [Set up Claude Code](setup.md) — the settings the warnings refer to.
-- [Local models](local-models.md) — the local dials, trials and their limits.
-- [Running the gateway](running.md) — the command-line report for a personal gateway.
-
----
-
-Source: https://docs.ertir.dev/latest/ai-gateway/local-models/
-
-# Local models
-
-In router mode, the AI Gateway can answer some of Claude Code's work with models you run on your
-[inference plane](../concepts/models-and-engines.md), instead of the Anthropic API. A request a
-local model answers costs no API spend. How much goes local is your choice, per kind of request,
-and you measure a model on your own traffic before it serves any.
-
-!!! note "Measure before you serve"
-    A small model follows Claude Code's agent work poorly. In one measurement, a 4-billion-parameter
-    model picked the same next step as Claude on 1 real exploration turn in 6. A larger model does
-    better, but only your own traffic can say by how much. So every agent share starts at 0%, and a
-    **trial** measures a model on conversations Anthropic still answers.
-
-## How it works
-
-Each kind of request has a **dial** on **AI Gateway → Settings → Local models**:
-
-| Dial | Default | What goes local |
-|---|---|---|
-| Side requests | 100% | The kinds of side request (session titles, for example) an admin reviewed *local model* in the [Catalog](reports.md#catalog-admins) |
-| Subagents | 0% | A share of subagents, from their first request to their last. You can limit it to some agent types, such as `Explore` |
-| Main conversation | 0% | A share of conversations, from their start or their last compaction |
-
-Each dial has three settings:
-
-- **Share.** The percentage of conversations served by a local model. A conversation is in or out
-  of the share the same way every time, and only where its prompt cache is cold anyway: when a
-  subagent starts, when a conversation starts, or after compaction. It then stays on that model for
-  its whole task, so a conversation never changes model mid-turn. A conversation already running
-  when you raise a share moves at its next cold point.
-- **Trial.** A further percentage of conversations, just above the share. Anthropic still answers
-  them. Afterwards the gateway sends each of their requests to the local model and records whether
-  it picked the **same next action** as the real answer: the same tool first, or answering where
-  the real answer answered. A trial costs no API spend, works in router mode too, and never delays
-  anyone: a request a local model is serving always comes first, and a trial running then is
-  dropped. Raising the share by the trial serves exactly the conversations that were tried. The
-  share and the trial add up to 100% at most.
-- **Model.** A listed model, or *smallest that fits*: the first model in the list that can take the
-  request. A subagent or main-conversation turn needs a model that follows tool calls. A request
-  with images needs one that takes images. Every model needs the prompt to fit within its context.
-
-**A conversation that outgrows its model moves up.** When a conversation's prompt no longer fits
-its local model, it moves to the next larger listed model that can take it, marked *outgrew local
-model*, and stays there. Only when no listed model can take it does it go to Anthropic, which reads
-the whole history without a cache, and stays there until its next cold point.
-
-When a local model can't take a request for another reason, Anthropic answers it before Claude
-Code sees anything. That covers an error, no answer in time, or an answer that isn't usable. The
-request is marked *target refused*, and the conversation stays with Anthropic until its next cold
-point.
-
-## Set it up
-
-### 1. Run a model
-
-Register the model on the inference plane under a [logical model id](../concepts/models-and-engines.md),
-such as `coder-medium`. It can be:
-
-- a model you [install and run locally](../models/installing.md) (llama.cpp or MLX), or
-- a model served elsewhere, on your own GPU servers for example, registered as a
-  [remote, OpenAI-compatible model](../models/remote.md): its URL and, if it needs one, its key.
-
-For subagents and the main conversation, choose a model that follows tool calls well and has a
-large context: Claude Code's subagent turns carry about 7,000 to 20,000 tokens, and a main
-conversation grows well beyond that.
-
-The gateway reaches the inference plane at `THEYGENT_INFERENCE_PLANE_URL`
-(`http://127.0.0.1:8081/v1` by default). A gateway on another machine needs that address.
-
-### 2. List it
-
-On **AI Gateway → Settings → Local models**, choose **Add a local model** and fill in:
-
-| Field | Set it to |
-|---|---|
-| Logical id | The id you registered on the inference plane |
-| Context (tokens) | The context the model is served with: the gateway never sends a larger prompt |
-| Max output (tokens) | The most it may write in one subagent or main-conversation turn (16,384 unless you change it). Raise it for a large model that writes whole files |
-| Tool calls | Ticked if it follows tool calls well enough for agent work |
-| Images | Ticked if it takes images |
-| Cost | Optional: what running it costs, in USD per million input and output tokens (your hardware, power or rental, spread over what it serves). Leave both empty and its answers count as costing nothing |
-
-List models small to large: *smallest that fits* picks the first that can take a request. A very
-small model for side requests and a medium one for agent work is a common pair.
-
-### 3. Measure it with a trial
-
-Set a trial on the dial you want to grow, for example **Subagents: share 0%, trial 20%**, with
-**Only these agent types** set to `Explore` to start with the simplest subagents. Save. Then read
-the evidence:
-
-- **Settings → Local models** shows, beside each model, the requests it served in the last week
-  and how often it picked the same next action.
-- **Report → Shadow runs** shows the same per model: how many copies ran, how many answers were
-  usable, the *same next action* rate, and how much it wrote against the model Claude Code asked
-  for.
-- **Sessions** shows each tried request with *Local trial on …* under it, and the verdict.
-
-Trials are samples. A gateway runs one local trial at a time, and a request that finishes while
-one is running is not tried. A busy team therefore has a fraction of its turns tried.
-
-### 4. Raise the share
-
-When the *same next action* rate is one you trust, move the trial into the share: **share 20%,
-trial 20%** serves the conversations you measured and starts measuring the next ones. Raise it
-step by step. The Report then counts what the local model served as routed, at no API spend, and
-shows it against what the same work would have cost on the model Claude Code asked for.
-
-### 5. For the main conversation: update Claude Code's setup
-
-Claude Code decides when to compact a conversation from the context window of the model it asked
-for, which is 1 million tokens for current models behind a gateway. A local model holds far less,
-so left alone, a long conversation would outgrow it. Once the **Main conversation** dial has a
-share, the setups on **Setup & keys** also tell Claude Code to compact sooner: at three quarters of
-the context of the largest local model a main conversation can reach (for example 196,000 tokens
-for a 262,144-token model). The compaction then runs on the local model too, and the conversation
-never has to leave it. The Settings tab shows the value under the dial.
-
-Developers pick it up by copying their setup again (it adds `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to
-the shell setup, and `autoCompactWindow` to `settings.json`), or from the managed settings an admin
-distributes. Claude Code compacts no earlier than 100,000 tokens, so a model for the main
-conversation needs about 125,000 tokens of context or more; the Setup & keys and Settings tabs say
-when the listed ones fall short.
-
-## What always stays with Anthropic
-
-Some requests never go to a local model, whatever the dials say:
-
-- Claude Code's quota check, auto mode's safety checks, side requests that reuse the main
-  conversation's cache, and side-request kinds nobody has reviewed.
-- **Compaction of a conversation Anthropic serves.** Compaction reads the conversation's cache, so
-  it runs where the conversation runs: a conversation on a local model is compacted by that model.
-- **Requests that can't be translated faithfully**: documents such as PDFs, Anthropic's server
-  tools (web search, code execution) and their results, and images for a model that doesn't take
-  them.
-- **Token counting** and **model listing**.
-
-The gateway therefore still needs an Anthropic credential: local models extend it, they don't
-replace it.
-
-## Limits to know
-
-- **Answers have time limits.** A local model's answer must start within 15 seconds, plus the time
-  to read the prompt, or Anthropic answers instead. Reading is counted at 100 tokens a second, or at
-  the model's own speed where the gateway has measured it slower: it measures each model on the
-  answers it serves, and a model reads a long conversation much slower than a short one. A long
-  prompt is therefore waited for at least as long as Claude Code itself waits. An answer that
-  opens with a tool call is held back until the call is whole, so Anthropic can still step in: the
-  model may pause no more than 30 seconds while writing it, and the call must be whole within 5
-  minutes of the request. A large file written steadily is waited for; a model that stalls is
-  not. Once an answer has gone out, Claude Code gets it to the end. A side request's answer is
-  checked whole, so it must be complete within 30 seconds plus the reading time.
-- **Claude Code waits about five minutes for an answer to start.** Its stream watchdogs give up
-  on a response that sends nothing for that long, and then retry the request. A local model that
-  needs longer to read a prompt (a long conversation on modest hardware, after a compaction for
-  example) causes that: the engine usually finishes reading meanwhile, so the retry is answered
-  quickly from its cache, at no API spend, but the developer waits. To have Claude Code wait
-  instead, raise `CLAUDE_STREAM_IDLE_TIMEOUT_MS` (up to 30 minutes), set `API_FORCE_IDLE_TIMEOUT`
-  to `0`, and raise `API_TIMEOUT_MS` (see Claude Code's
-  [environment variables](https://code.claude.com/docs/en/env-vars)). A faster engine is the better
-  fix: a model that reads a few thousand tokens a second never comes near it.
-- **Answers have length limits.** A subagent or main-conversation turn can write up to the model's
-  **max output** (16,384 tokens unless you raise it), and a side request up to 4,096.
-- **Claude Code compacts by the model it asked for**, unless its setup says otherwise: see
-  [step 5](#5-for-the-main-conversation-update-claude-codes-setup). A developer still on an older
-  setup compacts late, and their long conversations move to larger models, or to Anthropic.
-- **Prompt sizes are estimated.** The gateway counts about 2.75 bytes of Claude Code's request per
-  token, a little more than real sessions use, so it moves a conversation slightly before its model
-  is full rather than after.
-- **Local compute is priced only if you price it.** Without a **cost**, the Report counts a local
-  answer as costing nothing, and the saving it shows is larger than your real saving if your
-  models run on hardware you pay for. With one, local answers, trials and what routing would cost
-  in observer mode are all counted at it.
-- **Concurrency is the engine's.** Each developer's requests reach the model as they come. An engine
-  serving one request at a time makes the others wait, and a request that waits past the time limit
-  goes to Anthropic. For a team, serve the model with an engine that handles many requests at once
-  (vLLM is experimental), or give a llama.cpp model several slots with its `parallel` setting
-  ([engine settings](../models/engines.md)). The slots share the context, so raise `ctxSize` with
-  them.
-
-## Send as much as you can to one large model
-
-For a team running a large model on its own servers:
-
-1. Register it on the inference plane as a remote model, and list it with its real context and
-   **Tool calls** ticked. Give the main conversation a model with a large context: 128K tokens
-   at the very least, more is better.
-2. Measure it first: a trial on **Subagents**, then on **Main conversation**.
-3. Set **Subagents** and **Main conversation** to a 100% share, and review the side-request kinds
-   you want local as *local model* in the Catalog.
-4. Run in **Router** mode, and have every developer take the updated setup from **Setup & keys**
-   (or distribute the managed settings), so Claude Code compacts while conversations still fit.
-
-Every subagent and main-conversation turn then goes to the local model, except what [stays with
-Anthropic](#what-always-stays-with-anthropic) and what falls back under the
-[limits above](#limits-to-know). Watch **Report → Calls**, and the *outgrew local model* and
-*target refused* reasons on the Sessions tab, to see how much still reaches Anthropic, and why.
-
-## Related pages
-
-- [Reports & policy](reports.md) — the figures, the reasons, and the rest of the Settings tab.
-- [Installing local models](../models/installing.md) and [Remote models](../models/remote.md) —
-  getting a model onto the inference plane.
-- [Engines](../models/engines.md) — engine settings, such as parallel slots.
-
----
-
-Source: https://docs.ertir.dev/latest/ai-gateway/running/
-
-# Running the gateway
-
-The AI Gateway is the fourth Ertir service, on port **8082**. It runs the same way as the
-others — on a machine with `make up`, in Docker Compose, or in Kubernetes — and in one of two
-[modes](index.md#personal-or-team): **personal** (yours, on loopback, no keys) or **team** (shared,
-developers identified by gateway keys).
-
-## On your machine
-
-`make up` starts the gateway with the other services, configured by your `.env`. As shipped in
-`.env.example` it is a **personal gateway**: it listens on `127.0.0.1:8082`, forwards your own
-Claude login or API key, and records from the start, locally.
-
-Read what it recorded with the report command:
-
-```bash
-uv run --package theygent-ai-gateway theygent-ai-gateway report --since 24h
-```
-
-`--by class,client,model` (also `session`, `served-model`, `decision`, `reason`, `shadow-model`) picks the
-groupings, `--since`/`--until` take `30m`, `24h`, `7d`, `2w` or a date, and `--json` prints JSON.
-It computes the same totals as the Report tab, with the same setup warnings.
-
-### Attach it to the control plane
-
-To see a gateway on the **AI Gateway** page, it reports to the control plane with a **service
-key**:
-
-1. An admin mints one under **AI Gateway → Settings → Service keys → New service key**. It is
-   shown once, beside the line to paste into `.env`.
-2. In `.env`, set:
-
-    ```bash
-    THEYGENT_CONTROL_PLANE_URL=http://127.0.0.1:8080
-    THEYGENT_AI_GATEWAY_SERVICE_KEY=tygs_…
-    ```
-
-3. `make restart`. The gateway appears on the **Overview** within one heartbeat (30 seconds).
-
-Attached, a gateway forwards without recording until an admin saves a configuration in observer
-mode — see [Settings](reports.md#settings-admins).
-
-### Serve other machines (team mode)
-
-A personal gateway accepts requests without a key, so it refuses to listen beyond loopback. To
-serve your team from this machine, attach it as above and add:
-
-```bash
-THEYGENT_AI_GATEWAY_AUTH_MODE=team
-THEYGENT_AI_GATEWAY_HOST=0.0.0.0
-```
-
-Every request then needs a developer's gateway key; developers create theirs on **Setup & keys**
-and point Claude Code at `http://<this machine>:8082`. If the interface is served from another
-origin than `http://localhost:5174`, add it to `THEYGENT_AI_GATEWAY_ADMIN_ORIGINS` so the
-Settings tab can reach the gateway.
-
-## Docker Compose
-
-The containerized gateway always runs in team mode, so it starts only with a service key. Bring
-the stack up, mint a service key as an admin, put it in `.env` as
-`THEYGENT_AI_GATEWAY_SERVICE_KEY`, then:
-
-```bash
-docker compose --profile gateway up -d
-```
-
-It publishes `:8082`, keeps its state in a Docker volume, and waits for open streams to finish
-when it stops. The organization's key can come from `.env`
-(`THEYGENT_AI_GATEWAY_ORG_API_KEY`) or from the Settings tab.
-
-## Kubernetes
-
-`kubectl apply -k deploy/k8s` creates the gateway with the rest of the stack, and it waits until
-its Secret exists. Mint a service key as an admin, then:
-
-```bash
-kubectl -n theygent create secret generic theygent-ai-gateway \
-  --from-literal=THEYGENT_AI_GATEWAY_SERVICE_KEY=tygs_… \
-  --from-literal=THEYGENT_AI_GATEWAY_ORG_API_KEY=sk-ant-…   # optional
-```
-
-The gateway starts on its own once the Secret is there. It scales with load, each replica keeping
-its own volume (records not yet delivered, the last known configuration and keys) and a stable
-name, so it stays one instance on the Overview. Because there can be several replicas, the
-organization's key comes **from the Secret only**: the Settings tab shows it and says so. After
-changing the Secret, restart the gateway: `kubectl -n theygent rollout restart statefulset/ai-gateway`.
-
-For developers outside the cluster, expose the `ai-gateway` Service with an Ingress or a load
-balancer; in development, `kubectl -n theygent port-forward svc/ai-gateway 8082:8082`.
-
-## The organization's key
-
-Developers billed to the organization reach Anthropic with its key, which the gateway adds in
-place of theirs. The key belongs to the gateway alone — it never passes through the control plane
-— and it is never shown again once set:
-
-- **From the deployment** — `THEYGENT_AI_GATEWAY_ORG_API_KEY` in `.env`, Compose or the Kubernetes
-  Secret. A key set this way cannot be replaced from the page.
-- **From the page** — a single gateway (on a machine, or in Compose) also accepts it on
-  **AI Gateway → Settings → Organization's Anthropic key**: your browser sends it straight to the
-  gateway, which keeps it in its own state directory.
-
-Until a key is set, requests from org-billed developers are refused (`org_key_not_configured`). A
-personal gateway has no organization key: everyone uses their own credential.
-
-## Health
-
-| Endpoint | Answers |
-|---|---|
-| `GET /healthz` | Liveness: `{"status":"ok"}` |
-| `GET /readyz` | `200` when ready, `503` while starting or — in team mode — until developers' keys are loaded; with the gateway's id, mode, configuration version and control-plane address |
-
-```bash
-curl http://localhost:8082/readyz
-```
-
-## Errors the gateway returns
-
-When the gateway itself refuses a request, Claude Code shows the message, and the response carries
-an `x-theygent-gateway-error` header naming the reason. Anything else — Anthropic's own errors,
-rate limits — comes back exactly as Anthropic sent it.
-
-| Status | Code | What to do |
-|---|---|---|
-| 401 | `gateway_key_missing` | The gateway is in team mode: add your gateway key to the setup ([Set up Claude Code](setup.md)) |
-| 401 | `gateway_key_invalid` | The key is unknown or revoked: create a new one on Setup & keys |
-| 503 | `gateway_keys_unavailable` | The gateway has not loaded developers' keys yet — it is starting, or cannot reach the control plane and has none saved. Retry shortly; check its service key |
-| 401 | `upstream_credential_missing` | You are billed to your own credential and Claude Code sent none: sign in to Claude Code, or set your API key |
-| 503 | `org_key_not_configured` | You are billed to the organization, and the gateway has no organization key: an admin sets it |
-| 403 | `endpoint_not_allowed` | The organization's key serves Claude Code's model endpoints only |
-| 504 | `upstream_timeout` | Anthropic did not answer in time (retryable) |
-| 502 | `upstream_unreachable` | The gateway could not reach Anthropic: check its network |
-
-## Where it keeps its data
-
-A gateway keeps a small state directory — `~/.theygent/ai-gateway` on a machine, a volume in
-Compose and Kubernetes (`THEYGENT_AI_GATEWAY_STATE_DIR` moves it): the records it has not
-delivered yet (so nothing is lost while the control plane is down), the last known configuration,
-developers' keys as one-way digests (never the keys themselves), and a stored organization key.
-Every file is readable by its owner only.
-
-The control plane keeps each request in detail for 90 days by default (**AI Gateway → Settings →
-Request records**; 0 keeps everything). After that, a whole day at a time moves to a compressed
-archive in the same database. Reports read archived days from daily totals that keep every
-grouping, so no figure changes. Only those days' per-request timelines leave the Sessions tab,
-and the card lists each archived day for download. A day's records arrive as JSON lines, one
-record each, exactly as the gateway sent it.
-
-## Related pages
-
-- [Environment variables](../reference/environment.md#ai-gateway) — every gateway setting.
-- [Set up Claude Code](setup.md) — the client side.
-- [Running Ertir](../getting-started/running.md) — the other services.
-
----
-
 Source: https://docs.ertir.dev/latest/import-export/
 
 # Import & export
@@ -7506,11 +6650,10 @@ Source: https://docs.ertir.dev/latest/reference/api/
 
 # API reference
 
-A quick reference to the HTTP endpoints you are most likely to call directly — for scripting, automation, or debugging. Ertir has **three services** with an API, each with its own base URL:
+A quick reference to the HTTP endpoints you are most likely to call directly — for scripting, automation, or debugging. Ertir has **two services**, each with its own base URL:
 
-- **Control plane** — `http://localhost:8080` — agents, runs, sessions, triggers, connections, artifacts, observability, and the AI gateway's configuration and reports.
+- **Control plane** — `http://localhost:8080` — agents, runs, sessions, triggers, connections, artifacts, observability.
 - **Inference plane** — `http://localhost:8081` — the OpenAI-compatible data plane (`/v1/*`) and model management (`/admin/*`).
-- **AI gateway** — `http://localhost:8082` — Claude Code's Anthropic-format traffic, plus a small admin surface.
 
 The interface uses these same endpoints, so anything you can do in the UI you can do here. This page lists the user-facing surface; it is not the full internal API.
 
@@ -7772,30 +6915,6 @@ The Bench records results and presets here; testing itself runs against the infe
 | POST / GET / DELETE | `/bench/presets` | Save / list / delete named param presets. |
 | POST / GET | `/bench/suites` | Store / list golden-case suites (API-only; no UI yet). |
 
-### AI gateway
-
-What the [AI Gateway](../ai-gateway/index.md) page uses. Everyone manages their own gateway keys and reads their own records; admins manage everything else. Request bodies and answers are `snake_case`.
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/gateway/me` | Your billing profile (`passthrough` or `org_key`) and live gateway-key count. |
-| POST / GET | `/gateway/keys` | Create a gateway key (`{name}`; the `tyg_…` token is in this response only) / list yours (`?all=true` for everyone's, admin). |
-| DELETE | `/gateway/keys/{id}` | Revoke a key; gateways refuse it within one key sync. |
-| GET | `/gateway/report` | Totals and groupings for a range: `since`, `until`, `by` (`class`, `client`, `session`, `model`, `served-model`, `developer`, `decision`, `reason`, `shadow-model`, `day`), `scope` (`mine` or `org`), plus setup `warnings` and subscription `seats`. |
-| GET | `/gateway/sessions` · `/gateway/sessions/{id}` | Sessions most recently active first (`since`, `before`, `limit`) · one session's timeline of requests and decisions (`after`, `limit`). |
-| GET / PUT | `/gateway/config` | The latest configuration (its version is the `ETag`; `404 gateway_config_not_found` before any) / save the next version (admin; `If-Match` refuses a stale edit with `412 config_version_conflict`; `422 invalid_gateway_config`). |
-| GET | `/gateway/config/versions` · `/gateway/config/versions/{n}` | The history · one version. |
-| GET / PUT | `/gateway/fingerprints` · `/gateway/fingerprints/{fingerprint}` | The side-request catalog · review one kind (admin; saves a new configuration version). |
-| GET | `/gateway/instances` | Each gateway's latest heartbeat (offline after 120 s). |
-| GET / PUT | `/gateway/developers` · `/gateway/developers/{user_id}` | Every account's billing (admin) · set one: `{"credential_profile": "org_key"}` (or `"passthrough"`). |
-| POST / GET / DELETE | `/gateway/service-keys` · `/gateway/service-keys/{id}` | Gateways' service keys (admin; the `tygs_…` token is in the create response only). |
-| GET | `/gateway/archive` · `/gateway/archive/{day}` | The archived days, with their request counts and sizes · one day's records as gzip-compressed JSON lines, exactly as the gateway sent them (admin; `404 archive_not_found`, `400 invalid_day`). |
-
-```bash
-curl "http://localhost:8080/gateway/report?since=2026-10-01T00:00:00Z&by=day,model" \
-  -H "Authorization: Bearer tyk_your-api-key"
-```
-
 ### Import & export
 
 The control-plane half of the transfer bundle — the Settings **Import / Export** tab drives these plus the inference plane's pair below. See [Import & export](../import-export/index.md).
@@ -7879,22 +6998,6 @@ See [Remote models](../models/remote.md) for the reachable-binding fields.
 ```bash
 curl http://localhost:8081/readyz
 ```
-
-## AI gateway
-
-Every path except the gateway's own is forwarded to the Anthropic API exactly as sent — `POST /v1/messages`, `count_tokens`, `GET /v1/models` and whatever Claude Code adds — and answered exactly as Anthropic answers. In team mode each request needs a gateway key (`X-TheYgent-Gateway-Key: tyg_…`, or the key as `Authorization: Bearer` for developers billed to the organization). The gateway's own refusals carry an `x-theygent-gateway-error` header; see [errors the gateway returns](../ai-gateway/running.md#errors-the-gateway-returns).
-
-Its own surface is `camelCase`:
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/healthz` | Liveness. |
-| GET | `/readyz` | `200` when ready; `503` while starting or until developers' keys are loaded (team mode). Names the gateway id, mode and configuration version. |
-| GET | `/admin/status` | Identity, mode, configuration and key-set versions, the request log (recorded, exported, waiting), upstream health. |
-| GET | `/admin/credentials` | Whether the organization's key and the service key are set, and where the org key came from — never a value. `readOnly` says why the page may not write it: `env`, `personal_mode` or `deployment_only`. |
-| PUT / DELETE | `/admin/credentials/org-api-key` | Set (`{"api_key": "…"}`) / remove the organization's key on this gateway. `409 org_key_pinned`, `org_key_not_applicable` or `org_key_deployment_only` when it cannot; `422 invalid_api_key`. |
-
-The `/admin/*` paths take your Ertir bearer (a session or a personal API key) and admit admins only — the gateway asks the control plane, and answers `503` if it cannot. A personal gateway with no control plane leaves them open, on loopback.
 
 ## Related pages
 
@@ -7985,29 +7088,6 @@ The standalone [worker](../running/durable.md) reads `DATABASE_URL` (required) a
 |---|---|---|
 | `THEYGENT_INFERENCE_PLANE_BASE_URL` | falls back to `THEYGENT_INFERENCE_PLANE_URL`, then `http://127.0.0.1:8081/v1` | Legacy alias the worker checks for the inference URL. Prefer `THEYGENT_INFERENCE_PLANE_URL`. |
 
-## AI gateway
-
-The [AI Gateway](../ai-gateway/index.md) reads these at startup. A value that does not parse stops
-it with a message naming the variable. It never reads `ANTHROPIC_BASE_URL` — that variable points
-Claude Code *at* the gateway.
-
-| Variable | Default | Effect |
-|---|---|---|
-| `THEYGENT_AI_GATEWAY_AUTH_MODE` | `personal` | `personal`: loopback only, no keys, each caller's own credential. `team`: every request needs a developer's gateway key, synced from the control plane (needs the next two variables). |
-| `THEYGENT_CONTROL_PLANE_URL` | unset | The control plane the gateway reports to and takes its configuration and developers' keys from, e.g. `http://127.0.0.1:8080`. Required in team mode; with a service key it attaches a personal gateway too. |
-| `THEYGENT_AI_GATEWAY_SERVICE_KEY` | unset | The gateway's credential towards the control plane (`tygs_…`), minted by an admin under **AI Gateway → Settings → Service keys**. Required in team mode. |
-| `THEYGENT_AI_GATEWAY_ORG_API_KEY` | unset | The organization's Anthropic API key, for developers billed to it (team mode only). A key set here cannot be replaced from the Settings tab. |
-| `THEYGENT_AI_GATEWAY_STORE_ORG_KEY` | `1` | Whether an admin may set the organization's key from the Settings tab, kept by this gateway (team mode only). Set `0` for a gateway that runs as several replicas: each would keep its own copy, so the key must come from `THEYGENT_AI_GATEWAY_ORG_API_KEY`. Accepts `1`/`0`, `true`/`false`, `yes`/`no`, `on`/`off`. |
-| `THEYGENT_AI_GATEWAY_HOST` | `127.0.0.1` | Listen address. Personal mode refuses anything but loopback. |
-| `THEYGENT_AI_GATEWAY_PORT` | `8082` | Listen port. |
-| `THEYGENT_AI_GATEWAY_UPSTREAM_URL` | `https://api.anthropic.com` | Where requests are forwarded. It must not be the gateway's own address. |
-| `THEYGENT_AI_GATEWAY_STATE_DIR` | `~/.theygent/ai-gateway` | The gateway's state: records not yet delivered, the last known configuration, developers' key digests, a stored organization key. |
-| `THEYGENT_AI_GATEWAY_ID` | `gw-<hostname>` | The name this gateway appears under on the Overview. |
-| `THEYGENT_AI_GATEWAY_KEY_SYNC_SECONDS` | `30` | How often team mode re-syncs developers' keys (1–3600); a revoked key is refused within one interval. |
-| `THEYGENT_AI_GATEWAY_HEARTBEAT_SECONDS` | `30` | How often the gateway reports itself and checks for a new configuration (1–3600). |
-| `THEYGENT_INFERENCE_PLANE_URL` | `http://127.0.0.1:8081/v1` | Where the gateway reaches [local models](../ai-gateway/local-models.md): the requests a local dial sends there, trials and local shadow runs — the same variable and default as the control plane's. **Must include the `/v1` suffix.** When nothing answers there, those requests go to the Anthropic API. |
-| `THEYGENT_AI_GATEWAY_ADMIN_ORIGINS` | `http://localhost:5174,http://127.0.0.1:5174` | Comma-separated browser origins allowed to call the gateway's admin surface — the interface's Settings tab. Add the interface's origin if you serve it elsewhere. |
-
 ## MCP server (coding agents)
 
 The [MCP server](../coding-agents/index.md) that coding agents start reads these from the
@@ -8023,13 +7103,12 @@ environment the coding tool launches it with.
 
 ## Interface (build-time)
 
-The web app reads these at build time (Vite `VITE_*` variables). Change them only if you moved a service off its default address.
+The web app reads these at build time (Vite `VITE_*` variables). Change them only if you moved a plane off its default port.
 
 | Variable | Default | Effect |
 |---|---|---|
 | `VITE_CONTROL_PLANE_URL` | `http://localhost:8080` | The control-plane base URL the browser calls. |
 | `VITE_INFERENCE_URL` | `http://localhost:8081` | The inference-plane base URL the browser calls. |
-| `VITE_AI_GATEWAY_URL` | `http://localhost:8082` | The AI gateway's address: what the Setup & keys snippets name as `ANTHROPIC_BASE_URL`, and where the Settings tab reaches the gateway. Each browser can also override it on Setup & keys. |
 
 ## Advanced tuning
 
@@ -8125,12 +7204,6 @@ See [MCP servers](../mcp/index.md).
 
 See [Users, roles & sign-in](../running/users.md).
 
-## AI gateway
-
-| Setting | Default | What it does |
-|---|---|---|
-| `ai_gateway.request_retention_days` | `90` | Days each AI gateway request is kept in detail. Older days move to a compressed archive, and reports read them from daily totals. `0` keeps every request in detail. It is edited under **AI Gateway → Settings → Request records**. |
-
 ## Over the API
 
 Reading settings needs an admin, as does changing them.
@@ -8156,10 +7229,6 @@ The terms used across Ertir and this documentation, in alphabetical order. Where
 ### Activity
 
 One of the three node [kinds](#kind). Activity nodes do non-deterministic work with side effects — calling a model (`llm`), running a tool (`tool`, `mcp_tool`), transcribing audio, generating an image. See [Nodes, ports & edges](../concepts/nodes-ports-edges.md).
-
-### AI gateway
-
-The service between Claude Code and its models (port 8082). It records what each exchange cost and what a routing policy would do with it, and in [router mode](#router-mode) applies that policy: cheaper Claude models, or [local models](../ai-gateway/local-models.md) in the shares an admin sets. Runs in [personal or team mode](../ai-gateway/index.md#personal-or-team). See [AI Gateway](../ai-gateway/index.md).
 
 ### Agent
 
@@ -8221,10 +7290,6 @@ The underlying server program that runs a model — `llama.cpp`, an MLX server, 
 
 Running a [mixture-of-experts](#mixture-of-experts-moe) model on MLX with its experts left on disk: each layer reads only the experts its router picks, and recently used ones stay in a memory cache. It lets a model bigger than memory run, with exactly the answers the fully loaded model gives, at lower speed. Off by default; turned on per model. See [Engines](../models/engines.md#moe-models-bigger-than-memory-expert-streaming).
 
-### Gateway key
-
-A developer's key for a team-mode [AI gateway](#ai-gateway) (`tyg_…`), created on **AI Gateway → Setup & keys** and shown once. It identifies the developer to the gateway and opens nothing else in Ertir. See [Set up Claude Code](../ai-gateway/setup.md).
-
 ### Generated server
 
 An MCP server Ertir mints in-process from an API you already have: an OpenAPI spec (every operation becomes a callable tool) or a GraphQL endpoint (two tools — schema introspection and a validated query runner). No subprocess; only the upstream API calls leave the process, carrying auth resolved server-side. See [MCP servers](../mcp/index.md).
@@ -8257,10 +7322,6 @@ The policy governing whether a run's per-node input/output payloads are recorded
 
 The category of a [node](#node): `activity`, `orchestration`, or `boundary`. Every node type has exactly one correct kind (the `guardrail` is the one exception, whose kind follows its check type). See [Nodes, ports & edges](../concepts/nodes-ports-edges.md).
 
-### Local trial
-
-A slice of conversations, just above a local dial's share, that the [AI gateway](#ai-gateway) still sends to Anthropic and then tries on the local model, recording whether it picked the same next action. It measures a model before it serves. See [Local models](../ai-gateway/local-models.md).
-
 ### Logical model id
 
 The name you give a model when you register it (for example `triage-fast`) and the only thing you ever put in a `model` field. It hides the engine and weights behind it, so swapping a local model for a hosted one is one registration change with no graph edits. See [Models & engines](../concepts/models-and-engines.md).
@@ -8281,17 +7342,6 @@ What kind of input/output a model handles: `chat`, `vision`, `embeddings`, `audi
 
 One step in a [graph](#graph): a typed box with a config, in-[ports](#port), and out-ports. Seventeen types are executable, across the three [kinds](#kind). See the [node reference](../building/nodes/index.md).
 
-### Observer mode
-
-The [AI gateway](#ai-gateway) mode that records every exchange — its cost and what routing would have done — without changing it. Its counterpart, *passthrough*, forwards without recording. See [AI Gateway](../ai-gateway/index.md#observer-router-and-passthrough).
-
-### Router mode
-
-The [AI gateway](#ai-gateway) mode that applies the routing decisions observer mode only records: a
-routed request runs on the target model — a cheaper Anthropic model, with nothing else changed, or
-a [local model](../ai-gateway/local-models.md). See
-[AI Gateway](../ai-gateway/index.md#observer-router-and-passthrough).
-
 ### Orchestration
 
 One of the three node [kinds](#kind): deterministic control flow — `router`, `transform`, `loop`, `map`. See [Nodes, ports & edges](../concepts/nodes-ports-edges.md).
@@ -8311,18 +7361,6 @@ A named document collection agents retrieve from — filled by uploading files o
 ### Run
 
 One execution of an agent or graph. It moves through statuses `created → streaming → waiting → completed | failed`, persists in Postgres, and survives restarts. Its output is the value that reached the `output` node. See [Runs & sessions](../concepts/runs-and-sessions.md).
-
-### Service key
-
-An [AI gateway](#ai-gateway)'s credential towards the control plane (`tygs_…`), minted by an admin under **AI Gateway → Settings → Service keys**. It lets the gateway fetch its configuration and developers' keys and deliver its records. See [Running the gateway](../ai-gateway/running.md#attach-it-to-the-control-plane).
-
-### Shadow run
-
-A copy of a request the [AI gateway](#ai-gateway) sends, after the real exchange, to a model that did not answer it — the target routing would have used, or a local model on [trial](#local-trial) — to measure it. Claude Code never sees it. See [Reports & policy](../ai-gateway/reports.md#the-report-tab).
-
-### Side request
-
-A small request Claude Code sends besides the conversation itself — a session title, a suggestion, a check. The [AI gateway](#ai-gateway)'s Catalog lists each kind it has seen and what routing may do with it. See [Reports & policy](../ai-gateway/reports.md#catalog-admins).
 
 ### Session
 
@@ -8641,32 +7679,6 @@ For a [remote model](../models/remote.md), the server behind it closed the conne
 **Cause.** Webhook signing secrets never travel in a bundle, so webhook triggers import **disabled** and secretless — an armed webhook with no secret would reject every caller.
 
 **Fix.** Set a fresh secret with `PATCH /triggers/{id}` (body `{"config": {"secret": "..."}}`), then enable the trigger. The same rule explains imported connections and MCP servers failing with auth errors: re-enter their secrets and env values — only key *names* were exported.
-
-## AI gateway
-
-### Claude Code shows an error from the Ertir AI gateway
-
-The gateway names the reason in its message (and in the `x-theygent-gateway-error` header): a missing or revoked gateway key, no Anthropic credential where you are billed to your own, no organization key on the gateway, or Anthropic unreachable. Each code and its fix: [errors the gateway returns](../ai-gateway/running.md#errors-the-gateway-returns).
-
-### The AI Gateway page shows no gateway, or no traffic
-
-A gateway appears on the **Overview** only when it is attached to the control plane — `THEYGENT_CONTROL_PLANE_URL` and a service key ([Running the gateway](../ai-gateway/running.md#attach-it-to-the-control-plane)). An attached gateway records nothing until an admin saves a configuration in **Observer** mode on the Settings tab; and Claude Code reaches it only with `ANTHROPIC_BASE_URL` pointing at it ([Set up Claude Code](../ai-gateway/setup.md)).
-
-### The Settings tab says it can't reach the gateway
-
-The organization's key is read and written on the gateway itself, from your browser. Set the gateway's address on **Setup & keys**, and if the interface is served from another origin than `http://localhost:5174`, add that origin to `THEYGENT_AI_GATEWAY_ADMIN_ORIGINS`.
-
-### Requests I expected on a local model went to Anthropic
-
-Open the request on the **Sessions** tab: its reasons say why. *No local model fits*: no listed model takes tool calls, images or a prompt that size — list one that does, with its real context. *Outgrew local model*: the conversation grew past every listed model that could take it — list a larger one, and make sure developers use the current setup from **Setup & keys**, which tells Claude Code to compact in time. *Target refused*: the local model could not take it — an error, no answer in time, an unusable answer, a document or server tool it can't be given, or no inference plane at `THEYGENT_INFERENCE_PLANE_URL`; the conversation then stays with Anthropic until its next cold point. *Would route →* a local model: the gateway is in observer mode, which only records. No local reason at all: the conversation is outside the share, or it started before the share was raised and moves at its next cold point. Some requests never go local, such as Claude Code's quota check, and compaction goes local only with its conversation. See [Local models](../ai-gateway/local-models.md).
-
-### Claude Code shows a higher cost than the Report
-
-In router mode Claude Code prices every token at the model it asked for, even when a cheaper model or a local one answered. The Report prices what actually ran, and shows Claude Code's figure as *without routing*. See [Claude Code's own cost display](../ai-gateway/setup.md#claude-codes-own-cost-display).
-
-### The Report warns that tool search is off
-
-Claude Code turns MCP tool search off for any custom base URL and then sends every tool's definition with every request. Set `ENABLE_TOOL_SEARCH=true` (the desktop app: tool search on). See [why each setting](../ai-gateway/setup.md#why-each-setting).
 
 ## Browser and interface
 

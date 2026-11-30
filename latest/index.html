@@ -490,28 +490,6 @@
     
     
       <li class="md-tabs__item">
-        <a href="ai-gateway/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  AI Gateway
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
         <a href="import-export/" class="md-tabs__link">
           
   
@@ -2755,14 +2733,6 @@
           
         
       
-        
-      
-        
-      
-        
-      
-        
-      
     
     
     
@@ -2777,192 +2747,6 @@
         
         
         <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13" >
-        
-          
-          <div class="md-nav__link md-nav__container">
-            <a href="ai-gateway/" class="md-nav__link ">
-              
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    AI Gateway
-  
-
-    
-  </span>
-  
-  
-
-            </a>
-            
-              
-              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="0">
-                <span class="md-nav__icon md-icon"></span>
-              </label>
-            
-          </div>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_13">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    AI Gateway
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="ai-gateway/setup/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Set Up Claude Code
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="ai-gateway/reports/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Reports & Policy
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="ai-gateway/local-models/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Local Models
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="ai-gateway/running/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Running the Gateway
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -2985,8 +2769,8 @@
             
           </div>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_14">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3037,10 +2821,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_15" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" >
         
           
-          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="0">
             
   
   
@@ -3058,8 +2842,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_15">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3376,26 +3160,19 @@
 </tbody>
 </table>
 <h2 id="how-it-fits-together">How it fits together<a class="headerlink" href="#how-it-fits-together" title="Permanent link">&para;</a></h2>
-<p>Ertir runs as four local services, brought up together with <code>make up</code>:</p>
+<p>Ertir runs as three local services, brought up together with <code>make up</code>:</p>
 <pre class="mermaid"><code>graph LR
     UI[Interface :5174] --&gt; CP[Control plane :8080]
     UI --&gt; IP[Inference plane :8081]
     CP --&gt; IP
     CP --&gt; PG[(Postgres)]
     IP --&gt; ENG[Local engines: llama.cpp / MLX / vLLM]
-    IP --&gt; API[Any OpenAI-compatible API you register]
-    CC[Claude Code] --&gt; AG[AI gateway :8082]
-    AG --&gt; ANT[Anthropic API]
-    AG --&gt;|local models| IP
-    AG --&gt;|metadata only| CP</code></pre>
+    IP --&gt; API[Any OpenAI-compatible API you register]</code></pre>
 <ul>
 <li>The <strong>interface</strong> is the web app where you build, chat, and observe.</li>
 <li>The <strong>control plane</strong> orchestrates agents: it stores agent versions, executes graphs, records runs and sessions, and handles triggers. It talks to models only over HTTP.</li>
 <li>
 <p>The <strong>inference plane</strong> is yours alone: it holds the model registry, downloads weights, spawns and supervises local engine servers, and proxies to any remote API you register. When you chat directly with a model, raw media (voice recordings, images) goes to it straight from your browser; in an agent run — which the control plane orchestrates — that media is uploaded to the control plane as an artifact and handed to nodes by reference.</p>
-</li>
-<li>
-<p>The <strong>AI gateway</strong> sits between your team's Claude Code and its models to cut what it costs: it records what each exchange cost and what routing would save, then — when you choose — routes work to cheaper Claude models, and to models you run yourself in the shares you set. See <a href="ai-gateway/">AI Gateway</a>.</p>
 </li>
 <li>
 <p>The <strong>MCP server</strong> gives coding agents — Claude Code, Codex, OpenCode — Ertir as tools: offload work to your local models, run and build agents, and search your documents and code. See <a href="coding-agents/">Use Ertir from coding agents</a>.</p>
