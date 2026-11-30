@@ -151,6 +151,12 @@ def test_shipped_redirects_name_the_early_versions() -> None:
     ]
 
 
+def test_shipped_redirects_send_removed_pages_home() -> None:
+    rules = REDIRECTS.read_text().splitlines()
+    for rule in ("/latest/ai-gateway /latest/ 301", "/latest/ai-gateway/* /latest/ 301"):
+        assert rule in rules, rule
+
+
 def test_publish_repairs_after_root_files_and_before_upload() -> None:
     steps = yaml.safe_load(DOCS_WORKFLOW.read_text())["jobs"]["publish"]["steps"]
     runs = [step.get("run", "") + str(step.get("with", {}).get("command", "")) for step in steps]
