@@ -19,7 +19,7 @@ import { indentWithTab } from "@codemirror/commands";
 import { json, jsonParseLinter } from "@codemirror/lang-json";
 import { foldAll, unfoldAll } from "@codemirror/language";
 import { type Diagnostic, lintGutter, linter } from "@codemirror/lint";
-import { type IRDocument, NODE_TYPES } from "@theygent/ir-types";
+import { type IRDocument, NODE_TYPES } from "@ertir/ir-types";
 import CodeMirror, { EditorView, keymap } from "@uiw/react-codemirror";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "../lib/theme";

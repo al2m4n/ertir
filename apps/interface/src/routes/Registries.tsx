@@ -6,7 +6,7 @@
 // "add a model from a hub" surface, framed source-agnostic so other hubs slot in later).
 //
 // All data comes from the inference plane's /admin/* surface (the user-controlled plane). Discovery +
-// install run THERE — theygent never sees the download (the sovereignty promise).
+// install run THERE — Ertir never sees the download (the sovereignty promise).
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {

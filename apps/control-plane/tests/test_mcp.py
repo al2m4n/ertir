@@ -140,7 +140,7 @@ def test_tool_not_in_list_binds_err_when_not_connected(
 ) -> None:
     # Not connected at validation -> IR accepted -> runtime connects, finds no such tool -> err.
     _register(client)
-    with caplog.at_level(logging.INFO, logger="theygent.control_plane.walker"):
+    with caplog.at_level(logging.INFO, logger="ertir.control_plane.walker"):
         body = _run(client, mcp_tool_ok_err_ir("fake", "nope", {}))
     assert body["status"] == "completed"
     assert "n_ok" in _skipped(caplog, body["runId"])  # err branch ran, ok skipped
@@ -151,7 +151,7 @@ def test_tool_not_in_list_binds_err_when_not_connected(
 def test_mcp_tool_error_binds_err(client: TestClient, caplog: pytest.LogCaptureFixture) -> None:
     # The server reports a tool-level error (isError) -> bind err, run continues.
     _register(client)
-    with caplog.at_level(logging.INFO, logger="theygent.control_plane.walker"):
+    with caplog.at_level(logging.INFO, logger="ertir.control_plane.walker"):
         body = _run(client, mcp_tool_ok_err_ir("fake", "boom", {}))
     assert body["status"] == "completed"
     assert "n_ok" in _skipped(caplog, body["runId"])
@@ -192,8 +192,8 @@ def test_connect_failure_binds_actionable_err(
     # cleanly, no hang, run continues. This is the same code
     # path a post-retry transport failure takes, so it's where we assert the payload is ACTIONABLE:
     # an empty string or a raw OS blob would pass "err bound" but leave the agent unable to act.
-    _register(client, name="bad", command="theygent-no-such-binary-zzz")
-    with caplog.at_level(logging.INFO, logger="theygent.control_plane.walker"):
+    _register(client, name="bad", command="ertir-no-such-binary-zzz")
+    with caplog.at_level(logging.INFO, logger="ertir.control_plane.walker"):
         body = _run(client, mcp_tool_ok_err_ir("bad", "echo", {"value": "$in"}))
     assert body["status"] == "completed"
     assert "n_ok" in _skipped(caplog, body["runId"])  # err branch ran, ok skipped
@@ -219,7 +219,7 @@ def test_readyz_ready_with_unconnected_server(client: TestClient) -> None:
 def test_mcp_registration_persists_across_restart(fake_inference, pg_url: str) -> None:
     # The McpManager persists registrations to Postgres and rehydrates on startup
     # (connections stay lazy — only registration survives).
-    from theygent_control_plane.app import create_app
+    from ertir_control_plane.app import create_app
 
     app1 = create_app(inference_base_url=fake_inference.v1_url, database_url=pg_url)
     with TestClient(app1) as c1:
@@ -237,7 +237,7 @@ def test_mcp_registration_persists_across_restart(fake_inference, pg_url: str) -
 
 
 def test_mcp_deletion_persists_across_restart(fake_inference, pg_url: str) -> None:
-    from theygent_control_plane.app import create_app
+    from ertir_control_plane.app import create_app
 
     app1 = create_app(inference_base_url=fake_inference.v1_url, database_url=pg_url)
     with TestClient(app1) as c1:
@@ -254,7 +254,7 @@ async def test_stdio_connect_names_the_missing_launcher() -> None:
     """A stdio server whose launch command is absent from this host must fail with an error
     that NAMES the command and the alternatives — the raw spawn failure is a bare
     FileNotFoundError that names nothing."""
-    from theygent_control_plane.mcp import McpConnectionError, StdioMcpClient
+    from ertir_control_plane.mcp import McpConnectionError, StdioMcpClient
 
     client_ = StdioMcpClient(command="definitely-not-a-real-launcher", args=["serve"])
     with pytest.raises(McpConnectionError) as exc_info:

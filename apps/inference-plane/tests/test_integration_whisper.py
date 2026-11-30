@@ -5,11 +5,11 @@ The (llamacpp, audio.transcription) slot is "supported" only because this runs g
 inference path, and transcribes real synthesized speech. Skipped by default
 (``-m 'not integration'``) and skips clean when the prereqs are absent. Run::
 
-    THEYGENT_WHISPER_MODEL=/path/ggml-base.en.bin \
-        uv run --package theygent-inference-plane pytest -m integration \
+    ERTIR_WHISPER_MODEL=/path/ggml-base.en.bin \
+        uv run --package ertir-inference-plane pytest -m integration \
         apps/inference-plane/tests/test_integration_whisper.py
 
-Prereqs: ``whisper-server`` resolvable (PATH or THEYGENT_WHISPERCPP_BIN, e.g.
+Prereqs: ``whisper-server`` resolvable (PATH or ERTIR_WHISPERCPP_BIN, e.g.
 ``brew install whisper-cpp``) + a local whisper ggml model + the macOS ``say`` synthesizer and
 ``ffmpeg`` (to produce real speech audio to transcribe).
 """
@@ -22,21 +22,21 @@ import subprocess
 import tempfile
 
 import pytest
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.launcher import WhisperCppLauncher
 from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.launcher import WhisperCppLauncher
 
 pytestmark = pytest.mark.integration
 
-_WHISPER_MODEL = os.environ.get("THEYGENT_WHISPER_MODEL")
+_WHISPER_MODEL = os.environ.get("ERTIR_WHISPER_MODEL")
 _HAVE_SERVER = WhisperCppLauncher().ready
 _HAVE_SAY = shutil.which("say") is not None
 _HAVE_FFMPEG = shutil.which("ffmpeg") is not None
 
 _skip = pytest.mark.skipif(
     not _WHISPER_MODEL or not _HAVE_SERVER or not _HAVE_SAY or not _HAVE_FFMPEG,
-    reason="needs THEYGENT_WHISPER_MODEL (a ggml whisper model) + whisper-server on "
-    "PATH/THEYGENT_WHISPERCPP_BIN + macOS `say` + ffmpeg",
+    reason="needs ERTIR_WHISPER_MODEL (a ggml whisper model) + whisper-server on "
+    "PATH/ERTIR_WHISPERCPP_BIN + macOS `say` + ffmpeg",
 )
 
 

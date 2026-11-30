@@ -9,8 +9,8 @@
 // different serialization) only costs one redundant PUT, while a deep-equality pass on every
 // keystroke would cost more than the save it avoids.
 
+import type { IRDocument } from "@ertir/ir-types";
 import { useQueryClient } from "@tanstack/react-query";
-import type { IRDocument } from "@theygent/ir-types";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api, flushDraftOnUnload } from "../lib/api";
 import { keys } from "../queries";

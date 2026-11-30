@@ -12,16 +12,16 @@ from contextlib import AsyncExitStack
 
 import pytest
 from _payloads import managed_payload
-from theygent_inference_plane.clock import ManualClock
-from theygent_inference_plane.eviction import (
+from ertir_inference_plane.clock import ManualClock
+from ertir_inference_plane.eviction import (
     CountAndPriorityPolicy,
     PendingLoad,
     ResidentView,
     ResourceBudget,
 )
-from theygent_inference_plane.manager import EngineManager, NoCapacityError
-from theygent_inference_plane.registry import Registry
-from theygent_ir import Capabilities, ManagedBinding, parse_registration
+from ertir_inference_plane.manager import EngineManager, NoCapacityError
+from ertir_inference_plane.registry import Registry
+from ertir_ir import Capabilities, ManagedBinding, parse_registration
 
 
 class _NoopHandle:

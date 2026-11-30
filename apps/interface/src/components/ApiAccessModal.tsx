@@ -10,8 +10,8 @@
 // with those fields (the port-first `$in` grammar makes this unambiguous), and anything else gets
 // a plain-string example.
 
+import type { IRDocument } from "@ertir/ir-types";
 import { useQuery } from "@tanstack/react-query";
-import type { IRDocument } from "@theygent/ir-types";
 import { type AgentSummary, type TriggerRecord, api, controlPlaneUrl } from "../lib/api";
 import { isDurableOnly } from "../lib/durable";
 import { boundaryOf } from "../lib/modality";
@@ -73,7 +73,7 @@ function runBody(input: string | Record<string, string>): string {
 function runCurl(base: string, path: string, input: string | Record<string, string>): string {
   return [
     `curl -X POST '${base}${path}' \\`,
-    `  -H 'Authorization: Bearer tyk_YOUR_API_KEY' \\`,
+    `  -H 'Authorization: Bearer erk_YOUR_API_KEY' \\`,
     `  -H 'Content-Type: application/json' \\`,
     `  -d '${runBody(input)}'`,
   ].join("\n");
@@ -87,7 +87,7 @@ function webhookCurl(base: string, triggerId: string): string {
     "",
     `curl -X POST '${base}/hooks/${triggerId}' \\`,
     `  -H 'Content-Type: application/json' \\`,
-    `  -H "X-TheYgent-Signature: sha256=$SIG" \\`,
+    `  -H "X-Ertir-Signature: sha256=$SIG" \\`,
     `  -d "$BODY"`,
   ].join("\n");
 }
@@ -141,7 +141,7 @@ export function ApiAccessModal({ agent, onClose }: { agent: AgentSummary; onClos
         <p className={NOTE}>
           The run and poll calls below authenticate with{" "}
           <span className="mono">Authorization: Bearer &lt;token&gt;</span> — mint an API key (
-          <span className="mono">tyk_…</span>) from <strong>Profile → API keys</strong>; running an
+          <span className="mono">erk_…</span>) from <strong>Profile → API keys</strong>; running an
           agent needs no particular role. Webhook deliveries are the exception: they carry a
           per-trigger HMAC signature instead of a bearer. Base URL:{" "}
           <span className="mono">{base}</span>
@@ -162,13 +162,13 @@ export function ApiAccessModal({ agent, onClose }: { agent: AgentSummary; onClos
               This agent contains a <span className="mono">human / subgraph / loop / map</span>{" "}
               node, so it runs only on the durable runtime — the interactive and invoke endpoints
               reject it with <span className="mono">400 durable_required</span>. The server must run
-              with <span className="mono">THEYGENT_DURABLE=1</span>.
+              with <span className="mono">ERTIR_DURABLE=1</span>.
             </p>
             <Snippet
               label="durable run request"
               code={[
                 `curl -X POST '${base}/agents/${idPath}/durable-runs' \\`,
-                `  -H 'Authorization: Bearer tyk_YOUR_API_KEY' \\`,
+                `  -H 'Authorization: Bearer erk_YOUR_API_KEY' \\`,
                 `  -H 'Content-Type: application/json' \\`,
                 `  -d '${JSON.stringify({ input: example })}'`,
               ].join("\n")}
@@ -208,7 +208,7 @@ export function ApiAccessModal({ agent, onClose }: { agent: AgentSummary; onClos
             <Section title="Invoke (unattended)">
               <p className={NOTE}>
                 The endpoint for scripts, services and other frontends. Accepts an API key or the
-                deploy-wide <span className="mono">THEYGENT_INVOKE_TOKEN</span> — session tokens are
+                deploy-wide <span className="mono">ERTIR_INVOKE_TOKEN</span> — session tokens are
                 deliberately rejected, and with neither credential every call is a 401.{" "}
                 <span className="mono">stream</span> defaults to false.
               </p>
@@ -216,7 +216,7 @@ export function ApiAccessModal({ agent, onClose }: { agent: AgentSummary; onClos
                 label="invoke request"
                 code={[
                   `curl -X POST '${base}/agents/${idPath}/invoke' \\`,
-                  `  -H 'Authorization: Bearer tyk_YOUR_API_KEY' \\`,
+                  `  -H 'Authorization: Bearer erk_YOUR_API_KEY' \\`,
                   `  -H 'Content-Type: application/json' \\`,
                   `  -d '${JSON.stringify({ input: example })}'`,
                 ].join("\n")}
@@ -230,7 +230,7 @@ export function ApiAccessModal({ agent, onClose }: { agent: AgentSummary; onClos
             label="poll request"
             code={[
               `curl '${base}/runs/RUN_ID' \\`,
-              `  -H 'Authorization: Bearer tyk_YOUR_API_KEY'`,
+              `  -H 'Authorization: Bearer erk_YOUR_API_KEY'`,
             ].join("\n")}
           />
           <p className={NOTE}>
@@ -302,8 +302,8 @@ function TriggerBlock({
         <>
           <p className={NOTE}>
             Fire it by POSTing JSON to the URL below, signed with HMAC-SHA256 of the raw body in the{" "}
-            <span className="mono">X-TheYgent-Signature</span> header. The parsed body becomes the
-            run input.
+            <span className="mono">X-Ertir-Signature</span> header. The parsed body becomes the run
+            input.
           </p>
           <Snippet label="webhook request" code={webhookCurl(base, trigger.id)} />
         </>

@@ -134,7 +134,7 @@ Which engine covers which modality:
 A registered model whose exact (engine, modality) combination has no server is refused with a clear error rather than being served wrong. `openai-compatible` endpoints aren't in this table — they serve whatever the upstream serves, and you declare the modality when you register them.
 
 !!! note "Image generation needs extra setup"
-    The image-generation engines (stable-diffusion.cpp's `sd-cli` and `mflux`) are the newest and least-exercised paths, and their binaries are **not** installed by the standard engine install. You must build/install them yourself and point Ertir at them (`THEYGENT_SDCPP_BIN`, `THEYGENT_MFLUX_BIN`) before an image-generation model will run. See [Image generation in chat](../chat/vision-and-images.md).
+    The image-generation engines (stable-diffusion.cpp's `sd-cli` and `mflux`) are the newest and least-exercised paths, and their binaries are **not** installed by the standard engine install. You must build/install them yourself and point Ertir at them (`ERTIR_SDCPP_BIN`, `ERTIR_MFLUX_BIN`) before an image-generation model will run. See [Image generation in chat](../chat/vision-and-images.md).
 
 ## How managed engines run
 
@@ -142,7 +142,7 @@ You never start or stop a managed engine by hand. Ertir handles the whole lifecy
 
 **Lazy start.** An engine spawns on the **first call** to one of its logical ids, on a free local port, and Ertir waits for it to become healthy before forwarding your request. This is why the very first call to a model is slower than the ones after it — the model is loading. Large models take longer; startup waits allow a few minutes for llama.cpp and MLX, and up to ten for vLLM. Once loaded, the engine stays **warm** for subsequent calls.
 
-**A resident ceiling.** Only a limited number of engines stay loaded at once — **two by default** (`THEYGENT_MAX_RESIDENT`). When a new engine is needed and the ceiling is full, Ertir **evicts** one to make room, choosing the lowest-priority, least-recently-used engine. An engine with a request in flight is **never** evicted; if nothing can be freed, the new call is refused with a `no_capacity` error rather than thrashing.
+**A resident ceiling.** Only a limited number of engines stay loaded at once — **two by default** (`ERTIR_MAX_RESIDENT`). When a new engine is needed and the ceiling is full, Ertir **evicts** one to make room, choosing the lowest-priority, least-recently-used engine. An engine with a request in flight is **never** evicted; if nothing can be freed, the new call is refused with a `no_capacity` error rather than thrashing.
 
 **Abandoned calls are cancelled.** If the caller hangs up before an answer arrives — its client timed out, or the connection closed — Ertir closes the request to the engine right away instead of holding it open for an answer nobody will read. That holds for every call that returns one answer rather than a stream: chat answers, embeddings, transcriptions, speech, and generated images. Engines that watch for a closed connection stop working on the request at once, so the engine is free for the next call — llama.cpp stops generating a chat answer, and the bundled image generator stops an abandoned render and skips one still waiting its turn, which matters most because a render can take minutes. Either way, a model you asked to evict no longer waits for the abandoned answer before it unloads. A request to a hosted endpoint is closed the same way.
 
@@ -156,7 +156,7 @@ You never start or stop a managed engine by hand. Ertir handles the whole lifecy
 
 **A dropped request is named.** If an engine closes the connection before it finishes an answer, the call fails with `engine_dropped_request`, and the engine keeps serving other requests. This covers a reply cut off partway through a stream, which would otherwise read as a finished, shorter answer. The inference plane doesn't retry a request to a local engine; the caller's own retry policy decides. See [troubleshooting](../reference/troubleshooting.md#engine_dropped_request-502-or-an-error-at-the-end-of-a-stream) for the known MLX tool-call cause.
 
-**Engine logs.** Each managed engine writes its own output — model loading, warnings, errors — to a log file under the inference plane's state directory (`~/.theygent/inference/logs/` by default), one file per model and modality, kept across restarts and rotated at 8 MB. Open it from the **Logs** button on the model's row, or with `GET /admin/models/{id}/logs`.
+**Engine logs.** Each managed engine writes its own output — model loading, warnings, errors — to a log file under the inference plane's state directory (`~/.ertir/inference/logs/` by default), one file per model and modality, kept across restarts and rotated at 8 MB. Open it from the **Logs** button on the model's row, or with `GET /admin/models/{id}/logs`.
 
 ```mermaid
 stateDiagram-v2
@@ -184,7 +184,7 @@ make engines
 === "NVIDIA GPU host"
     Install vLLM yourself with `pip install vllm`. It is deliberately not part of `make engines`. Remember it is experimental in this build.
 
-Ertir finds each binary by checking an explicit environment override first, then your `PATH`, then (for Python-module servers) `python -m …`. To point at a binary in a non-standard location, set its override — `THEYGENT_LLAMACPP_BIN`, `THEYGENT_MLX_BIN`, `THEYGENT_MLX_VLM_BIN`, `THEYGENT_MLX_AUDIO_BIN`, `THEYGENT_WHISPERCPP_BIN`, `THEYGENT_VLLM_BIN`, `THEYGENT_SDCPP_BIN`, or `THEYGENT_MFLUX_BIN`. The full list is in the [environment reference](../reference/environment.md).
+Ertir finds each binary by checking an explicit environment override first, then your `PATH`, then (for Python-module servers) `python -m …`. To point at a binary in a non-standard location, set its override — `ERTIR_LLAMACPP_BIN`, `ERTIR_MLX_BIN`, `ERTIR_MLX_VLM_BIN`, `ERTIR_MLX_AUDIO_BIN`, `ERTIR_WHISPERCPP_BIN`, `ERTIR_VLLM_BIN`, `ERTIR_SDCPP_BIN`, or `ERTIR_MFLUX_BIN`. The full list is in the [environment reference](../reference/environment.md).
 
 Ertir launches and supervises these binaries but never builds or downloads them — that part is on you (or on `make engines`).
 
@@ -205,4 +205,4 @@ The service stays "ready" as long as **any** engine is available, so a Mac witho
 - [Installing local models](installing.md) — installing weights for these engines
 - [Remote models](remote.md) — the `openai-compatible` binding
 - [Installation](../getting-started/installation.md) — running `make engines`
-- [Environment variables](../reference/environment.md) — `THEYGENT_MAX_RESIDENT`, binary overrides, and more
+- [Environment variables](../reference/environment.md) — `ERTIR_MAX_RESIDENT`, binary overrides, and more

@@ -11,8 +11,8 @@ import asyncio
 import pytest
 from _fake_upstream import FakeUpstreamHandle
 from _payloads import reachable_payload
+from ertir_ir import Capabilities
 from fastapi.testclient import TestClient
-from theygent_ir import Capabilities
 
 
 @pytest.fixture

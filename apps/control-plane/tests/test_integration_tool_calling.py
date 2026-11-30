@@ -7,15 +7,15 @@ walker runs it, feeds the result back, and the model answers — proven on the r
 fake.
 
 Engine support is the precondition, and it is engine-specific: **llama.cpp is PROVEN**;
-mlx_lm.server is unproven/approximate (point THEYGENT_INFERENCE_PLANE_BASE_URL at a llama.cpp plane
-and set THEYGENT_LOGICAL_MODEL to a tool-calling GGUF). Skipped by default
+mlx_lm.server is unproven/approximate (point ERTIR_INFERENCE_PLANE_BASE_URL at a llama.cpp plane
+and set ERTIR_LOGICAL_MODEL to a tool-calling GGUF). Skipped by default
 (``-m 'not integration'``);
 skips clean without prerequisites. Run::
 
-    DATABASE_URL=postgresql+asyncpg://localhost/theygent \
-    THEYGENT_INFERENCE_PLANE_BASE_URL=http://127.0.0.1:8081/v1 \
-    THEYGENT_LOGICAL_MODEL=qwen2.5-7b-instruct \
-        uv run --package theygent-control-plane pytest -m integration \
+    DATABASE_URL=postgresql+asyncpg://localhost/ertir \
+    ERTIR_INFERENCE_PLANE_BASE_URL=http://127.0.0.1:8081/v1 \
+    ERTIR_LOGICAL_MODEL=qwen2.5-7b-instruct \
+        uv run --package ertir-control-plane pytest -m integration \
         apps/control-plane/tests/test_integration_tool_calling.py
 """
 
@@ -32,12 +32,12 @@ from fastapi.testclient import TestClient
 pytestmark = pytest.mark.integration
 
 _DATABASE_URL = os.environ.get("DATABASE_URL")
-_INFERENCE_BASE_URL = os.environ.get("THEYGENT_INFERENCE_PLANE_BASE_URL")
-_MODEL = os.environ.get("THEYGENT_LOGICAL_MODEL", "triage-fast")
+_INFERENCE_BASE_URL = os.environ.get("ERTIR_INFERENCE_PLANE_BASE_URL")
+_MODEL = os.environ.get("ERTIR_LOGICAL_MODEL", "triage-fast")
 
 _skip = pytest.mark.skipif(
     not _DATABASE_URL or not _INFERENCE_BASE_URL,
-    reason="needs DATABASE_URL (real PG) + THEYGENT_INFERENCE_PLANE_BASE_URL "
+    reason="needs DATABASE_URL (real PG) + ERTIR_INFERENCE_PLANE_BASE_URL "
     "(a live tool-calling plane)",
 )
 
@@ -53,7 +53,7 @@ def _prepare_db(url: str) -> None:
 
 @_skip
 def test_real_model_calls_a_tool_then_answers() -> None:
-    from theygent_control_plane.app import create_app
+    from ertir_control_plane.app import create_app
 
     assert _DATABASE_URL and _INFERENCE_BASE_URL
     _prepare_db(_DATABASE_URL)

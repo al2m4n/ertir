@@ -8,8 +8,8 @@ binding degrades to --mmproj-auto rather than a silent text run. The real run is
 
 from __future__ import annotations
 
-from theygent_inference_plane.launcher import LlamaCppLauncher, locate_llama_mmproj
-from theygent_ir import ManagedBinding
+from ertir_inference_plane.launcher import LlamaCppLauncher, locate_llama_mmproj
+from ertir_ir import ManagedBinding
 
 
 def _binding(

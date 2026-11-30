@@ -17,9 +17,9 @@ import json
 
 from _fake_inference import FULL_MESSAGE, INLINE_THINKING, FakeInference
 from _ir import llm_ir
+from ertir_control_plane.app import create_app
+from ertir_control_plane.reasoning import ThinkSplitter, split_think
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
-from theygent_control_plane.reasoning import ThinkSplitter, split_think
 
 # ── ThinkSplitter unit tests (pure, no fixtures) ─────────────────────────────
 

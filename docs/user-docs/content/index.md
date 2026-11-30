@@ -1,7 +1,7 @@
 # Ertir
 
 !!! note "Ertir is the new name of TheYgent"
-    Same project, same code, same license. Technical names such as the `THEYGENT_*` environment variables and the `~/.theygent` folder are unchanged, so existing installs keep working. See [the name change](name-change.md).
+    Same project, same code, same license. Since version 4.0.0 the technical names say Ertir too, such as the `ERTIR_*` environment variables and the `~/.ertir` folder. See [the name change](name-change.md) for how to upgrade an existing install.
 
 Ertir (formerly TheYgent) is a no-code, local-first platform for building and running AI agents. You compose agents visually on a canvas, chat with them or wire them to triggers, and run them against models on your own machine — or against any OpenAI-compatible API you choose to register.
 
@@ -9,7 +9,7 @@ Ertir (formerly TheYgent) is a no-code, local-first platform for building and ru
 
 Ertir's promise is honest and specific: **everything runs where you point it, and you own every hop.**
 
-- **Local by default.** Models download to your machine and run on local engines — llama.cpp anywhere, MLX on Apple Silicon, vLLM on CUDA GPUs. Weights, the model registry, and credentials live in local files under `~/.theygent/inference`; agents, runs, and conversations live in a Postgres database you control.
+- **Local by default.** Models download to your machine and run on local engines — llama.cpp anywhere, MLX on Apple Silicon, vLLM on CUDA GPUs. Weights, the model registry, and credentials live in local files under `~/.ertir/inference`; agents, runs, and conversations live in a Postgres database you control.
 - **Hosted APIs only when you add them.** Any OpenAI-compatible server or hosted API can be registered as a model, with its API key stored on your machine as a local credential that is never sent anywhere else.
 - **The choice is per agent and per call.** Every model gets a logical id (for example `triage-fast`), and agents reference that id — never an engine. You can point one node at a small local model and the next at a hosted one, or swap a model's backing engine later without touching a single agent.
 

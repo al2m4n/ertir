@@ -2,7 +2,7 @@
 // run on the interactive path, so the Bench routes it to the durable-run endpoint. This mirrors the
 // backend _DURABLE_ONLY_TYPES set.
 
-import type { IRDocument } from "@theygent/ir-types";
+import type { IRDocument } from "@ertir/ir-types";
 import { describe, expect, it } from "vitest";
 import { DURABLE_ONLY, isDurableOnly } from "../src/lib/durable";
 

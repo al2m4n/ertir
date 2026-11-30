@@ -18,16 +18,16 @@ from pathlib import Path
 
 import pytest
 from _fake_upstream import FakeUpstreamLauncher
-from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.launcher import locate_image_model
-from theygent_inference_plane.weights import (
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.launcher import locate_image_model
+from ertir_inference_plane.weights import (
     IncompleteWeights,
     diffusion_defect,
     is_component_architecture,
     read_gguf_summary,
 )
-from theygent_ir import ManagedBinding
+from ertir_ir import ManagedBinding
+from fastapi.testclient import TestClient
 
 # Tensor sets standing in for the checkpoint families, trimmed to the sections that decide the
 # answer. A complete checkpoint carries all three parts; the rest each miss something.

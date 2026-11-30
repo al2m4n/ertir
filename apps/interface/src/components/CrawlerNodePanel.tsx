@@ -4,8 +4,8 @@
 // never edited here: ticking a field asks the control plane to regenerate it from the actor's real
 // schema, so what the model sees always matches what the actor accepts.
 
+import type { IRDocument, Node as IRNode } from "@ertir/ir-types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { IRDocument, Node as IRNode } from "@theygent/ir-types";
 import { ChevronDown, Globe } from "lucide-react";
 import { useEffect, useState } from "react";
 import { updateNodeConfig } from "../adapter";

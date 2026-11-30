@@ -1,6 +1,6 @@
 {
   "label": "smoke-gpu",
-  "model": "/Users/al2m4n/.theygent/inference/models/unsloth_Qwen3-4B-Instruct-2507-GGUF/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "model": "/Users/al2m4n/.ertir/inference/models/unsloth_Qwen3-4B-Instruct-2507-GGUF/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
   "flags": [],
   "file_gb": 2.5,
   "cached_before": 1.0,

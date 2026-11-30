@@ -1,6 +1,6 @@
 # AGENTS.md — packages/gateway-client
 
-Rules for `packages/gateway-client` (`theygent_gateway_client`) — the one HTTP path from
+Rules for `packages/gateway-client` (`ertir_gateway_client`) — the one HTTP path from
 the Python services to the inference plane's data plane. The repo-wide rules in the root
 [AGENTS.md](../../AGENTS.md) apply first; the design is documented in
 [docs/dev-docs/ir-and-packages.md](../../docs/dev-docs/ir-and-packages.md).
@@ -15,13 +15,13 @@ the Python services to the inference plane's data plane. The repo-wide rules in 
 
 ## Map
 
-<!-- agents-map: covers=src/theygent_gateway_client -->
+<!-- agents-map: covers=src/ertir_gateway_client -->
 <!-- agents-map: covers=tests -->
 
 | File | What it does |
 |------|--------------|
-| [`src/theygent_gateway_client/client.py`](src/theygent_gateway_client/client.py) | `GatewayClient` over the async `openai` SDK: `open_stream`, `complete`, `embed`, `transcribe`, `speak`, `generate_image`, `models`, `aclose`; chat-param cleaning |
-| [`src/theygent_gateway_client/__init__.py`](src/theygent_gateway_client/__init__.py) | Re-exports |
+| [`src/ertir_gateway_client/client.py`](src/ertir_gateway_client/client.py) | `GatewayClient` over the async `openai` SDK: `open_stream`, `complete`, `embed`, `transcribe`, `speak`, `generate_image`, `models`, `aclose`; chat-param cleaning |
+| [`src/ertir_gateway_client/__init__.py`](src/ertir_gateway_client/__init__.py) | Re-exports |
 | [`tests/test_chat_params.py`](tests/test_chat_params.py) | Param cleaning and chat kwargs |
 
 ## Rules
@@ -31,7 +31,7 @@ the Python services to the inference plane's data plane. The repo-wide rules in 
   messages/params and hands back chunks/objects. No `Run`, no registry, no model
   resolution, no retry-and-fallback policy — the caller owns run identity and error
   mapping. Nothing run-shaped enters the signatures: callers pass opaque `extra_headers`
-  (the control plane puts `x-theygent-run-id` there).
+  (the control plane puts `x-ertir-run-id` there).
 - **Logical model ids only** — this client is part of the plane seam; engine names never
   appear here, and it imports no engine or control-plane code.
 - **Errors surface, never swallowed.** A non-200 from inference raises at the `await`,
@@ -45,5 +45,5 @@ the Python services to the inference plane's data plane. The repo-wide rules in 
   this file and the inference plane together, as one named contract change, and shapes
   follow what real servers return — not what a spec or one SDK's convention suggests.
 
-Tests: `uv run --package theygent-gateway-client pytest` (param cleaning / chat kwargs).
+Tests: `uv run --package ertir-gateway-client pytest` (param cleaning / chat kwargs).
 The end-to-end proof of the seam lives in the control-plane and inference-plane suites.

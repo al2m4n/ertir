@@ -1,6 +1,6 @@
 # MCP server
 
-`apps/mcp-server` (`theygent-mcp`) turns Ertir's platform into tools a coding agent can call.
+`apps/mcp-server` (`ertir-mcp`) turns Ertir's platform into tools a coding agent can call.
 Claude Code, Codex, OpenCode or any MCP client gets twenty tools. With them it can offload a
 prompt to a local model, run and build agents, and index and search retrieval sources. The user
 guide is [Use Ertir from coding agents](../user-docs/content/coding-agents/index.md).
@@ -11,20 +11,20 @@ The server is a **client of both planes**, in the same position as the interface
 
 ```mermaid
 flowchart LR
-  CT["coding tool\n(Claude Code · Codex · OpenCode)"] -->|"MCP: stdio, or streamable HTTP :8083"| MS["theygent-mcp"]
-  MS -->|"agents, runs, RAG, samples\nBearer tyk_… API key"| CP["control plane :8080"]
+  CT["coding tool\n(Claude Code · Codex · OpenCode)"] -->|"MCP: stdio, or streamable HTTP :8083"| MS["ertir-mcp"]
+  MS -->|"agents, runs, RAG, samples\nBearer erk_… API key"| CP["control plane :8080"]
   MS -->|"ask_model: /v1/chat/completions\nlist_models: /admin/models"| IP["inference plane :8081"]
 ```
 
 - **It runs on the developer's machine.** The coding tool launches it over stdio with
-  `uv run --project <checkout> --package theygent-mcp theygent-mcp`. `--project`, unlike
+  `uv run --project <checkout> --package ertir-mcp ertir-mcp`. `--project`, unlike
   `--directory`, keeps the tool's working directory. That keeps `add_rag_files`'s relative
   paths and the names files are indexed under relative to the project being worked on.
   `--http` serves streamable HTTP on `127.0.0.1:8083` for clients that can't launch processes.
 - **It holds no state.** All state lives in the planes. A restart loses nothing.
-- **It uses only public HTTP APIs.** It never imports `theygent_control_plane` or
-  `theygent_inference_plane` and never touches their databases or state directories.
-  `theygent_ir` is the one shared package: `validate_agent` runs `parse_document` +
+- **It uses only public HTTP APIs.** It never imports `ertir_control_plane` or
+  `ertir_inference_plane` and never touches their databases or state directories.
+  `ertir_ir` is the one shared package: `validate_agent` runs `parse_document` +
   `validate_graph` locally, and the authoring guide reads `EXECUTABLE_TYPES`, `NODE_TYPE_KIND`
   and the generated `packages/ir-types/src/node-types.json` for each type's ports and config
   schema. The guide therefore cannot drift from the node set the runtime accepts.
@@ -35,7 +35,7 @@ flowchart LR
 
 ## Authentication
 
-Control-plane calls carry `Authorization: Bearer $THEYGENT_API_KEY`, a personal API key (`tyk_…`).
+Control-plane calls carry `Authorization: Bearer $ERTIR_API_KEY`, a personal API key (`erk_…`).
 It acts with its owner's role, narrowed at use (see
 [control-plane.md](./control-plane.md)). There is no MCP-specific credential and no new
 auth surface. Calls to the inference plane carry no credential. The inference plane does not
@@ -66,7 +66,7 @@ Design rules for the tools:
   the URL", `401` to "make a new key", and `403` to "needs editor". Other errors pass the
   plane's envelope `{"error": {"code", "message"}}` through with its code.
 - **Runs are synchronous and bounded.** `run_agent` and `run_graph` call the non-streaming,
-  in-process run endpoints and wait up to `THEYGENT_MCP_RUN_TIMEOUT_S` (default 600 s). The
+  in-process run endpoints and wait up to `ERTIR_MCP_RUN_TIMEOUT_S` (default 600 s). The
   durable-only nodes (human, subgraph, loop, map) are therefore out of reach of these tools.
   `get_run` reads any run by id, including durable runs started elsewhere.
 - **`ask_model`'s `files` stay out of the caller's context.** The server reads them and
@@ -103,15 +103,15 @@ regular raw-body upload (`POST /rag/sources/{id}/documents?filename=…`).
 ## Configuration
 
 `Config.from_env()` reads the environment; empty means unset. The variables are
-`THEYGENT_API_KEY`, `THEYGENT_CONTROL_PLANE_URL` (default `http://127.0.0.1:8080`),
-`THEYGENT_INFERENCE_PLANE_URL` (default `http://127.0.0.1:8081/v1`, the `/v1` root, the same
-convention as the worker; `/admin` is derived beside it), `THEYGENT_MCP_DEFAULT_MODEL`, and
-`THEYGENT_MCP_RUN_TIMEOUT_S`. `theygent-mcp setup [claude|codex|opencode]` (`make mcp-setup`)
+`ERTIR_API_KEY`, `ERTIR_CONTROL_PLANE_URL` (default `http://127.0.0.1:8080`),
+`ERTIR_INFERENCE_PLANE_URL` (default `http://127.0.0.1:8081/v1`, the `/v1` root, the same
+convention as the worker; `/admin` is derived beside it), `ERTIR_MCP_DEFAULT_MODEL`, and
+`ERTIR_MCP_RUN_TIMEOUT_S`. `ertir-mcp setup [claude|codex|opencode]` (`make mcp-setup`)
 prints each client's configuration with the checkout path filled in.
 
 ## Tests
 
-`uv run --package theygent-mcp pytest` drives every tool through an in-memory
+`uv run --package ertir-mcp pytest` drives every tool through an in-memory
 `fastmcp.Client` against fake planes answered by an `httpx.MockTransport`. Each test checks
 both what the tool returns and the exact request it sent: path, body, headers, and the absence
 of credentials on inference calls. The suite needs no running planes, so it runs in CI's fast

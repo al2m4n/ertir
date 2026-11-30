@@ -6,7 +6,7 @@ Rules specific to `apps/interface` (the React SPA). The repo-wide rules in the r
 
 ## What it is
 
-Ertir's one frontend (`@theygent/interface`): a Vite + React 19 SPA on :5174 (TanStack
+Ertir's one frontend (`@ertir/interface`): a Vite + React 19 SPA on :5174 (TanStack
 Router and Query, Tailwind v4, shadcn/ui, React Flow, CodeMirror). It renders the visual agent
 builder (an agent's IR as a canvas) and every operator surface: dashboard, agents, chat, runs,
 sessions, model registries, MCP, RAG, settings. It is served by Vite in dev
@@ -64,12 +64,12 @@ and by nginx in the container image.
 **The IR is the app state; React Flow is a renderer behind one adapter.** Only
 `src/adapter/*` (and the canvas components it backs — `GraphCanvas`, `NodeView`) know
 React Flow's node/edge shape. App state, API calls, and persistence speak IR types from
-`@theygent/ir-types` — never React Flow's types, never a hand-written TS IR. RF node
+`@ertir/ir-types` — never React Flow's types, never a hand-written TS IR. RF node
 `data` carries only `label`/`nodeType`/`ports`; never `kind`, `models`, or `contentHash`.
 
 ## Hard rules
 
-- **Types are generated.** Consume `@theygent/ir-types`; after any `packages/ir` change
+- **Types are generated.** Consume `@ertir/ir-types`; after any `packages/ir` change
   run `make gen-ir-types`. CI regenerates and diffs, so hand-edits to generated files are
   always overwritten or fail the build.
 - **No hashing in the frontend.** `contentHash` and canonicalization live server-side in
@@ -115,9 +115,9 @@ pickers use `SearchableSelect` (Popover + Command); relative times use `TimeAgo`
 ## Tests
 
 ```bash
-pnpm --filter @theygent/interface test    # vitest + RTL
-pnpm --filter @theygent/interface check   # biome
-pnpm --filter @theygent/interface build   # tsc --noEmit + vite build
+pnpm --filter @ertir/interface test    # vitest + RTL
+pnpm --filter @ertir/interface check   # biome
+pnpm --filter @ertir/interface build   # tsc --noEmit + vite build
 ```
 
 The headline test is the adapter round-trip: IR → React Flow → IR is identity on

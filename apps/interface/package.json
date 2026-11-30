@@ -1,5 +1,5 @@
 {
-  "name": "@theygent/interface",
+  "name": "@ertir/interface",
   "private": true,
   "license": "SEE LICENSE IN LICENSE.md",
   "version": "1.0.0",
@@ -24,7 +24,7 @@
     "@shadcn/react": "^0.2.0",
     "@tanstack/react-query": "^5.62.0",
     "@tanstack/react-router": "^1.95.0",
-    "@theygent/ir-types": "workspace:*",
+    "@ertir/ir-types": "workspace:*",
     "@uiw/react-codemirror": "^4.23.7",
     "@xyflow/react": "^12.3.5",
     "ajv": "^8.20.0",

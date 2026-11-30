@@ -8,7 +8,7 @@
 // contentHash immutability promise. And the frontend NEVER hashes: we write literal params,
 // save, and the server strips `view` + computes the new `contentHash`.
 
-import type { IRDocument } from "@theygent/ir-types";
+import type { IRDocument } from "@ertir/ir-types";
 
 /**
  * Return a new IRDocument with `presetParams` copied (as literal values) into `models[bindingKey].params`.

@@ -1,4 +1,4 @@
-# theygent dev Makefile — one-command bring-up / tear-down of the local processes.
+# Ertir dev Makefile — one-command bring-up / tear-down of the local processes.
 #
 #   make up       install deps, start Postgres (docker), run migrations, then spin up
 #                 inference-plane + control-plane + interface
@@ -28,7 +28,7 @@ RUN_DIR := .run
 ENV_FILE := .env
 
 # Load .env at parse time and export every key into the recipe environment, so
-# DATABASE_URL / THEYGENT_* are available to alembic, uvicorn, and vite without
+# DATABASE_URL / ERTIR_* are available to alembic, uvicorn, and vite without
 # sourcing it per-recipe. `include` reads simple KEY=value lines (our .env format).
 ifneq (,$(wildcard ./$(ENV_FILE)))
 include $(ENV_FILE)
@@ -45,10 +45,10 @@ PY_TEST_DIRS := packages/ir apps/inference-plane apps/control-plane apps/mcp-ser
 # WRAPPER, not the python/vite child that actually binds the port — so a pid-based `down`/`status`
 # misses the real server (and a stale/reused pidfile makes it kill the wrong thing or nothing).
 # `down`/`status`/`restart` therefore resolve the live process via `lsof` on the port. Ports come
-# from .env (THEYGENT_*_PORT) with the same defaults `start` uses.
-INFERENCE_PORT := $(or $(THEYGENT_INFERENCE_PLANE_PORT),8081)
-CONTROL_PLANE_PORT := $(or $(THEYGENT_CONTROL_PLANE_PORT),8080)
-INTERFACE_PORT := $(or $(THEYGENT_INTERFACE_PORT),5174)
+# from .env (ERTIR_*_PORT) with the same defaults `start` uses.
+INFERENCE_PORT := $(or $(ERTIR_INFERENCE_PLANE_PORT),8081)
+CONTROL_PLANE_PORT := $(or $(ERTIR_CONTROL_PLANE_PORT),8080)
+INTERFACE_PORT := $(or $(ERTIR_INTERFACE_PORT),5174)
 
 # The marketing site (apps/web) is static — a plain file server is the whole story, but it must be
 # a server (not file://) because the page uses root-relative /styles.css and /assets/... paths.
@@ -59,10 +59,10 @@ WEB_PORT ?= 4321
 # image (the same one the test suite uses — migration 0015 needs CREATE EXTENSION vector) with a
 # named volume. `make down` stops it; `make restart` deliberately does NOT (bouncing the DB on
 # every code-change restart would drop pools for no reason).
-PG_CONTAINER ?= theygent-pg
+PG_CONTAINER ?= ertir-pg
 PG_IMAGE ?= pgvector/pgvector:pg16
 PG_HOST_PORT ?= 5432
-PG_VOLUME ?= theygent-pgdata
+PG_VOLUME ?= ertir-pgdata
 
 # The sample observability stack (deploy/otel): OTel collector (:4318) → Tempo → Grafana (:3000).
 OTEL_COMPOSE := deploy/otel/docker-compose.yml
@@ -73,7 +73,7 @@ help: ## Show this help
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
 		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
 
-# --all-extras: the OTLP export deps are an optional extra (theygent-control-plane[otlp]) so the
+# --all-extras: the OTLP export deps are an optional extra (ertir-control-plane[otlp]) so the
 # core keeps no hard OTel dependency — but a dev machine wants them installed, and a bare
 # `uv sync` would UNINSTALL them again (sync is exact). The only extras in the workspace are the
 # two otlp ones, so this stays cheap.
@@ -146,11 +146,11 @@ pg-up: ## Start the dev Postgres container (adopts an existing one; creates it o
 	else \
 		echo "==> postgres: creating $(PG_CONTAINER) ($(PG_IMAGE), :$(PG_HOST_PORT), volume $(PG_VOLUME))"; \
 		docker run -d --name $(PG_CONTAINER) \
-			-e POSTGRES_USER=theygent -e POSTGRES_PASSWORD=theygent -e POSTGRES_DB=theygent \
+			-e POSTGRES_USER=ertir -e POSTGRES_PASSWORD=ertir -e POSTGRES_DB=ertir \
 			-p $(PG_HOST_PORT):5432 -v $(PG_VOLUME):/var/lib/postgresql/data \
 			$(PG_IMAGE) >/dev/null; \
 	fi
-	@n=0; until docker exec $(PG_CONTAINER) pg_isready -U theygent -d theygent >/dev/null 2>&1; do \
+	@n=0; until docker exec $(PG_CONTAINER) pg_isready -U ertir -d ertir >/dev/null 2>&1; do \
 		n=$$((n+1)); if [ $$n -gt 60 ]; then echo "postgres did not become ready in 30s"; exit 1; fi; sleep 0.5; \
 	done; echo "==> postgres: ready on :$(PG_HOST_PORT)"
 
@@ -171,21 +171,21 @@ start: pg-up ## Start inference-plane + control-plane + interface as background 
 		echo "==> inference-plane already on :$(INFERENCE_PORT) — skipping (use 'make restart')"; \
 	else \
 		echo "==> starting inference-plane (:$(INFERENCE_PORT))"; \
-		nohup uv run --package theygent-inference-plane theygent-inference-plane > $(RUN_DIR)/inference-plane.log 2>&1 & \
+		nohup uv run --package ertir-inference-plane ertir-inference-plane > $(RUN_DIR)/inference-plane.log 2>&1 & \
 		echo $$! > $(RUN_DIR)/inference-plane.pid; \
 	fi
 	@if lsof -ti tcp:$(CONTROL_PLANE_PORT) -sTCP:LISTEN >/dev/null 2>&1; then \
 		echo "==> control-plane already on :$(CONTROL_PLANE_PORT) — skipping (use 'make restart')"; \
 	else \
 		echo "==> starting control-plane (:$(CONTROL_PLANE_PORT))"; \
-		nohup uv run --package theygent-control-plane theygent-control-plane > $(RUN_DIR)/control-plane.log 2>&1 & \
+		nohup uv run --package ertir-control-plane ertir-control-plane > $(RUN_DIR)/control-plane.log 2>&1 & \
 		echo $$! > $(RUN_DIR)/control-plane.pid; \
 	fi
 	@if lsof -ti tcp:$(INTERFACE_PORT) -sTCP:LISTEN >/dev/null 2>&1; then \
 		echo "==> interface already on :$(INTERFACE_PORT) — skipping (use 'make restart')"; \
 	else \
 		echo "==> starting interface (visual canvas, :$(INTERFACE_PORT))"; \
-		nohup pnpm --filter @theygent/interface dev > $(RUN_DIR)/interface.log 2>&1 & \
+		nohup pnpm --filter @ertir/interface dev > $(RUN_DIR)/interface.log 2>&1 & \
 		echo $$! > $(RUN_DIR)/interface.pid; \
 	fi
 	@echo ""
@@ -257,21 +257,21 @@ test-py: ## Run Python tests for every package (excludes integration; pass ARGS=
 
 test-web: ## Run interface unit tests (vitest)
 	@echo "==> vitest (apps/interface)"
-	pnpm --filter @theygent/interface test
+	pnpm --filter @ertir/interface test
 
 # Runs in the control-plane's env (pytest + pyyaml already there) — same precedent as
 # smoke-interface. Static contract checks only; docker/kubectl sub-checks skip when absent.
 test-deploy: ## Guard the containerization contracts (Dockerfiles · compose · deploy/k8s)
 	@echo "==> pytest deploy/tests"
-	uv run --package theygent-control-plane pytest deploy/tests
+	uv run --package ertir-control-plane pytest deploy/tests
 
-gen-ir-types: ## Regenerate @theygent/ir-types from packages/ir (schema + TS + node registry)
+gen-ir-types: ## Regenerate @ertir/ir-types from packages/ir (schema + TS + node registry)
 	@echo "==> generating ir-types from packages/ir"
-	pnpm --filter @theygent/ir-types generate
+	pnpm --filter @ertir/ir-types generate
 
 smoke-interface: ## Hand-drive smoke for apps/interface vs the LIVE control-plane (needs `make up`)
 	@echo "==> interface hand-drive smoke (drag-doesn't-hash · content-does · runs unchanged)"
-	uv run --package theygent-control-plane python apps/interface/tests/smoke/hand_drive.py
+	uv run --package ertir-control-plane python apps/interface/tests/smoke/hand_drive.py
 
 logs: ## Tail the logs of all services
 	@tail -n +1 -f $(RUN_DIR)/inference-plane.log $(RUN_DIR)/control-plane.log $(RUN_DIR)/interface.log
@@ -289,7 +289,7 @@ docker-up: ## Bring up the containerized stack (postgres + migrate + planes + in
 	docker compose up -d --build
 	@echo ""
 	@echo "control-plane http://localhost:8080 · inference http://localhost:8081 · interface http://localhost:5174"
-	@echo "Worker (durable): THEYGENT_DURABLE=1 docker compose --profile worker up -d"
+	@echo "Worker (durable): ERTIR_DURABLE=1 docker compose --profile worker up -d"
 
 docker-down: ## Stop the containerized stack (data volumes survive; drop them with `docker compose down -v`)
 	docker compose --profile worker down
@@ -319,7 +319,7 @@ otel-logs: ## Tail the sample OTel stack (the collector's debug exporter prints 
 # ── Kubernetes (deploy/k8s) — dev flow against minikube. The images are built locally by
 # compose and side-loaded; imagePullPolicy stays IfNotPresent.
 
-K8S_IMAGES := theygent/control-plane:dev theygent/inference-plane:dev theygent/worker:dev theygent/interface:dev
+K8S_IMAGES := ertir/control-plane:dev ertir/inference-plane:dev ertir/worker:dev ertir/interface:dev
 K8S_DEPLOYS := control-plane inference-plane worker interface
 
 # NOT `minikube image load`: with the docker driver it silently keeps an EXISTING same-tag
@@ -334,9 +334,9 @@ k8s-load: docker-build ## Build images and load them into minikube (force-replac
 	@for img in $(K8S_IMAGES); do \
 		echo "==> loading $$img into minikube"; \
 		env -u DOCKER_HOST -u DOCKER_TLS_VERIFY -u DOCKER_CERT_PATH -u MINIKUBE_ACTIVE_DOCKERD \
-			docker save $$img -o /tmp/theygent-k8s-img.tar; \
-		( eval "$$(minikube -p minikube docker-env --shell bash)" && docker load -i /tmp/theygent-k8s-img.tar ); \
-		rm -f /tmp/theygent-k8s-img.tar; \
+			docker save $$img -o /tmp/ertir-k8s-img.tar; \
+		( eval "$$(minikube -p minikube docker-env --shell bash)" && docker load -i /tmp/ertir-k8s-img.tar ); \
+		rm -f /tmp/ertir-k8s-img.tar; \
 	done
 
 # Depends on k8s-load so an apply always ships freshly built images. `apply -k` alone is a
@@ -344,10 +344,10 @@ k8s-load: docker-build ## Build images and load them into minikube (force-replac
 # reloaded image would never reach running pods — `rollout restart` is what rebinds them.
 k8s-apply: k8s-load ## Build+load latest images, apply manifests, and roll pods onto them
 	kubectl apply -k deploy/k8s
-	kubectl -n theygent rollout restart deployment $(K8S_DEPLOYS)
+	kubectl -n ertir rollout restart deployment $(K8S_DEPLOYS)
 	@for d in $(K8S_DEPLOYS); do \
 		echo "==> waiting for rollout: $$d"; \
-		kubectl -n theygent rollout status deployment/$$d --timeout=180s; \
+		kubectl -n ertir rollout status deployment/$$d --timeout=180s; \
 	done
 
 # One-shot dev flow: build → load → deploy → refresh pods → port-forward. ClusterIP services
@@ -364,16 +364,16 @@ k8s-forward: k8s-forward-stop ## Port-forward control-plane:8080, inference:8081
 	@echo "port-forwarding — control http://localhost:8080  inference http://localhost:8081  interface http://localhost:5174"
 	@echo "(Ctrl-C to stop)"
 	@trap 'kill 0' INT TERM EXIT; \
-	kubectl -n theygent port-forward svc/control-plane 8080:8080 & \
-	kubectl -n theygent port-forward svc/inference-plane 8081:8081 & \
-	kubectl -n theygent port-forward svc/interface 5174:80 & \
+	kubectl -n ertir port-forward svc/control-plane 8080:8080 & \
+	kubectl -n ertir port-forward svc/inference-plane 8081:8081 & \
+	kubectl -n ertir port-forward svc/interface 5174:80 & \
 	wait
 
-k8s-forward-stop: ## Kill any lingering theygent port-forwards (frees 8080/8081/5174)
-	@pkill -f 'kubectl -n theygent port-forward' 2>/dev/null && echo "stopped stray port-forwards" || echo "no port-forwards running"
+k8s-forward-stop: ## Kill any lingering Ertir port-forwards (frees 8080/8081/5174)
+	@pkill -f 'kubectl -n ertir port-forward' 2>/dev/null && echo "stopped stray port-forwards" || echo "no port-forwards running"
 
 # Full teardown: `delete -k` removes every listed manifest — the namespace and all three PVCs
-# (theygent-data, inference-data, pgdata), so registry, weights, artifacts, and the Postgres
+# (ertir-data, inference-data, pgdata), so registry, weights, artifacts, and the Postgres
 # volume all go with it. --ignore-not-found makes a re-run (or a partial cluster) a clean no-op.
 # Also reaps port-forwards (host processes, not cluster resources — a delete alone leaves them
 # looping, retrying against a namespace that no longer exists and holding the host ports).
@@ -387,7 +387,7 @@ docs-serve: ## Serve the user docs locally with live reload (http://127.0.0.1:80
 	uv run --project docs/user-docs mkdocs serve -f docs/user-docs/mkdocs.yml
 
 mcp-setup: ## Print how to connect Claude Code, Codex or OpenCode to Ertir's MCP server
-	@uv run --package theygent-mcp theygent-mcp setup
+	@uv run --package ertir-mcp ertir-mcp setup
 
 docs-build: ## Build the user docs site (strict — broken links fail the build)
 	uv run --project docs/user-docs mkdocs build --strict -f docs/user-docs/mkdocs.yml

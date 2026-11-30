@@ -3,7 +3,7 @@
   "model": "/Users/al2m4n/.cache/huggingface/hub/models--mlx-community--Qwen3.6-35B-A3B-4bit/snapshots/38740b847e4cb78f352aba30aa41c76e08e6eb46",
   "cache_gb": 0.0,
   "no_page_cache": true,
-  "repacked": "/Users/al2m4n/.cache/theygent-spike/qwen3.6-35b-a3b-4bit-experts",
+  "repacked": "/Users/al2m4n/.cache/ertir-spike/qwen3.6-35b-a3b-4bit-experts",
   "bank_gb": 20.0,
   "pin_layers": 0,
   "prewarm": true,

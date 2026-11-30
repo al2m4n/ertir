@@ -14,12 +14,12 @@ from pathlib import Path
 
 import pytest
 from _fake_upstream import FakeUpstreamLauncher
-from theygent_inference_plane import downloader as downloader_module
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.catalog import EngineName, InstallPlan
-from theygent_inference_plane.credentials import CredentialStore
-from theygent_inference_plane.downloader import Downloader, _hf_fetch, _hf_token
-from theygent_inference_plane.registry import Registry
+from ertir_inference_plane import downloader as downloader_module
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.catalog import EngineName, InstallPlan
+from ertir_inference_plane.credentials import CredentialStore
+from ertir_inference_plane.downloader import Downloader, _hf_fetch, _hf_token
+from ertir_inference_plane.registry import Registry
 
 SECRET = "hf_sekret-token-value"
 

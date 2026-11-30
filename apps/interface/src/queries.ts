@@ -3,8 +3,8 @@
 // state stays component useState. The query keys match the ad-hoc keys the canvas routes already use
 // (["agents"], ["agent", id], ["models"]) so invalidation stays consistent across both surfaces.
 
+import type { IRDocument } from "@ertir/ir-types";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { IRDocument } from "@theygent/ir-types";
 import { api } from "./lib/api";
 import { notify } from "./lib/notify";
 

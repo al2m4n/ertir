@@ -136,8 +136,8 @@ def test_append_turn_into_missing_session_appends_nothing(pg_url: str) -> None:
     # blow up the caller's whole transaction (for a run, the completed+output write rides in
     # it, so a session deletion would destroy the run's outcome).
     from _db import count_all_messages
-    from theygent_control_plane import db
-    from theygent_control_plane.store import RunStore
+    from ertir_control_plane import db
+    from ertir_control_plane.store import RunStore
 
     async def run_case() -> None:
         engine = db.create_engine(pg_url)

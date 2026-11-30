@@ -12,8 +12,8 @@ import asyncio
 import pytest
 from _fake_upstream import FULL_MESSAGE, FakeUpstreamHandle, FakeUpstreamLauncher
 from _payloads import managed_payload, reachable_payload
+from ertir_ir import Capabilities
 from fastapi.testclient import TestClient
-from theygent_ir import Capabilities
 
 
 def _chat(model: str, **extra: object) -> dict[str, object]:

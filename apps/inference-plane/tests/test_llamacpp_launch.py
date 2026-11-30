@@ -14,10 +14,10 @@ from pathlib import Path
 import pytest
 from _fake_upstream import FakeUpstreamLauncher
 from _payloads import managed_payload
+from ertir_inference_plane.launcher import LlamaCppLauncher
+from ertir_inference_plane.weights import read_gguf_context_length
+from ertir_ir import ManagedBinding
 from fastapi.testclient import TestClient
-from theygent_inference_plane.launcher import LlamaCppLauncher
-from theygent_inference_plane.weights import read_gguf_context_length
-from theygent_ir import ManagedBinding
 
 
 def _gguf(path: Path, *, architecture: str = "llama", context_length: int | None) -> str:

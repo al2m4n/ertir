@@ -107,10 +107,10 @@ beforeEach(() => {
 });
 
 describe("Agents page export/delete", () => {
-  it("Export downloads the latest version as theygent-agent-<id>-v<version>.json", async () => {
+  it("Export downloads the latest version as ertir-agent-<id>-v<version>.json", async () => {
     renderHome();
     await userEvent.click(await screen.findByRole("button", { name: "Export Published one" }));
-    await waitFor(() => expect(downloads).toEqual(["theygent-agent-agent.pub-v0.1.0.json"]));
+    await waitFor(() => expect(downloads).toEqual(["ertir-agent-agent.pub-v0.1.0.json"]));
     expect(mocks.getAgent).toHaveBeenCalledWith("agent.pub");
     expect(mocks.getAgentVersion).toHaveBeenCalledWith("agent.pub", "0.1.0");
   });
@@ -166,7 +166,7 @@ describe("Agents page export/delete", () => {
     await userEvent.click(screen.getByRole("checkbox", { name: "Select Published one" }));
     await userEvent.click(screen.getByRole("button", { name: "Export selected" }));
     await waitFor(() => expect(downloads).toHaveLength(1));
-    expect(downloads[0]).toMatch(/^theygent-export-\d{4}-\d{2}-\d{2}\.zip$/);
+    expect(downloads[0]).toMatch(/^ertir-export-\d{4}-\d{2}-\d{2}\.zip$/);
     // The bundle is assembled from the registry read surface — every version fetched.
     expect(mocks.getAgent).toHaveBeenCalledWith("agent.pub");
     expect(mocks.getAgentVersion).toHaveBeenCalledWith("agent.pub", "0.1.0");

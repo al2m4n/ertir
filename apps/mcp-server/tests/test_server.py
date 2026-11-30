@@ -12,12 +12,12 @@ from typing import Any
 
 import httpx
 import pytest
+from ertir_mcp.config import Config
+from ertir_mcp.server import build_server
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
-from theygent_mcp.config import Config
-from theygent_mcp.server import build_server
 
-API_KEY = "tyk_test-key"
+API_KEY = "erk_test-key"
 _TRIVIAL_IR: dict[str, Any] = {
     "schemaVersion": "1.0",
     "id": "agt_trivial",
@@ -348,7 +348,7 @@ async def test_a_missing_api_key_says_where_to_get_one(planes: FakePlanes) -> No
         build_server(Config(api_key=None), transport=httpx.MockTransport(planes.handler))
     )
     async with client:
-        with pytest.raises(ToolError, match="THEYGENT_API_KEY"):
+        with pytest.raises(ToolError, match="ERTIR_API_KEY"):
             await client.call_tool("list_agents", {})
     assert not planes.requests
 

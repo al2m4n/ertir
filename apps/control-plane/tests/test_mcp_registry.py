@@ -15,7 +15,7 @@ from typing import Any
 
 import httpx
 import pytest
-from theygent_control_plane.mcp.registry import (
+from ertir_control_plane.mcp.registry import (
     CatalogDetail,
     InstallCandidate,
     McpRegistryClient,
@@ -394,7 +394,7 @@ async def test_get_server_urlencodes_the_name_and_maps_detail() -> None:
 
 def test_default_registries_extend_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(
-        "THEYGENT_MCP_REGISTRIES",
+        "ERTIR_MCP_REGISTRIES",
         '[{"id": "corp", "label": "Corp Mirror", "url": "https://mcp.corp.internal"}]',
     )
     registries = {r.id: r for r in default_registries()}
@@ -403,6 +403,6 @@ def test_default_registries_extend_from_env(monkeypatch: pytest.MonkeyPatch) -> 
 
 
 def test_malformed_env_registries_raise(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("THEYGENT_MCP_REGISTRIES", "{not json")
-    with pytest.raises(McpRegistryError, match="THEYGENT_MCP_REGISTRIES"):
+    monkeypatch.setenv("ERTIR_MCP_REGISTRIES", "{not json")
+    with pytest.raises(McpRegistryError, match="ERTIR_MCP_REGISTRIES"):
         default_registries()

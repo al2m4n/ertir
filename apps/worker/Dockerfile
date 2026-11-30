@@ -1,10 +1,10 @@
-# theygent worker — the standalone durable runtime (DBOS) against the shared Postgres.
+# Ertir worker — the standalone durable runtime (DBOS) against the shared Postgres.
 #
 # Build from the REPO ROOT (the uv workspace needs every member's manifest):
-#   docker build -f apps/worker/Dockerfile -t theygent/worker:dev .
+#   docker build -f apps/worker/Dockerfile -t ertir/worker:dev .
 #
 # No ports: the worker consumes the durable queue and recovers pending workflows; it reaches
-# inference only over THEYGENT_INFERENCE_PLANE_URL (the plane boundary holds in containers too).
+# inference only over ERTIR_INFERENCE_PLANE_URL (the plane boundary holds in containers too).
 
 ARG PYTHON_BASE=python:3.12-slim-trixie
 # Stdio MCP launchers (npx/uvx) ship by default — the worker spawns hub-installed servers
@@ -28,7 +28,7 @@ COPY apps/worker/pyproject.toml apps/worker/
 COPY packages/ir/pyproject.toml packages/ir/
 COPY packages/gateway-client/pyproject.toml packages/gateway-client/
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --no-install-workspace --package theygent-worker --extra otlp
+    uv sync --locked --no-dev --no-install-workspace --package ertir-worker --extra otlp
 
 # The worker imports the control-plane's durable package + stores, so its source ships too.
 COPY packages/ir/src packages/ir/src
@@ -36,7 +36,7 @@ COPY packages/gateway-client/src packages/gateway-client/src
 COPY apps/control-plane/src apps/control-plane/src
 COPY apps/worker/src apps/worker/src
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --no-editable --package theygent-worker --extra otlp
+    uv sync --locked --no-dev --no-editable --package ertir-worker --extra otlp
 
 # runtime-base-0: no launchers (WITH_MCP_LAUNCHERS=0).
 FROM ${PYTHON_BASE} AS runtime-base-0
@@ -59,14 +59,14 @@ COPY --from=uv /uv /uvx /bin/
 # HOME lives on the /data volume: stdio MCP servers spawn with a scrubbed environment (the
 # SDK passes only HOME/PATH/…), so launcher caches (~/.npm, ~/.cache/uv) derive from HOME —
 # it must be writable and should persist across restarts.
-RUN groupadd -r -g 10001 theygent \
-    && useradd -r -u 10001 -g theygent -d /data/home -s /usr/sbin/nologin theygent \
-    && mkdir -p /data/artifacts /data/home && chown -R theygent:theygent /data
+RUN groupadd -r -g 10001 ertir \
+    && useradd -r -u 10001 -g ertir -d /data/home -s /usr/sbin/nologin ertir \
+    && mkdir -p /data/artifacts /data/home && chown -R ertir:ertir /data
 WORKDIR /app
-COPY --from=builder --chown=theygent:theygent /app/.venv /app/.venv
+COPY --from=builder --chown=ertir:ertir /app/.venv /app/.venv
 
 ENV PATH="/app/.venv/bin:$PATH" \
     HOME=/data/home \
-    THEYGENT_ARTIFACT_DIR=/data/artifacts
-USER theygent
-CMD ["theygent-worker"]
+    ERTIR_ARTIFACT_DIR=/data/artifacts
+USER ertir
+CMD ["ertir-worker"]

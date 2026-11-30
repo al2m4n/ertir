@@ -263,7 +263,7 @@ function HfTokenCard() {
       <p className="mt-1 text-xs text-muted-foreground">
         Needed only to download gated models. Write-only: it is stored in the inference plane's
         machine-local credential store (the machine running your models) and never returns over the
-        wire — and it never touches theygent servers.
+        wire — and it never touches Ertir servers.
       </p>
       <div className="mt-3 space-y-2">
         {existing?.hasValue && (

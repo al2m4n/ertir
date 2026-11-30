@@ -20,11 +20,11 @@ from pathlib import Path
 
 import httpx
 import pytest
-from theygent_inference_plane import image_server
-from theygent_inference_plane.launcher import ImageServerLauncher
-from theygent_ir import ManagedBinding
+from ertir_inference_plane import image_server
+from ertir_inference_plane.launcher import ImageServerLauncher
+from ertir_ir import ManagedBinding
 
-_PACKAGE = "theygent_inference_plane"
+_PACKAGE = "ertir_inference_plane"
 _STARTUP_WAIT_SEC = 30.0
 
 
@@ -61,7 +61,7 @@ def test_image_wrapper_starts_without_the_plane_app_or_litellm(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Any existing file resolves as the generator CLI; it is never invoked (no render is requested).
-    monkeypatch.setenv("THEYGENT_SDCPP_BIN", sys.executable)
+    monkeypatch.setenv("ERTIR_SDCPP_BIN", sys.executable)
     binding = ManagedBinding(
         binding="llamacpp", source="hf", model="m", modality="images.generation"
     )

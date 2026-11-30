@@ -50,7 +50,7 @@ and `theygent.ai` URLs to `docs.ertir.dev` and `ertir.dev`.)
 
 One-time setup for a fork/new deployment:
 
-1. Create a Cloudflare Pages project (direct upload) named `theygent-docs`
+1. Create a Cloudflare Pages project (direct upload) named `ertir-docs`
    (or change `CF_PAGES_PROJECT` in the workflow).
 2. Add repo secrets `CLOUDFLARE_API_TOKEN` (Pages:Edit permission) and
    `CLOUDFLARE_ACCOUNT_ID`.
@@ -77,6 +77,6 @@ One-time setup for a fork/new deployment:
 
 The logo and favicon in `content/assets/logo/` are copied from the interface
 (`apps/interface/static/logo/`): `favicon.svg` (the browser-tab icon) and the two gradient
-theme marks. `theygent-mark-white.svg` is a docs-only white recolor of that same mark, used as
+theme marks. `ertir-mark-white.svg` is a docs-only white recolor of that same mark, used as
 the header logo because the Material header uses a solid blue background in both light and dark.
 If the interface mark changes, re-copy the three source files and re-apply the white recolor.

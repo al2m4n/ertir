@@ -4,12 +4,12 @@
 // it is trivially unit-testable and reusable by the CodeMirror linter.
 //
 // The top-level required envelope keys are read from the GENERATED IRDocument JSON Schema
-// (@theygent/ir-types — the single source of truth, covered by the CI drift guard), so this list
+// (@ertir/ir-types — the single source of truth, covered by the CI drift guard), so this list
 // can't silently drift from the backend. Node kinds likewise come from the generated registry
 // (via expectedKind, which also handles the guardrail's per-instance kind).
 
-import { NODE_TYPES } from "@theygent/ir-types";
-import irSchema from "@theygent/ir-types/schema";
+import { NODE_TYPES } from "@ertir/ir-types";
+import irSchema from "@ertir/ir-types/schema";
 import { DURABLE_ONLY } from "./durable";
 import { expectedKind } from "./kind";
 
@@ -125,7 +125,7 @@ export function validateIR(text: string): { doc: unknown; issues: IRIssue[] } {
     ];
     if (durable.length > 0) {
       issues.push({
-        message: `durable-only node type(s) ${durable.join(", ")}: this graph can't run interactively — save it as an agent and use "Run durably" (needs THEYGENT_DURABLE=1)`,
+        message: `durable-only node type(s) ${durable.join(", ")}: this graph can't run interactively — save it as an agent and use "Run durably" (needs ERTIR_DURABLE=1)`,
         severity: "warning",
       });
     }

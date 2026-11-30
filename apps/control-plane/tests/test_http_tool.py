@@ -16,8 +16,8 @@ from typing import Any
 import pytest
 from _fake_http import fake_http
 from cryptography.fernet import Fernet
+from ertir_control_plane.app import create_app
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
 
 
 @pytest.fixture

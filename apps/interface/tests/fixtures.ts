@@ -3,7 +3,7 @@
 // load→render→reconstruct round-trip is field-for-field identical. `view` is re-attached as the
 // loader does (lib/agent.fromStoredVersion).
 
-import type { IRDocument } from "@theygent/ir-types";
+import type { IRDocument } from "@ertir/ir-types";
 
 export function sampleGraph(): IRDocument {
   return {

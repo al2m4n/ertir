@@ -7,9 +7,9 @@ server standing in for the inference plane, real subprocesses for MCP. Rules in
 [testing.md](../../../docs/dev-docs/testing.md).
 
 ```bash
-uv run --package theygent-control-plane pytest                    # fast suite (default: -m 'not integration')
-uv run --package theygent-control-plane pytest -m integration     # env-gated: real engines, serial
-uv run --package theygent-control-plane pytest tests/test_rag.py  # one file
+uv run --package ertir-control-plane pytest                    # fast suite (default: -m 'not integration')
+uv run --package ertir-control-plane pytest -m integration     # env-gated: real engines, serial
+uv run --package ertir-control-plane pytest tests/test_rag.py  # one file
 ```
 
 The fast suite needs Docker (testcontainers Postgres with pgvector). Without Docker the DB-backed

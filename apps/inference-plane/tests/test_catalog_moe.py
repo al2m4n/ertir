@@ -14,11 +14,11 @@ from pathlib import Path
 
 import pytest
 from _fake_upstream import FakeUpstreamLauncher
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.capabilities import detect_moe
+from ertir_inference_plane.catalog import CatalogQuery, HuggingFaceProvider, InstallPlan
 from fastapi.testclient import TestClient
 from test_catalog import GB, FakeHfApi, FakeModelInfo, FakeSafetensors, FakeSibling
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.capabilities import detect_moe
-from theygent_inference_plane.catalog import CatalogQuery, HuggingFaceProvider, InstallPlan
 
 # ── the detector ─────────────────────────────────────────────────────────────
 

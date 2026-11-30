@@ -2,7 +2,7 @@
 //
 // Raw inference payloads (prompts, images, audio in/out) go DIRECTLY to the inference base URL in
 // the user's trust domain (the localhost sidecar on desktop, the user's own infra self-hosted) —
-// they are NEVER routed through the control plane (theygent must never be an involuntary MITM).
+// they are NEVER routed through the control plane (Ertir must never be an involuntary MITM).
 // So everything here targets the inference base URL and nothing else; the control plane only ever sees the
 // metrics + digests the bench records afterwards (lib/api.ts → /bench/*).
 

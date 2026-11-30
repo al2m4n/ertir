@@ -1,6 +1,6 @@
 # AGENTS.md — packages/ir-types
 
-Rules for `packages/ir-types` (`@theygent/ir-types`) — the generated TypeScript mirror of
+Rules for `packages/ir-types` (`@ertir/ir-types`) — the generated TypeScript mirror of
 the Pydantic IR. The repo-wide rules in the root [AGENTS.md](../../AGENTS.md) apply first;
 the pipeline is documented in
 [docs/dev-docs/ir-and-packages.md](../../docs/dev-docs/ir-and-packages.md).
@@ -8,7 +8,7 @@ the pipeline is documented in
 ## Where it sits
 
 - **Generated from:** [packages/ir](../ir/AGENTS.md), by `scripts/generate.py` (run with
-  `make gen-ir-types`, i.e. `pnpm --filter @theygent/ir-types generate`).
+  `make gen-ir-types`, i.e. `pnpm --filter @ertir/ir-types generate`).
 - **Consumed by:** the [interface](../../apps/interface/AGENTS.md) (workspace dependency: types,
   the palette, config forms, default ports, `kindForType`) and the
   [MCP server](../../apps/mcp-server/AGENTS.md), whose authoring guide reads `src/node-types.json`

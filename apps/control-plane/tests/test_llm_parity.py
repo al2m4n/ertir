@@ -18,8 +18,8 @@ import json
 
 from _fake_inference import FULL_MESSAGE, FakeInference
 from _ir import llm_ir
+from ertir_control_plane.app import create_app
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
 
 
 def _events(text: str) -> list[tuple[str | None, str]]:

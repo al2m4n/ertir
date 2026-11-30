@@ -17,10 +17,10 @@ import json
 import sqlite3
 
 import pytest
+from ertir_control_plane.app import create_app
+from ertir_control_plane.samples import load_catalog, render_ir
+from ertir_ir import parse_document, validate_graph
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
-from theygent_control_plane.samples import load_catalog, render_ir
-from theygent_ir import parse_document, validate_graph
 
 _DURABLE_ONLY = {"human", "subgraph", "loop", "map"}
 
@@ -29,7 +29,7 @@ _DURABLE_ONLY = {"human", "subgraph", "loop", "map"}
 def client(fake_inference, pg_url: str, tmp_path, monkeypatch) -> TestClient:  # type: ignore[no-untyped-def]
     # A per-test artifact dir so the seeded demo SQLite file lands in tmp_path, not the shared
     # system tempdir (seeding is idempotent, but tests must not observe each other's files).
-    monkeypatch.setenv("THEYGENT_ARTIFACT_DIR", str(tmp_path / "artifacts"))
+    monkeypatch.setenv("ERTIR_ARTIFACT_DIR", str(tmp_path / "artifacts"))
     app = create_app(inference_base_url=fake_inference.v1_url, database_url=pg_url)
     with TestClient(app) as test_client:
         yield test_client
@@ -84,7 +84,7 @@ def test_every_sample_renders_to_valid_ir() -> None:
 
 
 def test_render_requires_every_declared_slot() -> None:
-    from theygent_control_plane.samples import SampleModelsError
+    from ertir_control_plane.samples import SampleModelsError
 
     spec = next(s for s in load_catalog() if s.id == "hybrid-reasoner")
     with pytest.raises(SampleModelsError) as excinfo:
@@ -187,7 +187,7 @@ def test_install_creates_connections_and_seeds_db(client: TestClient, tmp_path) 
     assert body["name"] == "sample-crm-sqlite"
     assert body["kind"] == "mcp_server"
     db_path = body["config"]["args"][-1]
-    assert str(tmp_path) in db_path  # seeded under the test's THEYGENT_ARTIFACT_DIR
+    assert str(tmp_path) in db_path  # seeded under the test's ERTIR_ARTIFACT_DIR
 
     # The seeded database is real, deterministic data the sample queries.
     rows = sqlite3.connect(db_path).execute("SELECT count(*) FROM customers").fetchone()
@@ -332,8 +332,8 @@ def test_failed_sample_rolls_back_and_batch_continues(client: TestClient, monkey
     # The transaction guard: a sample that fails mid-install (here: its SECOND connection config
     # is invalid, after the first was already flushed) must persist NOTHING — connections
     # included — while the rest of the batch still installs and reports.
-    from theygent_control_plane import app as app_module
-    from theygent_control_plane.samples import SampleConnection, load_catalog
+    from ertir_control_plane import app as app_module
+    from ertir_control_plane.samples import SampleConnection, load_catalog
 
     real = load_catalog()
     good = next(s for s in real if s.id == "hybrid-reasoner")
@@ -428,7 +428,7 @@ def test_web_researcher_runs_end_to_end_against_a_fake_run_api(
     from _fake_apify import FakeApify
     from _fake_inference import FakeInference
 
-    monkeypatch.setenv("THEYGENT_ARTIFACT_DIR", str(tmp_path / "artifacts"))
+    monkeypatch.setenv("ERTIR_ARTIFACT_DIR", str(tmp_path / "artifacts"))
     with (
         FakeApify() as apify,
         FakeInference(

@@ -37,7 +37,7 @@ importers:
       '@tanstack/react-router':
         specifier: ^1.95.0
         version: 1.170.16(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@theygent/ir-types':
+      '@ertir/ir-types':
         specifier: workspace:*
         version: link:../../packages/ir-types
       '@uiw/react-codemirror':

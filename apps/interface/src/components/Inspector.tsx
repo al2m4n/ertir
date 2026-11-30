@@ -4,13 +4,13 @@
 // (read-only) and editable `tools` / `connections` — adding a tool here makes it selectable on every
 // llm node.
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   type IRDocument,
   type Node as IRNode,
   type Port as IRPort,
   NODE_TYPES,
-} from "@theygent/ir-types";
+} from "@ertir/ir-types";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronDown, ChevronUp, Diamond, Lock, Plus, Search, X } from "lucide-react";
 import { Suspense, lazy, useEffect, useId, useRef, useState } from "react";
 import {
@@ -2531,7 +2531,7 @@ function BodyVersionPicker({
 // ── the unified Tool node panel (one node, the kind is a picker) ──────────────────────────────────
 
 const TOOL_KINDS: { kind: ToolKind; label: string; hint: string }[] = [
-  { kind: "builtin", label: "Builtin", hint: "A tool theygent ships (echo, http_fetch, …)." },
+  { kind: "builtin", label: "Builtin", hint: "A tool Ertir ships (echo, http_fetch, …)." },
   {
     kind: "rest",
     label: "REST",

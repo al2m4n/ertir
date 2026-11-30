@@ -10,7 +10,7 @@ Rules in [apps/interface/AGENTS.md](../../AGENTS.md) apply first.
 
 | File | What it does | Used by |
 |------|--------------|---------|
-| [`api.ts`](api.ts) | **The only HTTP module.** Per-call base URLs (`controlPlaneUrl()`, `inferenceUrl()`: localStorage override → `VITE_*` → localhost), the session bearer from `localStorage["theygent.token"]` (`authHeaders`), JSON error shaping, the `UNAUTHORIZED_EVENT`, the typed `api` object (sections: runs and sessions, artifacts, observability, agents, drafts, connections, triggers, RAG, MCP, crawlers, inference registry and catalog, liveness, credentials, settings, bench, auth, users), `streamRun` / `streamGet`, `flushDraftOnUnload` | Everything |
+| [`api.ts`](api.ts) | **The only HTTP module.** Per-call base URLs (`controlPlaneUrl()`, `inferenceUrl()`: localStorage override → `VITE_*` → localhost), the session bearer from `localStorage["ertir.token"]` (`authHeaders`), JSON error shaping, the `UNAUTHORIZED_EVENT`, the typed `api` object (sections: runs and sessions, artifacts, observability, agents, drafts, connections, triggers, RAG, MCP, crawlers, inference registry and catalog, liveness, credentials, settings, bench, auth, users), `streamRun` / `streamGet`, `flushDraftOnUnload` | Everything |
 | [`sse.ts`](sse.ts) | SSE over fetch + `ReadableStream` (`parseSSEBuffer`, `readSSE`); `[DONE]` is a normal event | `api.ts`, chat, bench |
 | [`auth.tsx`](auth.tsx) | `AuthProvider` / `useAuth`: the `/auth/status` boot probe (setup, signed out, signed in, unreachable), sign-in and out, `hasRole` | `main.tsx`, `router.tsx`, `auth/` |
 | [`live.ts`](live.ts) | In-memory registry of live run streams (`useSyncExternalStore`) so a stream survives navigating to the run detail | Chat, run detail |
@@ -32,8 +32,8 @@ Rules in [apps/interface/AGENTS.md](../../AGENTS.md) apply first.
 - A new backend call is a method here, not a `fetch` in a component.
 - Mirrors (`validate.ts`, `kind.ts`, `durable.ts`) change in the same PR as their backend
   counterpart.
-- `localStorage` keys used here: `theygent.token`, `theygent.url.control`,
-  `theygent.url.inference`, `theygent.theme`, `theygent.ui.*`, `theygent.view.<page>`. Never
+- `localStorage` keys used here: `ertir.token`, `ertir.url.control`,
+  `ertir.url.inference`, `ertir.theme`, `ertir.ui.*`, `ertir.view.<page>`. Never
   the IR.
 
 ## Tests

@@ -11,7 +11,7 @@
 // port (the input boundary feeds the whole input object there). So an input `{ image: "data:…" }`
 // with `argNames: ["image"]` resolves the tool's `image` arg to that data URL at run time.
 
-import type { IRDocument } from "@theygent/ir-types";
+import type { IRDocument } from "@ertir/ir-types";
 
 export interface ToolGraphSpec {
   /** the logical name of a registered MCP server (resolved by the control-plane MCP manager).

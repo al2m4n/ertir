@@ -74,7 +74,7 @@ The **Run** control is a split button:
 Agents that contain `human`, `subgraph`, `loop`, or `map` nodes are **durable-only** — they can run only on the durable runtime, so the modal shows a single **Run durably** button for them.
 
 !!! warning "Durable mode must be enabled"
-    If the control plane isn't running in durable mode, a durable run returns a `durable_required` error and the modal shows: "The control-plane isn't running in durable mode — start it with `THEYGENT_DURABLE=1` to run durably." See [durable runs](durable.md).
+    If the control plane isn't running in durable mode, a durable run returns a `durable_required` error and the modal shows: "The control-plane isn't running in durable mode — start it with `ERTIR_DURABLE=1` to run durably." See [durable runs](durable.md).
 
 ### Reading an agent bench result
 

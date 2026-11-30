@@ -1,10 +1,10 @@
-// @theygent/ir-types — the generated IR contract the frontends consume.
+// @ertir/ir-types — the generated IR contract the frontends consume.
 //
 // The ONE rule this package enforces: the IR types are GENERATED from `packages/ir` (the
 // Pydantic source of truth), never hand-written in TypeScript. `ir.d.ts` is produced by
 // `json-schema-to-typescript` from `ir.schema.json` (itself dumped from `IRDocument`); the
 // node-type registry (`node-types.json`) is derived from `NODE_TYPE_KIND` + the per-type config
-// models. Regenerate both with `pnpm --filter @theygent/ir-types generate`. A drift between this
+// models. Regenerate both with `pnpm --filter @ertir/ir-types generate`. A drift between this
 // package and Python is caught by the CI type-drift guard (re-generate + `git diff --exit-code`).
 
 import nodeTypesJson from "./node-types.json";

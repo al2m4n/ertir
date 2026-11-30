@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from theygent_control_plane.rag.parse import parse_document, supported_extension
+from ertir_control_plane.rag.parse import parse_document, supported_extension
 
 
 def test_source_code_indexes_as_plain_text() -> None:

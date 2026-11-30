@@ -54,7 +54,7 @@ export function LocalCredentials() {
           Local credentials
         </span>
         <span className="text-[10px] text-slate-600">
-          stored on this machine · never sent to theygent
+          stored on this machine · never sent to ertir
         </span>
       </div>
 

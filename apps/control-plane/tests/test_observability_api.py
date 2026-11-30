@@ -1,7 +1,7 @@
 """Observability fast suite — the waterfall API, capture policy, authz chokepoint, the
 two-sink wiring, and worker attribution, over real PG + the fake inference + the in-process walker.
 
-Field names are **snake_case**, matching the existing theygent API convention (``/runs`` is too) and
+Field names are **snake_case**, matching the existing Ertir API convention (``/runs`` is too) and
 the ``SpanView`` dump. The durable-path span/worker-attribution + resume idempotency live in
 ``test_observability_durable.py`` (DBOS) and the env-gated integration test.
 """
@@ -18,9 +18,9 @@ from _fake_inference import (
     FakeInference,
 )
 from _ir import llm_ir, trivial_ir, two_input_llm_ir
+from ertir_control_plane.app import create_app
+from ertir_control_plane.observability import Span, build_otlp_sink
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
-from theygent_control_plane.observability import Span, build_otlp_sink
 
 
 def _graph_run(client: TestClient, ir: dict, input_value: str = "hi") -> str:
@@ -317,7 +317,7 @@ def test_otlp_sink_off_by_default_on_when_configured() -> None:
 def test_otlp_redacts_configured_attr_while_local_keeps_it(monkeypatch) -> None:
     # The RedactingSpanProcessor: the span row keeps every attribute locally; the OTLP copy
     # has the sensitive scalar stripped.
-    monkeypatch.setenv("THEYGENT_OTEL_REDACT_ATTRS", "gen_ai.prompt")
+    monkeypatch.setenv("ERTIR_OTEL_REDACT_ATTRS", "gen_ai.prompt")
     seen: dict = {}
     sink = build_otlp_sink(endpoint="http://c:4318", send=lambda sp, attrs: seen.update(attrs))
     assert sink is not None
@@ -390,7 +390,7 @@ def test_io_policy_metadata_ceiling_caps_an_agent_requesting_full(
 ) -> None:
     # A metadata DEPLOYMENT CEILING (env var) caps an agent that requested full → effective
     # metadata, capped. The ceiling is read at Telemetry construction, so set it BEFORE the app.
-    monkeypatch.setenv("THEYGENT_IO_CAPTURE", "metadata")
+    monkeypatch.setenv("ERTIR_IO_CAPTURE", "metadata")
     app = create_app(inference_base_url=fake_inference.v1_url, database_url=pg_url)
     with TestClient(app) as c:
         agent_id = _save_agent(c, trivial_ir())
@@ -426,7 +426,7 @@ def test_authz_denial_gates_payloads_not_the_timeline(client: TestClient, monkey
     def fake_authorize(principal, permission, resource):
         return permission != "io:read"
 
-    monkeypatch.setattr("theygent_control_plane.app.authorize", fake_authorize)
+    monkeypatch.setattr("ertir_control_plane.app.authorize", fake_authorize)
     trace = client.get(f"/runs/{run_id}/trace")
     assert trace.status_code == 200 and trace.json()["spans"]  # the waterfall stays legible
     io = client.get(f"/runs/{run_id}/nodes/n_llm/io")

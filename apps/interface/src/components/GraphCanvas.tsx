@@ -11,7 +11,7 @@
 // own the interaction buffer (and only re-seeding on structure) is the supported pattern. RF's
 // node/edge types still never escape this component — the parent speaks only IR (the one rule).
 
-import type { IRDocument } from "@theygent/ir-types";
+import type { IRDocument } from "@ertir/ir-types";
 import {
   Background,
   BackgroundVariant,
@@ -31,9 +31,9 @@ import {
 import { CircleHelp, Redo2, Undo2, Wand2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  type ErtirRFEdge,
+  type ErtirRFNode,
   type Selection,
-  type TheYgentRFEdge,
-  type TheYgentRFNode,
   addNode,
   connect,
   deleteEdges,
@@ -44,9 +44,9 @@ import {
 } from "../adapter";
 import { notify } from "../lib/notify";
 import { useTheme } from "../lib/theme";
-import { TheYgentNode } from "./NodeView";
+import { ErtirNode } from "./NodeView";
 
-const nodeTypes = { theygent: TheYgentNode };
+const nodeTypes = { ertir: ErtirNode };
 
 interface Props {
   ir: IRDocument;
@@ -102,10 +102,10 @@ function structuralSignature(ir: IRDocument): string {
 }
 
 function withSelection(
-  nodes: TheYgentRFNode[],
-  edges: TheYgentRFEdge[],
+  nodes: ErtirRFNode[],
+  edges: ErtirRFEdge[],
   sel: Selection,
-): { nodes: TheYgentRFNode[]; edges: TheYgentRFEdge[] } {
+): { nodes: ErtirRFNode[]; edges: ErtirRFEdge[] } {
   return {
     nodes: nodes.map((n) => ({ ...n, selected: sel?.kind === "node" && sel.id === n.id })),
     edges: edges.map((e) => ({ ...e, selected: sel?.kind === "edge" && sel.id === e.id })),
@@ -131,8 +131,8 @@ function GraphCanvasInner({
   const { screenToFlowPosition, fitView } = useReactFlow();
   const { resolved } = useTheme();
   const dark = resolved === "dark";
-  const [rfNodes, setRfNodes, onNodesChange] = useNodesState<TheYgentRFNode>([]);
-  const [rfEdges, setRfEdges, onEdgesChange] = useEdgesState<TheYgentRFEdge>([]);
+  const [rfNodes, setRfNodes, onNodesChange] = useNodesState<ErtirRFNode>([]);
+  const [rfEdges, setRfEdges, onEdgesChange] = useEdgesState<ErtirRFEdge>([]);
   const [menu, setMenu] = useState<Menu>(null);
   // Pins the interaction legend open — the button click path for touch/keyboard users, who never
   // get the hover reveal.
@@ -196,17 +196,16 @@ function GraphCanvasInner({
     setRfNodes((ns) =>
       ns.map((n) => {
         const parts: string[] = [];
-        if (highlight?.kind === "node" && highlight.id === n.id) parts.push("theygent-flash");
+        if (highlight?.kind === "node" && highlight.id === n.id) parts.push("ertir-flash");
         const status = runState?.[n.id];
-        if (status) parts.push(`theygent-run-${status}`);
+        if (status) parts.push(`ertir-run-${status}`);
         return { ...n, className: parts.length > 0 ? parts.join(" ") : undefined };
       }),
     );
     setRfEdges((es) =>
       es.map((e) => ({
         ...e,
-        className:
-          highlight?.kind === "edge" && highlight.id === e.id ? "theygent-flash" : undefined,
+        className: highlight?.kind === "edge" && highlight.id === e.id ? "ertir-flash" : undefined,
       })),
     );
   }, [highlight, runState, setRfNodes, setRfEdges]);
@@ -290,7 +289,7 @@ function GraphCanvasInner({
   const onDrop = useCallback(
     (e: React.DragEvent) => {
       e.preventDefault();
-      const type = e.dataTransfer.getData("application/theygent-node-type");
+      const type = e.dataTransfer.getData("application/ertir-node-type");
       if (!type) return;
       const position = screenToFlowPosition({ x: e.clientX, y: e.clientY });
       onChange(addNode(irRef.current, type, position));

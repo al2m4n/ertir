@@ -80,7 +80,7 @@ export function AgentThumbnail({ seed, className = "" }: { seed: string; classNa
 // Per-agent placeholder variant (the "Change" re-roll). Persisted so a chosen avatar sticks across
 // reloads; bounded by the number of agents. Temporary — goes away when a real thumbnail field lands.
 export function useThumbVariant(id: string): { seed: string; reroll: () => void } {
-  const key = `theygent.agentThumb.${id}`;
+  const key = `ertir.agentThumb.${id}`;
   const [variant, setVariant] = useState<number>(() => {
     try {
       return Number(localStorage.getItem(key)) || 0;

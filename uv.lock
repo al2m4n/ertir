@@ -12,12 +12,12 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "theygent-control-plane",
-    "theygent-gateway-client",
-    "theygent-inference-plane",
-    "theygent-ir",
-    "theygent-mcp",
-    "theygent-worker",
+    "ertir-control-plane",
+    "ertir-gateway-client",
+    "ertir-inference-plane",
+    "ertir-ir",
+    "ertir-mcp",
+    "ertir-worker",
 ]
 
 [[package]]
@@ -3560,7 +3560,7 @@ wheels = [
 ]
 
 [[package]]
-name = "theygent-control-plane"
+name = "ertir-control-plane"
 version = "1.0.0"
 source = { editable = "apps/control-plane" }
 dependencies = [
@@ -3580,8 +3580,8 @@ dependencies = [
     { name = "python-ulid" },
     { name = "pyyaml" },
     { name = "sqlalchemy", extra = ["asyncio"] },
-    { name = "theygent-gateway-client" },
-    { name = "theygent-ir" },
+    { name = "ertir-gateway-client" },
+    { name = "ertir-ir" },
     { name = "trafilatura" },
     { name = "uvicorn", extra = ["standard"] },
 ]
@@ -3623,8 +3623,8 @@ requires-dist = [
     { name = "python-ulid", specifier = ">=2" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2" },
-    { name = "theygent-gateway-client", editable = "packages/gateway-client" },
-    { name = "theygent-ir", editable = "packages/ir" },
+    { name = "ertir-gateway-client", editable = "packages/gateway-client" },
+    { name = "ertir-ir", editable = "packages/ir" },
     { name = "trafilatura", specifier = ">=2.1.0" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.29" },
 ]
@@ -3642,7 +3642,7 @@ dev = [
 ]
 
 [[package]]
-name = "theygent-gateway-client"
+name = "ertir-gateway-client"
 version = "1.0.0"
 source = { editable = "packages/gateway-client" }
 dependencies = [
@@ -3673,7 +3673,7 @@ dev = [
 ]
 
 [[package]]
-name = "theygent-inference-plane"
+name = "ertir-inference-plane"
 version = "1.0.0"
 source = { editable = "apps/inference-plane" }
 dependencies = [
@@ -3683,7 +3683,7 @@ dependencies = [
     { name = "litellm" },
     { name = "psutil" },
     { name = "python-multipart" },
-    { name = "theygent-ir" },
+    { name = "ertir-ir" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
@@ -3704,7 +3704,7 @@ requires-dist = [
     { name = "litellm", specifier = ">=1.89.7" },
     { name = "psutil", specifier = ">=5.9" },
     { name = "python-multipart", specifier = ">=0.0.9" },
-    { name = "theygent-ir", editable = "packages/ir" },
+    { name = "ertir-ir", editable = "packages/ir" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.29" },
 ]
 
@@ -3718,7 +3718,7 @@ dev = [
 ]
 
 [[package]]
-name = "theygent-ir"
+name = "ertir-ir"
 version = "1.0.0"
 source = { editable = "packages/ir" }
 dependencies = [
@@ -3745,13 +3745,13 @@ dev = [
 ]
 
 [[package]]
-name = "theygent-mcp"
+name = "ertir-mcp"
 version = "1.0.0"
 source = { editable = "apps/mcp-server" }
 dependencies = [
     { name = "fastmcp" },
     { name = "httpx" },
-    { name = "theygent-ir" },
+    { name = "ertir-ir" },
 ]
 
 [package.dev-dependencies]
@@ -3767,7 +3767,7 @@ dev = [
 requires-dist = [
     { name = "fastmcp", specifier = ">=3.4.4" },
     { name = "httpx", specifier = ">=0.27" },
-    { name = "theygent-ir", editable = "packages/ir" },
+    { name = "ertir-ir", editable = "packages/ir" },
 ]
 
 [package.metadata.requires-dev]
@@ -3780,19 +3780,19 @@ dev = [
 ]
 
 [[package]]
-name = "theygent-worker"
+name = "ertir-worker"
 version = "1.0.0"
 source = { editable = "apps/worker" }
 dependencies = [
     { name = "dbos" },
-    { name = "theygent-control-plane" },
-    { name = "theygent-gateway-client" },
-    { name = "theygent-ir" },
+    { name = "ertir-control-plane" },
+    { name = "ertir-gateway-client" },
+    { name = "ertir-ir" },
 ]
 
 [package.optional-dependencies]
 otlp = [
-    { name = "theygent-control-plane", extra = ["otlp"] },
+    { name = "ertir-control-plane", extra = ["otlp"] },
 ]
 
 [package.dev-dependencies]
@@ -3806,10 +3806,10 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "dbos", specifier = ">=2" },
-    { name = "theygent-control-plane", editable = "apps/control-plane" },
-    { name = "theygent-control-plane", extras = ["otlp"], marker = "extra == 'otlp'", editable = "apps/control-plane" },
-    { name = "theygent-gateway-client", editable = "packages/gateway-client" },
-    { name = "theygent-ir", editable = "packages/ir" },
+    { name = "ertir-control-plane", editable = "apps/control-plane" },
+    { name = "ertir-control-plane", extras = ["otlp"], marker = "extra == 'otlp'", editable = "apps/control-plane" },
+    { name = "ertir-gateway-client", editable = "packages/gateway-client" },
+    { name = "ertir-ir", editable = "packages/ir" },
 ]
 provides-extras = ["otlp"]
 

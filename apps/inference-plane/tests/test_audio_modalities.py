@@ -15,10 +15,10 @@ from __future__ import annotations
 import pytest
 from _fake_upstream import FAKE_AUDIO, FAKE_EMBEDDING, FAKE_TRANSCRIPT, FakeUpstreamLauncher
 from _payloads import managed_payload
+from ertir_inference_plane.app import create_app
+from ertir_ir import Capabilities
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
-from theygent_inference_plane.app import create_app
-from theygent_ir import Capabilities
 
 # ── the derivation (pure, on the IR Capabilities model) ──────────────────────
 

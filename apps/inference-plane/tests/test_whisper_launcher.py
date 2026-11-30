@@ -9,8 +9,8 @@ The REAL server run lives in test_integration_whisper.py.
 from __future__ import annotations
 
 import pytest
-from theygent_inference_plane.launcher import WhisperCppLauncher, locate_whisper_model
-from theygent_ir import ManagedBinding
+from ertir_inference_plane.launcher import WhisperCppLauncher, locate_whisper_model
+from ertir_ir import ManagedBinding
 
 
 def _binding(model: str, source: str = "local-path") -> ManagedBinding:
@@ -101,10 +101,8 @@ def test_command_converts_only_when_ffmpeg_exists(monkeypatch, tmp_path) -> None
     model.write_bytes(b"x")
     launcher = WhisperCppLauncher(str(fake))
 
-    monkeypatch.setattr("theygent_inference_plane.launcher.shutil.which", lambda _: None)
+    monkeypatch.setattr("ertir_inference_plane.launcher.shutil.which", lambda _: None)
     assert "--convert" not in launcher._build_command(_binding(str(model)), 1)
 
-    monkeypatch.setattr(
-        "theygent_inference_plane.launcher.shutil.which", lambda _: "/usr/bin/ffmpeg"
-    )
+    monkeypatch.setattr("ertir_inference_plane.launcher.shutil.which", lambda _: "/usr/bin/ffmpeg")
     assert "--convert" in launcher._build_command(_binding(str(model)), 1)

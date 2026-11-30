@@ -8,7 +8,7 @@ import { useTheme } from "../lib/theme";
 
 export function AuthShell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const { resolved } = useTheme();
-  const mark = resolved === "dark" ? "/logo/theygent-logo-dark.svg" : "/logo/theygent-logo.svg";
+  const mark = resolved === "dark" ? "/logo/ertir-logo-dark.svg" : "/logo/ertir-logo.svg";
   return (
     <div className="flex h-full min-h-0 flex-col items-center justify-center gap-6 overflow-y-auto bg-background px-4 py-10">
       <div className="flex items-center gap-2.5">

@@ -48,13 +48,13 @@ def k8s_manifest_paths() -> list[Path]:
 
 
 def scan_known_env_names() -> set[str]:
-    """Every THEYGENT_*/VITE_* env name appearing in FIRST-PARTY SOURCE (apps/*/src,
+    """Every ERTIR_*/VITE_* env name appearing in FIRST-PARTY SOURCE (apps/*/src,
     packages/*/src — never tests or docs, which would keep stale names alive in the
     oracle). Whole-file scan rather than environ-call lines only: the codebase reads
     several vars through named constants (e.g. a SECRET_KEY_ENV constant), where the
     name and the ``os.environ`` call sit on different lines."""
     names: set[str] = {"DATABASE_URL"}
-    pattern = re.compile(r"\b(THEYGENT_[A-Z0-9_]+|VITE_[A-Z0-9_]+)\b")
+    pattern = re.compile(r"\b(ERTIR_[A-Z0-9_]+|VITE_[A-Z0-9_]+)\b")
     suffixes = {".py", ".ts", ".tsx"}
     for src_root in (*REPO.glob("apps/*/src"), *REPO.glob("packages/*/src")):
         for path in src_root.rglob("*"):

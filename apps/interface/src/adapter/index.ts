@@ -1,7 +1,7 @@
 // The IR ⇄ React Flow view adapter — the load-bearing module the whole
 // canvas hinges on. THIS FILE AND `types.ts` ARE THE ONLY MODULES THAT KNOW REACT FLOW'S
 // NODE/EDGE SHAPE. App state, API calls, and persistence speak the generated IR types
-// (@theygent/ir-types) — never React Flow's (the one rule).
+// (@ertir/ir-types) — never React Flow's (the one rule).
 //
 // Two directions:
 //   • Load  (irToReactFlow):  IR → React Flow nodes/edges for the canvas. Positions come from the
@@ -25,21 +25,21 @@ import {
   NODE_TYPES,
   type Kind as NodeKind,
   type Port,
-} from "@theygent/ir-types";
+} from "@ertir/ir-types";
 import type { Connection, Edge as RFEdge, Node as RFNode, XYPosition } from "@xyflow/react";
 import { expectedKind } from "../lib/kind";
 import { ORIGIN, autoLayout } from "./layout";
-import type { TheYgentEdgeData, TheYgentNodeData, ViewBlock } from "./types";
+import type { ErtirEdgeData, ErtirNodeData, ViewBlock } from "./types";
 
-export type TheYgentRFNode = RFNode<TheYgentNodeData, "theygent">;
-export type TheYgentRFEdge = RFEdge<TheYgentEdgeData>;
+export type ErtirRFNode = RFNode<ErtirNodeData, "ertir">;
+export type ErtirRFEdge = RFEdge<ErtirEdgeData>;
 
 export interface RFGraph {
-  nodes: TheYgentRFNode[];
-  edges: TheYgentRFEdge[];
+  nodes: ErtirRFNode[];
+  edges: ErtirRFEdge[];
 }
 
-export type { Selection, TheYgentEdgeData, TheYgentNodeData, ViewBlock } from "./types";
+export type { Selection, ErtirEdgeData, ErtirNodeData, ViewBlock } from "./types";
 
 // ── Load: IR → React Flow ─────────────────────────────────────────────────────
 
@@ -68,8 +68,8 @@ export function irToReactFlow(ir: IRDocument): RFGraph {
   const positions = resolvePositions(nodes, edges, view);
 
   const vnodes = view.nodes ?? {};
-  const rfNodes: TheYgentRFNode[] = nodes.map((n) => {
-    const data: TheYgentNodeData = {
+  const rfNodes: ErtirRFNode[] = nodes.map((n) => {
+    const data: ErtirNodeData = {
       label: n.label ?? n.id,
       nodeType: n.type,
       ports: {
@@ -91,10 +91,10 @@ export function irToReactFlow(ir: IRDocument): RFGraph {
     // one, so a node with no override carries exactly label/nodeType/ports (the one rule holds).
     const icon = vnodes[n.id]?.icon;
     if (typeof icon === "string" && icon.length > 0) data.icon = icon;
-    return { id: n.id, type: "theygent", position: positions[n.id] ?? { x: 0, y: 0 }, data };
+    return { id: n.id, type: "ertir", position: positions[n.id] ?? { x: 0, y: 0 }, data };
   });
 
-  const rfEdges: TheYgentRFEdge[] = edges.map((e) => ({
+  const rfEdges: ErtirRFEdge[] = edges.map((e) => ({
     id: e.id,
     source: e.source,
     target: e.target,

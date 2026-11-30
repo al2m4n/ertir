@@ -1,5 +1,5 @@
 [project]
-name = "theygent-gateway-client"
+name = "ertir-gateway-client"
 version = "1.0.0"
 description = "Thin, stateless OpenAI-compatible async client for the inference-plane seam"
 requires-python = ">=3.12"
@@ -14,7 +14,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/theygent_gateway_client"]
+packages = ["src/ertir_gateway_client"]
 
 [dependency-groups]
 dev = [

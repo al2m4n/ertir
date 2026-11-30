@@ -1,6 +1,6 @@
 # AGENTS.md — control plane
 
-`apps/control-plane` (`theygent_control_plane`) is the orchestration service: one FastAPI app on
+`apps/control-plane` (`ertir_control_plane`) is the orchestration service: one FastAPI app on
 :8080 that runs agent graphs, keeps the agent registry and its versions, chat sessions, triggers,
 connections and secrets, MCP hosting, retrieval, observability, platform settings and identity.
 It reaches models only over the inference plane's HTTP data plane. The repo-wide rules in the root [AGENTS.md](../../AGENTS.md) apply first; the design is in
@@ -12,50 +12,50 @@ It reaches models only over the inference plane's HTTP data plane. The repo-wide
 
 - **Called by:** the [interface](../interface/AGENTS.md) (every operator surface except raw model
   traffic), the [MCP server](../mcp-server/AGENTS.md) (with a personal API key), and external
-  callers (`/agents/{id}/invoke` with an API key or `THEYGENT_INVOKE_TOKEN`, `/hooks/{trigger_id}`
-  signed with `X-TheYgent-Signature`).
+  callers (`/agents/{id}/invoke` with an API key or `ERTIR_INVOKE_TOKEN`, `/hooks/{trigger_id}`
+  signed with `X-Ertir-Signature`).
 - **Calls:** the [inference plane](../inference-plane/AGENTS.md)'s `/v1/*` through
   [packages/gateway-client](../../packages/gateway-client/AGENTS.md), by logical model id only; MCP
   servers; HTTP tools; the Apify API; OIDC providers; an OTLP collector when export is on.
 - **Shares:** Postgres with the [worker](../worker/AGENTS.md) (app tables in `public`, DBOS
   checkpoints in `dbos`); the IR models with everyone through
   [packages/ir](../../packages/ir/AGENTS.md).
-- **Owns on disk:** the artifact store (`THEYGENT_ARTIFACT_DIR`) for audio and image bytes.
+- **Owns on disk:** the artifact store (`ERTIR_ARTIFACT_DIR`) for audio and image bytes.
 - **Never:** imports an engine, reads the inference plane's state files, or receives the HF token.
 
 ## Map
 
-<!-- agents-map: covers=src/theygent_control_plane -->
+<!-- agents-map: covers=src/ertir_control_plane -->
 
-All paths under [`src/theygent_control_plane/`](src/theygent_control_plane):
+All paths under [`src/ertir_control_plane/`](src/ertir_control_plane):
 
 | Module | What it does | Context |
 |--------|--------------|---------|
-| [`app.py`](src/theygent_control_plane/app.py) | `create_app`: request models, auth dependencies, every route as a closure over injected stores, the lifespan (DB, gateway client, MCP rehydrate, dispatcher or durable runtime, ingest, retention), the shared IR-run path `_execute_ir_run`, the trigger `fire()` seam, SSE helpers | Route groups below |
-| [`asgi.py`](src/theygent_control_plane/asgi.py), [`__main__.py`](src/theygent_control_plane/__main__.py) | ASGI entrypoint and CLI; env parsing (`DATABASE_URL`, `THEYGENT_INFERENCE_PLANE_URL`, `THEYGENT_DURABLE`, …) | |
-| [`db.py`](src/theygent_control_plane/db.py) | One pooled async engine, `async_sessionmaker`, readiness ping | |
-| [`run.py`](src/theygent_control_plane/run.py) | Pydantic domain entities: `Run`, sessions, agents and versions, drafts, `Trigger`, `Connection`, bench types | |
-| [`models.py`](src/theygent_control_plane/models.py) | SQLAlchemy rows (storage shape only) | [alembic/](alembic/AGENTS.md) |
-| [`store.py`](src/theygent_control_plane/store.py) | `RunStore` (runs + session memory), `AgentStore`, `DraftStore`, `TriggerStore`, `ConnectionStore`, `McpStore`, `BenchStore`; domain ↔ row mapping | |
-| [`walker.py`](src/theygent_control_plane/walker.py) | The interactive runtime: `walk()` over an `IRDocument`, `$in` resolution, edge liveness, and the runtime-agnostic executors (`execute_llm`, `execute_tool`, `execute_http_tool`, `execute_mcp_tool`, `execute_rag`, `execute_crawler`, `execute_transcribe`, `execute_speak`, `execute_imagine`, guardrail and gate helpers, the LLM tool-call loop) | [graph-execution.md](../../docs/dev-docs/graph-execution.md) |
-| [`durable/`](src/theygent_control_plane/durable) | The DBOS runtime that reuses those executors as steps | [durable/AGENTS.md](src/theygent_control_plane/durable/AGENTS.md) |
-| [`reasoning.py`](src/theygent_control_plane/reasoning.py) | `ThinkSplitter`: separates inline `<think>` from the answer so reasoning never lands in `run.output` or session history | |
-| [`tools/registry.py`](src/theygent_control_plane/tools/registry.py) | `ToolRegistry` with the built-ins `echo` and `http_fetch` | |
-| [`tool_resolve.py`](src/theygent_control_plane/tool_resolve.py) | The server-side connection resolver: reads a `connection` row and decrypts its secret at step time | |
-| [`secrets.py`](src/theygent_control_plane/secrets.py) | `SecretStore`: Fernet-encrypted secrets behind `sec_` refs (`THEYGENT_SECRET_KEY`, comma-separated for rotation) | |
-| [`gates.py`](src/theygent_control_plane/gates.py) | Backends for `ratelimit` (fixed-window `gate_counter`) and `quota` (token usage summed from `span` rows) | |
-| [`mcp/`](src/theygent_control_plane/mcp) | MCP transports, connection manager, generated servers, OAuth, the hub | [mcp/AGENTS.md](src/theygent_control_plane/mcp/AGENTS.md) |
-| [`rag/`](src/theygent_control_plane/rag) | Retrieval sources, ingest, hybrid search on pgvector | [rag/AGENTS.md](src/theygent_control_plane/rag/AGENTS.md) |
-| [`crawlers/`](src/theygent_control_plane/crawlers) | The `crawler` node's provider seam (Apify) and store browser | [crawlers/AGENTS.md](src/theygent_control_plane/crawlers/AGENTS.md) |
-| [`observability/`](src/theygent_control_plane/observability) | Span capture, trace and node-I/O stores, live bus, OTLP export | [observability/AGENTS.md](src/theygent_control_plane/observability/AGENTS.md) |
-| [`samples/`](src/theygent_control_plane/samples) | The shipped example agents and their installer helpers | [samples/AGENTS.md](src/theygent_control_plane/samples/AGENTS.md) |
-| [`auth.py`](src/theygent_control_plane/auth.py) | Identity: accounts, scrypt passwords, hashed opaque bearers (sessions `tys_`, API keys `tyk_`), `AuthStore`, OIDC/OAuth2 code-flow helpers | |
-| [`governance.py`](src/theygent_control_plane/governance.py) | `authorize(principal, permission, resource)`: the role floor per permission (`viewer < editor < admin`) | |
-| [`settings.py`](src/theygent_control_plane/settings.py) | The typed `platform_setting` catalog: env pin vs env cap, stored values, live-apply hooks, `SettingsService` | |
-| [`artifacts.py`](src/theygent_control_plane/artifacts.py) | Local blob store for audio and image bytes; nodes pass `{ref, contentType}` | |
-| [`dispatcher.py`](src/theygent_control_plane/dispatcher.py) | The in-process cron dispatcher (non-durable mode only; single instance by design) | |
-| [`transfer.py`](src/theygent_control_plane/transfer.py) | `POST /export` / `POST /import` bundle: DB-level, id-preserving, secrets stripped | |
-| [`retention.py`](src/theygent_control_plane/retention.py) | The timed sweep that deletes expired `node_io` | |
+| [`app.py`](src/ertir_control_plane/app.py) | `create_app`: request models, auth dependencies, every route as a closure over injected stores, the lifespan (DB, gateway client, MCP rehydrate, dispatcher or durable runtime, ingest, retention), the shared IR-run path `_execute_ir_run`, the trigger `fire()` seam, SSE helpers | Route groups below |
+| [`asgi.py`](src/ertir_control_plane/asgi.py), [`__main__.py`](src/ertir_control_plane/__main__.py) | ASGI entrypoint and CLI; env parsing (`DATABASE_URL`, `ERTIR_INFERENCE_PLANE_URL`, `ERTIR_DURABLE`, …) | |
+| [`db.py`](src/ertir_control_plane/db.py) | One pooled async engine, `async_sessionmaker`, readiness ping | |
+| [`run.py`](src/ertir_control_plane/run.py) | Pydantic domain entities: `Run`, sessions, agents and versions, drafts, `Trigger`, `Connection`, bench types | |
+| [`models.py`](src/ertir_control_plane/models.py) | SQLAlchemy rows (storage shape only) | [alembic/](alembic/AGENTS.md) |
+| [`store.py`](src/ertir_control_plane/store.py) | `RunStore` (runs + session memory), `AgentStore`, `DraftStore`, `TriggerStore`, `ConnectionStore`, `McpStore`, `BenchStore`; domain ↔ row mapping | |
+| [`walker.py`](src/ertir_control_plane/walker.py) | The interactive runtime: `walk()` over an `IRDocument`, `$in` resolution, edge liveness, and the runtime-agnostic executors (`execute_llm`, `execute_tool`, `execute_http_tool`, `execute_mcp_tool`, `execute_rag`, `execute_crawler`, `execute_transcribe`, `execute_speak`, `execute_imagine`, guardrail and gate helpers, the LLM tool-call loop) | [graph-execution.md](../../docs/dev-docs/graph-execution.md) |
+| [`durable/`](src/ertir_control_plane/durable) | The DBOS runtime that reuses those executors as steps | [durable/AGENTS.md](src/ertir_control_plane/durable/AGENTS.md) |
+| [`reasoning.py`](src/ertir_control_plane/reasoning.py) | `ThinkSplitter`: separates inline `<think>` from the answer so reasoning never lands in `run.output` or session history | |
+| [`tools/registry.py`](src/ertir_control_plane/tools/registry.py) | `ToolRegistry` with the built-ins `echo` and `http_fetch` | |
+| [`tool_resolve.py`](src/ertir_control_plane/tool_resolve.py) | The server-side connection resolver: reads a `connection` row and decrypts its secret at step time | |
+| [`secrets.py`](src/ertir_control_plane/secrets.py) | `SecretStore`: Fernet-encrypted secrets behind `sec_` refs (`ERTIR_SECRET_KEY`, comma-separated for rotation) | |
+| [`gates.py`](src/ertir_control_plane/gates.py) | Backends for `ratelimit` (fixed-window `gate_counter`) and `quota` (token usage summed from `span` rows) | |
+| [`mcp/`](src/ertir_control_plane/mcp) | MCP transports, connection manager, generated servers, OAuth, the hub | [mcp/AGENTS.md](src/ertir_control_plane/mcp/AGENTS.md) |
+| [`rag/`](src/ertir_control_plane/rag) | Retrieval sources, ingest, hybrid search on pgvector | [rag/AGENTS.md](src/ertir_control_plane/rag/AGENTS.md) |
+| [`crawlers/`](src/ertir_control_plane/crawlers) | The `crawler` node's provider seam (Apify) and store browser | [crawlers/AGENTS.md](src/ertir_control_plane/crawlers/AGENTS.md) |
+| [`observability/`](src/ertir_control_plane/observability) | Span capture, trace and node-I/O stores, live bus, OTLP export | [observability/AGENTS.md](src/ertir_control_plane/observability/AGENTS.md) |
+| [`samples/`](src/ertir_control_plane/samples) | The shipped example agents and their installer helpers | [samples/AGENTS.md](src/ertir_control_plane/samples/AGENTS.md) |
+| [`auth.py`](src/ertir_control_plane/auth.py) | Identity: accounts, scrypt passwords, hashed opaque bearers (sessions `ers_`, API keys `erk_`), `AuthStore`, OIDC/OAuth2 code-flow helpers | |
+| [`governance.py`](src/ertir_control_plane/governance.py) | `authorize(principal, permission, resource)`: the role floor per permission (`viewer < editor < admin`) | |
+| [`settings.py`](src/ertir_control_plane/settings.py) | The typed `platform_setting` catalog: env pin vs env cap, stored values, live-apply hooks, `SettingsService` | |
+| [`artifacts.py`](src/ertir_control_plane/artifacts.py) | Local blob store for audio and image bytes; nodes pass `{ref, contentType}` | |
+| [`dispatcher.py`](src/ertir_control_plane/dispatcher.py) | The in-process cron dispatcher (non-durable mode only; single instance by design) | |
+| [`transfer.py`](src/ertir_control_plane/transfer.py) | `POST /export` / `POST /import` bundle: DB-level, id-preserving, secrets stripped | |
+| [`retention.py`](src/ertir_control_plane/retention.py) | The timed sweep that deletes expired `node_io` | |
 | [`alembic/`](alembic) | The migration chain | [alembic/AGENTS.md](alembic/AGENTS.md) |
 | [`tests/`](tests) | Fast and integration suites, fakes | [tests/AGENTS.md](tests/AGENTS.md) |
 | [`spikes/prompt_cache/`](spikes/prompt_cache) | A measurement spike (results only; not product code) | |
@@ -71,7 +71,7 @@ Sections are marked with `# ── … ──` banners in `create_app`, in this 
 | Sessions | `/sessions`, `/sessions/{id}`, `/sessions/{id}/turns` | `RunStore` |
 | Artifacts, transfer | `/artifacts`, `/artifacts/{ref}`; `POST /export`, `POST /import` | `artifacts.py`, `transfer.py` |
 | Graph runs | `POST /graphs/runs` (inline IR, used by the editor's Test panel) | `walker.py` via `_execute_ir_run` |
-| Agent registry | `/agents`, `/agents/{id}`, `/agents/{id}/versions[/{v}]`, `/agents/{id}/io-policy`, `/stats` | `AgentStore`, `theygent_ir.content_hash` |
+| Agent registry | `/agents`, `/agents/{id}`, `/agents/{id}/versions[/{v}]`, `/agents/{id}/io-policy`, `/stats` | `AgentStore`, `ertir_ir.content_hash` |
 | Samples, settings | `/samples`, `/samples/install`; `/settings`, `/settings/otlp:test` | `samples/`, `settings.py` |
 | Agent runs | `POST /agents/{id}/runs`, `POST /agents/{id}/durable-runs` | walker, `durable/` |
 | Drafts | `/drafts`, `/drafts/{id}` | `DraftStore` |
@@ -93,10 +93,10 @@ MCP hub install) accept camelCase aliases on purpose.
    `validate_graph` (400 `invalid_ir`, nothing persisted) → reject engine names and unexecutable
    types → create the `Run` row → `walker.walk()` inside a `RunTrace` → stream SSE deltas → persist
    the output, spans and node I/O. A client disconnect cancels the run.
-2. **Durable run** (triggers when `THEYGENT_DURABLE=1`, `POST /agents/{id}/durable-runs`):
-   `DurableRuntime.fire()` enqueues `theygent_run` with the pinned `agent_ref`; the
-   [durable package](src/theygent_control_plane/durable/AGENTS.md) walks it step by step.
-3. **Publish**: `POST /agents` hashes the view-stripped IR (`theygent_ir.content_hash`) → 409
+2. **Durable run** (triggers when `ERTIR_DURABLE=1`, `POST /agents/{id}/durable-runs`):
+   `DurableRuntime.fire()` enqueues `ertir_run` with the pinned `agent_ref`; the
+   [durable package](src/ertir_control_plane/durable/AGENTS.md) walks it step by step.
+3. **Publish**: `POST /agents` hashes the view-stripped IR (`ertir_ir.content_hash`) → 409
    `agent_exists` → the interface adds a version through `POST /agents/{id}/versions`; the same
    hash function runs on every run, so registry and runtime never disagree.
 4. **Chat turn**: `POST /runs` (a model) or `POST /agents/{id}/runs` (an agent) with a
@@ -109,7 +109,7 @@ MCP hub install) accept camelCase aliases on purpose.
   reads, the house error envelope, a test in `tests/`, and the user docs API reference
   (`docs/user-docs/content/reference/api.md`).
 - **New node type:** see the execution rules below and
-  [durable/AGENTS.md](src/theygent_control_plane/durable/AGENTS.md#adding-a-node-type).
+  [durable/AGENTS.md](src/ertir_control_plane/durable/AGENTS.md#adding-a-node-type).
 - **New table or column:** a migration, `models.py`, the store, and the chain table in
   [alembic/AGENTS.md](alembic/AGENTS.md).
 - **New platform setting:** the catalog in `settings.py`, the interface's settings tab, and
@@ -149,7 +149,7 @@ MCP hub install) accept camelCase aliases on purpose.
   `durable/compiler.py`, and a `NODE_TYPE_KIND` entry in `packages/ir` — plus tests in
   both runtimes. Dispatch is by `kind` first, then `type`.
 - **Durable discipline:** the `dbos` import stays under `durable/`. The registered workflows
-  are generic, never per agent: `theygent_run`, plus `theygent_scheduled_fire`, which runs it as a
+  are generic, never per agent: `ertir_run`, plus `ertir_scheduled_fire`, which runs it as a
   child. DBOS recovers by registered name, so per-agent workflows would be unrecoverable.
   Orchestration nodes (router/transform/loop control) do no I/O — they must re-derive
   identically from journaled step results on replay. All I/O lives in step bodies. Only
@@ -179,8 +179,8 @@ MCP hub install) accept camelCase aliases on purpose.
 ## Tests
 
 ```bash
-uv run --package theygent-control-plane pytest          # fast suite (ephemeral Postgres, fake gateway/MCP)
-uv run --package theygent-control-plane pytest -m integration   # opt-in; needs real engines
+uv run --package ertir-control-plane pytest          # fast suite (ephemeral Postgres, fake gateway/MCP)
+uv run --package ertir-control-plane pytest -m integration   # opt-in; needs real engines
 ```
 
 Fixtures live in `tests/_*.py` (ephemeral DB, fake inference gateway, fake MCP servers,

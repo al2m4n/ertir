@@ -1,0 +1,67 @@
+"""Observability — the in-UI run waterfall: timing, gaps, per-node I/O, worker attribution.
+
+**The one rule:** one instrumentation seam, two sinks; the UI reads Ertir's OWN ``span``
+store, never an external trace backend. Spans are emitted once (the capture wrapper) and fan out to:
+(1) the always-on local Postgres ``span``/``node_io`` writers + the live :class:`SpanBus` — this
+feeds the in-UI waterfall with **zero external infrastructure** (air-gapped/localhost get the full
+picture); (2) the **opt-in, redacted** OTLP sink — only when ``OTEL_EXPORTER_OTLP_ENDPOINT`` is set.
+
+The waterfall reads ``span`` (NOT the DBOS journal), so swapping the durable runtime later
+does not move it. Per-node I/O lives in its own ``node_io`` table (NOT span attributes),
+lazy-loaded on click, capture-gated and never exported. ``span.node_id == IR node id ==
+React Flow node id`` is the frozen join key. Worker attribution (``executor_id``/
+``worker_host``) records which durable worker handled each span — so a crash-resumed run visibly
+hops workers. Reads pass through the ``governance.authorize`` chokepoint.
+"""
+
+from __future__ import annotations
+
+from ertir_control_plane.observability.bus import SpanBus, SpanEvent
+from ertir_control_plane.observability.otlp import OtlpSpanSink, build_otlp_sink
+from ertir_control_plane.observability.spans import (
+    AgentIoPolicyView,
+    CaptureLevel,
+    NodeIoView,
+    Span,
+    SpanView,
+    capture_max_bytes,
+    deployment_ceiling,
+    now_ns,
+    resolve_effective_capture,
+    topology_default,
+)
+from ertir_control_plane.observability.store import (
+    AgentIoPolicyStore,
+    NodeIoStore,
+    TraceStore,
+)
+from ertir_control_plane.observability.telemetry import (
+    INPROC_EXECUTOR,
+    RunTrace,
+    SpanScope,
+    Telemetry,
+)
+
+__all__ = [
+    "INPROC_EXECUTOR",
+    "AgentIoPolicyStore",
+    "AgentIoPolicyView",
+    "CaptureLevel",
+    "NodeIoStore",
+    "NodeIoView",
+    "OtlpSpanSink",
+    "RunTrace",
+    "Span",
+    "SpanBus",
+    "SpanEvent",
+    "SpanScope",
+    "SpanView",
+    "Telemetry",
+    "TraceStore",
+    "build_otlp_sink",
+    "capture_max_bytes",
+    "deployment_ceiling",
+    "now_ns",
+    "resolve_effective_capture",
+    "topology_default",
+]

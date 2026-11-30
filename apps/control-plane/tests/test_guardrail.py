@@ -13,8 +13,8 @@ from typing import Any
 
 import pytest
 from _fake_inference import FakeInference
+from ertir_control_plane.app import create_app
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
 
 
 def _guardrail_agent(

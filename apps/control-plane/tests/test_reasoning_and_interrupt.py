@@ -21,8 +21,8 @@ import json
 from _db import get_run_row
 from _fake_inference import FULL_MESSAGE, FakeInference
 from _ir import llm_ir
+from ertir_control_plane.app import create_app
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
 
 
 def _events(text: str) -> list[tuple[str | None, str]]:
@@ -134,8 +134,8 @@ def test_fail_if_active_terminalizes_streaming_run(pg_url: str) -> None:
     import asyncio
 
     from _db import seed_run
-    from theygent_control_plane import db
-    from theygent_control_plane.store import RunStore
+    from ertir_control_plane import db
+    from ertir_control_plane.store import RunStore
     from ulid import ULID
 
     async def run_case() -> None:

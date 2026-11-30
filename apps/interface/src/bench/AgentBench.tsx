@@ -9,8 +9,8 @@
 // `lib/modality.ts`, so a voice or vision agent gets the same controls and the same run payload
 // here as in New Chat and on the canvas.
 
+import type { IRDocument } from "@ertir/ir-types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { IRDocument } from "@theygent/ir-types";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Selection } from "../adapter";
@@ -328,7 +328,7 @@ export function AgentBench({ agent }: { agent: AgentDetail }) {
       {durableUnavailable && (
         <NoteBanner>
           The control-plane isn’t running in durable mode — start it with{" "}
-          <span className="mono">THEYGENT_DURABLE=1</span> to run durably.
+          <span className="mono">ERTIR_DURABLE=1</span> to run durably.
           {!durableOnly && " You can still use Run for a normal (non-resumable) run."}
         </NoteBanner>
       )}

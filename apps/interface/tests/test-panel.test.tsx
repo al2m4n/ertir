@@ -2,10 +2,10 @@
 // mirrors the trace stream's node spans onto the canvas as live execution state, and gates the
 // Run button on validation errors / durable-only graphs (both of which the server would reject).
 
+import type { IRDocument } from "@ertir/ir-types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { IRDocument } from "@theygent/ir-types";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

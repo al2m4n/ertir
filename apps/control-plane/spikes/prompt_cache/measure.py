@@ -12,7 +12,7 @@ how many prompt tokens the engine served from its cache
 Run under the control plane's environment, against an OpenAI-compatible base URL (an engine
 directly, or the inference plane):
 
-    uv run --package theygent-control-plane python \
+    uv run --package ertir-control-plane python \
         apps/control-plane/spikes/prompt_cache/measure.py \
         --base http://127.0.0.1:8081/v1 --model <id> --out result.json
 """
@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-from theygent_control_plane.walker import (
+from ertir_control_plane.walker import (
     ActivityOutcome,
     ToolCall,
     assistant_tool_calls_message,

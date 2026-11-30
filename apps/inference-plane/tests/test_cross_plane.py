@@ -15,9 +15,9 @@ import asyncio
 import pytest
 from _fake_upstream import FULL_MESSAGE, FakeUpstreamHandle
 from _payloads import managed_payload, reachable_payload
+from ertir_ir import Capabilities
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from theygent_ir import Capabilities
 
 _MESSAGES = [{"role": "user", "content": "hi"}]
 
@@ -80,7 +80,7 @@ def test_cross_plane_subgraph_as_tool_both_directions(
         assert app.state.manager.spawn_count == 1
 
         # The credential resolved LOCALLY (from env) and reached only the user-configured
-        # upstream — never a theygent boundary (there is none in the path).
+        # upstream — never a Ertir boundary (there is none in the path).
         assert hosted.last_authorization == "Bearer sk-local-only"
     finally:
         asyncio.run(hosted.terminate())

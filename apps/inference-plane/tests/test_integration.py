@@ -3,7 +3,7 @@
 Skipped by default (``-m 'not integration'``) and skipped cleanly when the
 prerequisites are absent. Run with::
 
-    THEYGENT_GGUF_PATH=/path/to/tiny.gguf uv run pytest -m integration
+    ERTIR_GGUF_PATH=/path/to/tiny.gguf uv run pytest -m integration
 
 Use a tiny model (SmolLM2-135M / Qwen2.5-0.5B-Instruct, tens of MB) so load is fast.
 """
@@ -15,18 +15,18 @@ import os
 import socket
 
 import pytest
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.launcher import LlamaCppLauncher
 from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.launcher import LlamaCppLauncher
 
 pytestmark = pytest.mark.integration
 
-_GGUF = os.environ.get("THEYGENT_GGUF_PATH")
+_GGUF = os.environ.get("ERTIR_GGUF_PATH")
 _HAVE_BINARY = LlamaCppLauncher().ready
 
 _skip = pytest.mark.skipif(
     not _GGUF or not _HAVE_BINARY,
-    reason="needs THEYGENT_GGUF_PATH set and llama-server on PATH/THEYGENT_LLAMACPP_BIN",
+    reason="needs ERTIR_GGUF_PATH set and llama-server on PATH/ERTIR_LLAMACPP_BIN",
 )
 
 
@@ -126,8 +126,8 @@ def test_real_llama_server_accepts_reasoning_effort() -> None:
 def test_real_llama_server_runs_with_the_launch_settings() -> None:
     # The flags are real llama-server flags, and the context it reports is the one set: the
     # default caps the trained context, a registration's ctxSize replaces it.
-    from theygent_inference_plane.launcher import DEFAULT_CHAT_CONTEXT
-    from theygent_inference_plane.weights import read_gguf_context_length
+    from ertir_inference_plane.launcher import DEFAULT_CHAT_CONTEXT
+    from ertir_inference_plane.weights import read_gguf_context_length
 
     assert _GGUF is not None
     trained = read_gguf_context_length(_GGUF)

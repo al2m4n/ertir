@@ -28,8 +28,8 @@ from typing import Any
 
 import httpx
 from _hosted_streams import HOSTED_STREAMS
-from theygent_inference_plane.launcher import EngineHandle
-from theygent_ir import Capabilities, ManagedBinding
+from ertir_inference_plane.launcher import EngineHandle
+from ertir_ir import Capabilities, ManagedBinding
 
 DROP = "__drop__"
 DROP_CHUNKED = "__drop_chunked__"

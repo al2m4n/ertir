@@ -21,10 +21,10 @@ import asyncpg
 import pytest
 from _db import plain_dsn
 from cryptography.fernet import Fernet
+from ertir_control_plane import db
+from ertir_control_plane.app import create_app
+from ertir_control_plane.secrets import SecretStore
 from fastapi.testclient import TestClient
-from theygent_control_plane import db
-from theygent_control_plane.app import create_app
-from theygent_control_plane.secrets import SecretStore
 
 
 @pytest.fixture
@@ -268,7 +268,7 @@ def test_secret_store_encrypts_and_rotates(pg_url: str) -> None:
 
 
 def test_secret_store_wrong_key_raises(pg_url: str) -> None:
-    from theygent_control_plane.secrets import SecretDecryptError
+    from ertir_control_plane.secrets import SecretDecryptError
 
     async def _run() -> None:
         engine = db.create_engine(pg_url)

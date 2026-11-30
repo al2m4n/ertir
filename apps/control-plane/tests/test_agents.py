@@ -17,9 +17,9 @@ import json
 
 from _fake_inference import FULL_MESSAGE, FakeInference
 from _ir import trivial_ir
+from ertir_control_plane.app import create_app
+from ertir_ir import content_hash, parse_document
 from fastapi.testclient import TestClient
-from theygent_control_plane.app import create_app
-from theygent_ir import content_hash, parse_document
 from ulid import ULID
 
 

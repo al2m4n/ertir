@@ -36,7 +36,7 @@ Durability is **off by default**. There are two ways to enable it, and they are 
     Set the environment variable in your `.env` and restart:
 
     ```bash
-    THEYGENT_DURABLE=1
+    ERTIR_DURABLE=1
     ```
 
     (`true`, `yes`, and `on` also work, case-insensitively.) The control plane then runs the durable runtime **in-process** — there is no separate program to launch. This is the right choice for desktop and single-machine use.
@@ -46,7 +46,7 @@ Durability is **off by default**. There are two ways to enable it, and they are 
     Run the standalone **durable worker** as its own process, pointed at the same Postgres:
 
     ```bash
-    uv run --package theygent-worker theygent-worker
+    uv run --package ertir-worker ertir-worker
     ```
 
     The worker is **not** started by `make up` — you start it yourself. It is the right choice when you want unattended runs to keep going independently of the API process, or to scale that work across machines.
@@ -65,7 +65,7 @@ When it starts, the standalone worker:
 3. Reconciles [cron schedules](triggers.md) to the enabled schedule triggers.
 4. Blocks, consuming the durable work queue and recovering any workflows a crash left pending.
 
-It reads `DATABASE_URL` (required) and `THEYGENT_INFERENCE_PLANE_URL` (default `http://127.0.0.1:8081/v1`) — the same variables the control plane uses. See [Environment variables](../reference/environment.md).
+It reads `DATABASE_URL` (required) and `ERTIR_INFERENCE_PLANE_URL` (default `http://127.0.0.1:8081/v1`) — the same variables the control plane uses. See [Environment variables](../reference/environment.md).
 
 ## Running an agent durably
 
@@ -76,7 +76,7 @@ Open a published agent's **Run** modal from the [Agents page](../building/saving
 - Its main segment runs the agent normally (streaming).
 - Its caret menu offers **Run durably** — *"checkpoints each step so it resumes after a crash (no token streaming)."*
 
-A durable run is enqueued and then polled — it does not stream tokens; you watch its progress in the trace waterfall and read the persisted output when it finishes. If the server isn't in durable mode, you get an amber note: *"The control-plane isn't running in durable mode — start it with `THEYGENT_DURABLE=1` to run durably."*
+A durable run is enqueued and then polled — it does not stream tokens; you watch its progress in the trace waterfall and read the persisted output when it finishes. If the server isn't in durable mode, you get an amber note: *"The control-plane isn't running in durable mode — start it with `ERTIR_DURABLE=1` to run durably."*
 
 ### Over the API
 
@@ -105,4 +105,4 @@ A few behaviours worth knowing:
 - [Human-in-the-loop](human-in-the-loop.md) — the human approval flow, which requires durable mode.
 - [Subgraph, loop & map nodes](../building/nodes/orchestration.md) — the other durable-only node types.
 - [Triggers & webhooks](triggers.md) — unattended fires become crash-resumable in durable mode.
-- [Environment variables](../reference/environment.md) — `THEYGENT_DURABLE` and the worker's variables.
+- [Environment variables](../reference/environment.md) — `ERTIR_DURABLE` and the worker's variables.

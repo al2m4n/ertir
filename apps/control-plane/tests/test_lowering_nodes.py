@@ -32,11 +32,11 @@ import pytest
 from _durable import BlockingInference, canonical_ir, reset_dbos_schema, save_agent
 from _fake_inference import FakeInference
 from _ir import _doc, _edge, _node, trivial_ir
+from ertir_control_plane import db
+from ertir_control_plane.app import create_app
+from ertir_control_plane.store import AgentStore, RunStore, TriggerStore
+from ertir_ir import GraphValidationError, content_hash, parse_document, validate_graph
 from fastapi.testclient import TestClient
-from theygent_control_plane import db
-from theygent_control_plane.app import create_app
-from theygent_control_plane.store import AgentStore, RunStore, TriggerStore
-from theygent_ir import GraphValidationError, content_hash, parse_document, validate_graph
 
 TOKEN = "test-token"
 
@@ -51,9 +51,9 @@ def _ensure_dbos_destroyed() -> Iterator[None]:
 
 
 def _build_runtime(pg_url: str, fake_url: str, agents: AgentStore, triggers: TriggerStore, sm):
-    from theygent_control_plane.durable.runtime import DurableRuntime
-    from theygent_control_plane.mcp import McpManager
-    from theygent_gateway_client import GatewayClient
+    from ertir_control_plane.durable.runtime import DurableRuntime
+    from ertir_control_plane.mcp import McpManager
+    from ertir_gateway_client import GatewayClient
 
     gw = GatewayClient(fake_url, max_retries=0)
     rt = DurableRuntime(
@@ -622,7 +622,7 @@ class _BranchCapture:
         import logging
 
         self.spans: list[str] = []
-        self._lg = logging.getLogger("theygent.control_plane.durable")
+        self._lg = logging.getLogger("ertir.control_plane.durable")
         self._prev_level = self._lg.level
 
         class _H(logging.Handler):

@@ -130,7 +130,7 @@ Give this agent a list as input (a multi-input agent drills in with `$in.in.<fie
 
 Because all three are durable-only, run them the durable way:
 
-- **From the interface:** publish the agent, then use **Run durably** on the Agents page (a single **Run durably** button appears for any agent containing a durable-only node). This needs the control plane started with `THEYGENT_DURABLE=1`.
+- **From the interface:** publish the agent, then use **Run durably** on the Agents page (a single **Run durably** button appears for any agent containing a durable-only node). This needs the control plane started with `ERTIR_DURABLE=1`.
 - **Unattended:** deploy the agent behind a [schedule or webhook trigger](../../running/triggers.md) — in durable mode, triggered runs are durable automatically.
 
 ## Works well with

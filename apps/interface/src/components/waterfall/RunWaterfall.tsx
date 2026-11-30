@@ -5,7 +5,7 @@
 // embeds its context (compact stats + gated I/O + reasoning) inside the card — a side pane when the
 // container is wide, stacked below when narrow. Zoom is the mouse wheel over the timeline (anchored
 // at the cursor), not buttons. Positioned divs in the existing stack — NO trace-viewer dependency:
-// the data is theygent's own /trace (+ the /trace/stream live overlay), never an external backend.
+// the data is Ertir's own /trace (+ the /trace/stream live overlay), never an external backend.
 
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";

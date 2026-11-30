@@ -28,21 +28,21 @@ import asyncpg
 import pytest
 from _db import plain_dsn
 from cryptography.fernet import Fernet
-from fastapi.testclient import TestClient
-from theygent_control_plane import db
-from theygent_control_plane.app import create_app
-from theygent_control_plane.mcp.client import McpConnectionError, _ActorMcpClient
-from theygent_control_plane.observability import Telemetry
-from theygent_control_plane.observability.otlp import probe_otlp_endpoint
-from theygent_control_plane.rag.crawl import CrawledPage
-from theygent_control_plane.rag.retrieve import RagRetriever
-from theygent_control_plane.secrets import SecretStore
-from theygent_control_plane.settings import (
+from ertir_control_plane import db
+from ertir_control_plane.app import create_app
+from ertir_control_plane.mcp.client import McpConnectionError, _ActorMcpClient
+from ertir_control_plane.observability import Telemetry
+from ertir_control_plane.observability.otlp import probe_otlp_endpoint
+from ertir_control_plane.rag.crawl import CrawledPage
+from ertir_control_plane.rag.retrieve import RagRetriever
+from ertir_control_plane.secrets import SecretStore
+from ertir_control_plane.settings import (
     CATALOG,
     SettingsService,
     SettingsValidationError,
     register_telemetry_hooks,
 )
+from fastapi.testclient import TestClient
 
 _KEY = Fernet.generate_key().decode()
 
@@ -127,7 +127,7 @@ async def test_precedence_env_pin_beats_stored_and_empty_env_is_unset(
         await h.service.patch({"mcp.call_timeout_s": 60})
         assert await h.service.get("mcp.call_timeout_s") == 60.0
         # Explicit env PINS: the env value wins over the stored one, and writes are rejected.
-        monkeypatch.setenv("THEYGENT_MCP_CALL_TIMEOUT_S", "45")
+        monkeypatch.setenv("ERTIR_MCP_CALL_TIMEOUT_S", "45")
         snap = await h.service.snapshot()
         entry = next(e for e in snap["settings"] if e["key"] == "mcp.call_timeout_s")
         assert entry["value"] == 45.0
@@ -140,7 +140,7 @@ async def test_precedence_env_pin_beats_stored_and_empty_env_is_unset(
         # ...but a RESET of a pinned key is allowed (it only deletes the stored row).
         assert await h.service.patch({"mcp.call_timeout_s": None}) == {}
         # EMPTY env == unset: back to the default, not pinned, not an int('') crash.
-        monkeypatch.setenv("THEYGENT_MCP_CALL_TIMEOUT_S", "")
+        monkeypatch.setenv("ERTIR_MCP_CALL_TIMEOUT_S", "")
         snap = await h.service.snapshot()
         entry = next(e for e in snap["settings"] if e["key"] == "mcp.call_timeout_s")
         assert entry["value"] == 120.0
@@ -152,7 +152,7 @@ async def test_env_cap_is_min_of_env_and_stored(
     pg_url: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async with _ServiceHarness(pg_url) as h:
-        monkeypatch.setenv("THEYGENT_IO_CAPTURE_MAX_BYTES", "2048")
+        monkeypatch.setenv("ERTIR_IO_CAPTURE_MAX_BYTES", "2048")
         # Stored ABOVE the cap: effective is the cap, entry says so honestly.
         await h.service.patch({"telemetry.io_capture_max_bytes": 8192})
         snap = await h.service.snapshot()
@@ -166,7 +166,7 @@ async def test_env_cap_is_min_of_env_and_stored(
         await h.service.patch({"telemetry.io_capture_max_bytes": 1500})
         assert await h.service.get("telemetry.io_capture_max_bytes") == 1500
         # The enum cap uses the capture-level order, not lexicographic min.
-        monkeypatch.setenv("THEYGENT_IO_CAPTURE", "metadata")
+        monkeypatch.setenv("ERTIR_IO_CAPTURE", "metadata")
         assert await h.service.get("telemetry.io_capture") == "metadata"  # min(metadata, full)
         await h.service.patch({"telemetry.io_capture": "off"})
         assert await h.service.get("telemetry.io_capture") == "off"  # stored tightens further
@@ -365,7 +365,7 @@ async def test_registries_env_with_extra_keys_resolves_normalized(
     # tolerates; the setting must resolve the same value (source env), normalized to
     # exactly {id,label,url} — never degrade to "env unset" and strip the allowlist.
     monkeypatch.setenv(
-        "THEYGENT_MCP_REGISTRIES",
+        "ERTIR_MCP_REGISTRIES",
         json.dumps(
             [
                 {
@@ -387,7 +387,7 @@ async def test_registries_env_with_extra_keys_resolves_normalized(
         ]
         # Extra keys are tolerated on a stored write too — and the NORMALIZED rows are what
         # get stored and applied (env cleared so the key is writable again).
-        monkeypatch.delenv("THEYGENT_MCP_REGISTRIES")
+        monkeypatch.delenv("ERTIR_MCP_REGISTRIES")
         await h.service.patch(
             {
                 "mcp.extra_registries": [
@@ -414,7 +414,7 @@ def test_boot_applies_env_registries_with_extra_keys(
     # End to end: the boot apply hook must hand set_registries the operator's self-hosted
     # rows (normalized), so the browse surface keeps the mirror alongside the built-ins.
     monkeypatch.setenv(
-        "THEYGENT_MCP_REGISTRIES",
+        "ERTIR_MCP_REGISTRIES",
         json.dumps(
             [{"id": "mirror", "label": "Mirror", "url": "https://mcp.mirror.test", "note": "x"}]
         ),
@@ -458,7 +458,7 @@ async def test_otlp_hook_swaps_sink_flushes_old_and_kill_switch_wins(
         return sink
 
     # otlp_sink_from_settings imports build_otlp_sink at call time — patch the source module.
-    monkeypatch.setattr("theygent_control_plane.observability.otlp.build_otlp_sink", fake_build)
+    monkeypatch.setattr("ertir_control_plane.observability.otlp.build_otlp_sink", fake_build)
     async with _ServiceHarness(pg_url) as h:
         telemetry = Telemetry(sessionmaker=h.sessionmaker, ceiling="full", topology="full")
         old = _FakeSink()
@@ -499,7 +499,7 @@ def test_app_boot_kill_switch_stored_false_beats_env_endpoint(
     # Another replica already stored the kill switch; THIS process boots with the ambient
     # endpoint env var set — and must come up with export OFF.
     monkeypatch.setattr(
-        "theygent_control_plane.observability.otlp.build_otlp_sink",
+        "ertir_control_plane.observability.otlp.build_otlp_sink",
         lambda **kw: _FakeSink(kw.get("endpoint")),
     )
     monkeypatch.setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://ambient:4318")
@@ -554,7 +554,7 @@ def test_otlp_test_route_maps_probe_result_and_requires_an_endpoint(
         seen.update(endpoint=endpoint, headers=headers)
         return True, None
 
-    monkeypatch.setattr("theygent_control_plane.app.probe_otlp_endpoint", fake_probe)
+    monkeypatch.setattr("ertir_control_plane.app.probe_otlp_endpoint", fake_probe)
     resp = client.post(
         "/settings/otlp:test",
         json={"endpoint": "http://collector:4318", "headers": {"x-auth": "t"}},
@@ -646,8 +646,8 @@ def test_crawl_and_chunk_knobs_reach_their_sites(
         captured["chunk_kwargs"] = {"max_tokens": max_tokens, "overlap_tokens": overlap_tokens}
         return []  # no chunks → no embedding call → the settle records an honest failure
 
-    monkeypatch.setattr("theygent_control_plane.rag.ingest.crawl_site", fake_crawl_site)
-    monkeypatch.setattr("theygent_control_plane.rag.ingest.chunk_markdown", fake_chunk_markdown)
+    monkeypatch.setattr("ertir_control_plane.rag.ingest.crawl_site", fake_crawl_site)
+    monkeypatch.setattr("ertir_control_plane.rag.ingest.chunk_markdown", fake_chunk_markdown)
 
     resp = client.patch(
         "/settings",
@@ -685,7 +685,7 @@ def test_crawl_and_chunk_knobs_reach_their_sites(
 async def test_rag_default_top_k_setting_applies_only_when_unset(pg_url: str) -> None:
     class _FakeStore:
         async def get_source(self, session, source_id):  # type: ignore[no-untyped-def]
-            from theygent_control_plane.rag.store import RagSource
+            from ertir_control_plane.rag.store import RagSource
 
             return RagSource(
                 id=source_id,

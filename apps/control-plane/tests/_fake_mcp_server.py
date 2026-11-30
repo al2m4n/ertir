@@ -16,7 +16,7 @@ import os
 
 from mcp.server.fastmcp import FastMCP
 
-server = FastMCP("theygent-fake-mcp")
+server = FastMCP("ertir-fake-mcp")
 
 
 @server.tool()

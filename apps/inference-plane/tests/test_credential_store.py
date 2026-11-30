@@ -14,14 +14,14 @@ from pathlib import Path
 
 import pytest
 from _fake_upstream import FakeUpstreamLauncher
-from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.credentials import (
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.credentials import (
     CredentialResolutionError,
     CredentialStore,
     InvalidCredentialName,
     resolve_credential,
 )
+from fastapi.testclient import TestClient
 
 # ── the store ────────────────────────────────────────────────────────────────
 

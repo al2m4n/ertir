@@ -43,7 +43,7 @@ def k8s_docs() -> list[dict]:
 
 @pytest.fixture(scope="session")
 def known_env_names() -> set[str]:
-    """Every THEYGENT_*/VITE_*/DATABASE_URL env name first-party source actually reads.
+    """Every ERTIR_*/VITE_*/DATABASE_URL env name first-party source actually reads.
 
     Deploy files may only set names from this set — so an env-var rename in code fails
     here instead of silently configuring nothing.

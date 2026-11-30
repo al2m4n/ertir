@@ -19,9 +19,9 @@ from typing import Any
 
 from _fake_upstream import FakeUpstreamLauncher
 from _payloads import managed_payload, reachable_payload
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.catalog import HuggingFaceProvider, InstallPlan
 from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.catalog import HuggingFaceProvider, InstallPlan
 
 GB = 1_000_000_000
 SECRET = "sk-super-secret-value"
@@ -454,10 +454,10 @@ def test_import_drops_machine_absolute_param_paths(tmp_path: Path) -> None:
 def test_transfer_modules_import_no_control_plane() -> None:
     import ast
 
-    import theygent_inference_plane.installs as installs_mod
-    import theygent_inference_plane.transfer as transfer_mod
+    import ertir_inference_plane.installs as installs_mod
+    import ertir_inference_plane.transfer as transfer_mod
 
-    forbidden = {"sqlalchemy", "asyncpg", "psycopg", "theygent_control_plane", "theygent_worker"}
+    forbidden = {"sqlalchemy", "asyncpg", "psycopg", "ertir_control_plane", "ertir_worker"}
     for module in (installs_mod, transfer_mod):
         tree = ast.parse(Path(module.__file__).read_text())
         imported: set[str] = set()

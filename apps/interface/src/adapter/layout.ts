@@ -3,7 +3,7 @@
 // layering: each node's column is one past its deepest predecessor, rows stack within a column.
 // This is layout ONLY — it produces a `view`, never touches hashed content.
 
-import type { Edge as IREdge, Node as IRNode } from "@theygent/ir-types";
+import type { Edge as IREdge, Node as IRNode } from "@ertir/ir-types";
 import type { XYPosition } from "@xyflow/react";
 
 const COL_GAP = 260;

@@ -12,9 +12,9 @@ versioned per release to https://docs.ertir.dev/). The repo-wide rules in the ro
 - **These pages are published:** no competing product names, no internal plan references.
   Brand casing is "Ertir" (capital E, the rest lowercase) in prose and UI copy — the
   GitHub repo is `al2m4n/ertir` and the domains are `ertir.dev` and `docs.ertir.dev`.
-  Technical names keep the old spelling:
-  the webhook header is `X-TheYgent-Signature`, env vars are `THEYGENT_*`, the data folder is
-  `~/.theygent`. The old name appears in prose only on the home page, `name-change.md`, the
+  Technical names say Ertir too:
+  the webhook header is `X-Ertir-Signature`, env vars are `ERTIR_*`, the data folder is
+  `~/.ertir`. The old name appears in prose only on the home page, `name-change.md`, the
   footer (`copyright` in `mkdocs.yml`) and `root/llms.txt` (its intro and "Name" key fact),
   as "Ertir (formerly TheYgent)".
 - **Honesty rules mirror the product:** never overclaim privacy ("everything runs where
@@ -35,7 +35,7 @@ versioned per release to https://docs.ertir.dev/). The repo-wide rules in the ro
 
 | Section (`content/…`) | Documents | Code it tracks |
 |-----------------------|-----------|----------------|
-| `index.md`, `name-change.md`, `assets/` | The home page; the TheYgent → Ertir name change and which technical names kept the old spelling; logos and favicon | Brand, the product overview, env var and header names |
+| `index.md`, `name-change.md`, `assets/` | The home page; the TheYgent → Ertir name change and the version 4.0.0 upgrade for the renamed technical names; logos and favicon | Brand, the product overview, env var and header names |
 | `getting-started/` | Install, run, first chat, first agent | `Makefile`, `docker-compose.yml`, `deploy/`, `apps/interface` first-run screens |
 | `concepts/` | Agents and graphs, nodes/ports/edges, models and engines, runs and sessions, versioning, privacy | `packages/ir`, the plane split, the agent registry |
 | `building/` (+ `nodes/`, one page per node family) | The editor, `$in` references, every node type | `apps/interface` editor, `packages/ir/graph.py`, `walker.py` |

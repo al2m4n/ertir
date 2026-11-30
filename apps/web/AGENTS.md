@@ -15,7 +15,7 @@ imports it, and it imports nothing. Preview with `make web-up` (http://localhost
 | [`pages.css`](pages.css) | Styles shared by every inner page (loaded after `styles.css`) |
 | [`apple-silicon/`](apple-silicon), [`coding-agents/`](coding-agents), [`crawlers/`](crawlers), [`private-ai/`](private-ai) | Feature landing pages, one `index.html` each |
 | [`compare/`](compare) | Comparison pages (the one place other products are named; rules below) |
-| [`templates/`](templates) | One page per shipped sample agent, mirroring `apps/control-plane/src/theygent_control_plane/samples/` |
+| [`templates/`](templates) | One page per shipped sample agent, mirroring `apps/control-plane/src/ertir_control_plane/samples/` |
 | [`blog/`](blog) | Long-form posts |
 | [`videos/`](videos) | Watch pages with VideoObject markup and chapter links |
 | [`sitemap.xml`](sitemap.xml), [`robots.txt`](robots.txt), [`llms.txt`](llms.txt), [`_headers`](_headers), [`_redirects`](_redirects), [`404.html`](404.html), [`favicon.ico`](favicon.ico) | Indexing and hosting files; `lastmod` is stamped at deploy by `.github/scripts/web_sitemap.py` |

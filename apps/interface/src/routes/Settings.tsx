@@ -99,7 +99,7 @@ export function Settings() {
               <CardDescription>
                 Named secrets for hosted-model registrations (referenced as secret://NAME). They
                 live in the INFERENCE plane's machine-local store — on the machine that runs your
-                models, write-only, never sent to theygent.
+                models, write-only, never sent to ertir.
               </CardDescription>
             </CardHeader>
             <CardContent>

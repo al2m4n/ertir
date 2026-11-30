@@ -253,7 +253,7 @@
     },
     "ModelBinding": {
       "additionalProperties": false,
-      "description": "A logical model the graph's nodes reference by key \u2014 the sovereignty dial.\n\nNodes never hardcode a provider; they name a key in ``IRDocument.models`` and the\n``binding`` resolves at runtime through the L0 gateway. ``binding`` names only the engines\ntheygent manages (``mlx``/``vllm``/``llamacpp``) plus the catch-all ``openai-compatible``;\n``source`` (where the *weights* come from) is orthogonal and never an engine.\n\n``model`` is the id forwarded to the inference seam. The walker forwards ``model`` as the\nlogical id the inference plane already knows (the logical-id invariant holds \u2014 an engine\nname here is rejected at the seam). ``source`` is optional: it answers a lifecycle question\n(fetch the weights from where?) that only matters once theygent manages the engine.",
+      "description": "A logical model the graph's nodes reference by key \u2014 the sovereignty dial.\n\nNodes never hardcode a provider; they name a key in ``IRDocument.models`` and the\n``binding`` resolves at runtime through the L0 gateway. ``binding`` names only the engines\nErtir manages (``mlx``/``vllm``/``llamacpp``) plus the catch-all ``openai-compatible``;\n``source`` (where the *weights* come from) is orthogonal and never an engine.\n\n``model`` is the id forwarded to the inference seam. The walker forwards ``model`` as the\nlogical id the inference plane already knows (the logical-id invariant holds \u2014 an engine\nname here is rejected at the seam). ``source`` is optional: it answers a lifecycle question\n(fetch the weights from where?) that only matters once Ertir manages the engine.",
       "properties": {
         "binding": {
           "enum": [

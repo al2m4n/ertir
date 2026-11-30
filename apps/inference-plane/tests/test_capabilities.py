@@ -11,9 +11,9 @@ import json
 from pathlib import Path
 
 from _fake_upstream import FakeUpstreamLauncher
+from ertir_inference_plane.app import create_app
+from ertir_inference_plane.launcher import _read_mlx_reasoning, _template_implies_reasoning
 from fastapi.testclient import TestClient
-from theygent_inference_plane.app import create_app
-from theygent_inference_plane.launcher import _read_mlx_reasoning, _template_implies_reasoning
 
 
 def test_template_markers() -> None:
@@ -57,7 +57,7 @@ def test_capabilities_endpoint_carries_reasoning() -> None:
 
 
 def test_tool_marker_detection() -> None:
-    from theygent_inference_plane.capabilities import template_implies_tools
+    from ertir_inference_plane.capabilities import template_implies_tools
 
     assert template_implies_tools("{%- if tools %}<tool_call>{% endif %}") is True
     assert template_implies_tools("emits <tool_call>{{name}}</tool_call>") is True
@@ -67,7 +67,7 @@ def test_tool_marker_detection() -> None:
 
 
 def test_vision_detection_signals() -> None:
-    from theygent_inference_plane.capabilities import detect_vision
+    from ertir_inference_plane.capabilities import detect_vision
 
     # structural config key (an image processor) — the strongest signal
     assert detect_vision(config_keys=["processor_config", "tokenizer_config"]) is True
@@ -82,7 +82,7 @@ def test_vision_detection_signals() -> None:
 
 
 def test_chat_template_from_config_both_shapes() -> None:
-    from theygent_inference_plane.capabilities import chat_template_from_config
+    from ertir_inference_plane.capabilities import chat_template_from_config
 
     assert chat_template_from_config({"chat_template_jinja": "A"}) == "A"
     assert chat_template_from_config({"tokenizer_config": {"chat_template": "B"}}) == "B"

@@ -4,8 +4,8 @@
 // canvas, wired into the llm's tools port when opened from one. The token is asked for once and
 // stored as a connection; the node references the connection, never the token.
 
+import type { IRDocument } from "@ertir/ir-types";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { IRDocument } from "@theygent/ir-types";
 import { ArrowLeft, Globe, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { addCrawlerNode } from "../adapter";
