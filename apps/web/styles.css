@@ -590,7 +590,6 @@ h3 {
 .build::before,
 .caps::before,
 .moe::before,
-.gateway::before,
 .faq::before,
 .cta-final::before {
   content: "";
@@ -607,7 +606,6 @@ h3 {
 .build > *,
 .caps > *,
 .moe > *,
-.gateway > *,
 .faq > *,
 .cta-final > * {
   position: relative;
@@ -1589,110 +1587,6 @@ h3 {
   background: var(--green);
 }
 
-/* ═══════════════════════════ AI GATEWAY ════════════════════════════════════ */
-.gw-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.05fr;
-  gap: clamp(28px, 4vw, 56px);
-  align-items: center;
-}
-/* the panel's one-line rows must not widen the column past a phone's width */
-.gw-copy,
-.gw-visual {
-  min-width: 0;
-}
-/* the panel leads on a wide screen, so the section doesn't mirror production above it */
-@media (min-width: 941px) {
-  .gw-visual {
-    order: -1;
-  }
-}
-.gw-points {
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin-top: 30px;
-}
-.gw-points li {
-  padding: 14px 16px 15px;
-}
-.gw-points .pt-v {
-  font-size: 0.9rem;
-}
-.gw-points .pt-k {
-  margin-bottom: 5px;
-}
-
-/* the session panel: one row per request, asked → served, with the reason under it */
-.gw-body {
-  padding: 12px 16px 6px;
-  font-size: 0.7rem;
-}
-.gw-head,
-.gw-row {
-  display: grid;
-  grid-template-columns: minmax(0, 92px) minmax(0, 1fr) 52px;
-  gap: 12px;
-  align-items: baseline;
-}
-.gw-head {
-  color: var(--text-3);
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
-}
-.gw-row {
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
-}
-.gw-row:last-child {
-  border-bottom: 0;
-}
-.gw-kind {
-  color: var(--text-2);
-}
-.gw-kind em {
-  display: block;
-  font-style: normal;
-  color: var(--text-3);
-}
-.gw-route {
-  min-width: 0;
-}
-.gw-model {
-  display: block;
-  color: var(--text-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.gw-to {
-  color: var(--text-3);
-}
-.gw-cheaper {
-  color: var(--accent);
-}
-.gw-local {
-  color: var(--violet);
-}
-.gw-why {
-  display: inline-flex;
-  align-items: center;
-  margin-top: 3px;
-  color: var(--text-3);
-}
-.gw-why .dia {
-  width: 5px;
-  height: 5px;
-  margin-right: 0.6em;
-  top: 0;
-}
-.gw-cost {
-  text-align: right;
-  color: var(--text-2);
-}
-.gw-free {
-  color: var(--green);
-}
-
 /* ═══════════════════════════ MOE ON A MAC ══════════════════════════════════ */
 .moe-grid {
   display: grid;
@@ -2023,7 +1917,6 @@ html.js .reveal.in {
   .build-grid,
   .qs-grid,
   .prod-grid,
-  .gw-grid,
   .moe-grid {
     grid-template-columns: 1fr;
   }
@@ -2063,15 +1956,6 @@ html.js .reveal.in {
   }
   .datasheet {
     padding: 16px;
-  }
-  /* narrower label and cost columns leave the route its room on a phone */
-  .gw-head,
-  .gw-row {
-    grid-template-columns: minmax(0, 72px) minmax(0, 1fr) 44px;
-    gap: 8px;
-  }
-  .gw-body {
-    padding-inline: 14px;
   }
   .moe-body {
     padding-inline: 14px;

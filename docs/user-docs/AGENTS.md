@@ -44,7 +44,6 @@ versioned per release to https://docs.ertir.dev/). The repo-wide rules in the ro
 | `rag/` | Retrieval sources | `apps/control-plane/.../rag` |
 | `mcp/` | MCP servers, the hub, Apify crawlers, examples | `apps/control-plane/.../mcp`, `.../crawlers` |
 | `running/` | Triggers, durable runs, human in the loop, bench, observability, users | Triggers, `durable/`, `observability/`, `auth.py`, `src/bench` |
-| `ai-gateway/` | The AI gateway: setup, running, local models, reports | `apps/ai-gateway`, the control plane's `ai_gateway/` |
 | `coding-agents/` | The MCP server for coding tools and its tool list | `apps/mcp-server` |
 | `samples/` | The shipped sample agents | `apps/control-plane/.../samples` |
 | `import-export/` | Moving an install between machines | `transfer.py` (both planes), `src/lib/transfer.ts` |

@@ -39,7 +39,7 @@ Control-plane calls carry `Authorization: Bearer $THEYGENT_API_KEY`, a personal 
 It acts with its owner's role, narrowed at use (see
 [control-plane.md](./control-plane.md)). There is no MCP-specific credential and no new
 auth surface. Calls to the inference plane carry no credential. The inference plane does not
-authenticate its callers, whether the caller is the interface, the AI gateway, or this server.
+authenticate its callers, whether the caller is the interface or this server.
 
 The server never logs or returns the key. Without a key, the model tools still work. Every other
 tool raises a `ToolError` that says where to create one, before any request is sent.

@@ -2,9 +2,8 @@
 
 `apps/control-plane` (`theygent_control_plane`) is the orchestration service: one FastAPI app on
 :8080 that runs agent graphs, keeps the agent registry and its versions, chat sessions, triggers,
-connections and secrets, MCP hosting, retrieval, observability, platform settings, identity, and
-the AI gateway's records. It reaches models only over the inference plane's HTTP data plane.
-The repo-wide rules in the root [AGENTS.md](../../AGENTS.md) apply first; the design is in
+connections and secrets, MCP hosting, retrieval, observability, platform settings and identity.
+It reaches models only over the inference plane's HTTP data plane. The repo-wide rules in the root [AGENTS.md](../../AGENTS.md) apply first; the design is in
 [control-plane.md](../../docs/dev-docs/control-plane.md),
 [graph-execution.md](../../docs/dev-docs/graph-execution.md) and
 [durable-execution.md](../../docs/dev-docs/durable-execution.md).
@@ -12,10 +11,9 @@ The repo-wide rules in the root [AGENTS.md](../../AGENTS.md) apply first; the de
 ## Where it sits
 
 - **Called by:** the [interface](../interface/AGENTS.md) (every operator surface except raw model
-  traffic), the [MCP server](../mcp-server/AGENTS.md) (with a personal API key), the
-  [AI gateway](../ai-gateway/AGENTS.md) (`/gateway/*` with a service key), and external callers
-  (`/agents/{id}/invoke` with an API key or `THEYGENT_INVOKE_TOKEN`, `/hooks/{trigger_id}` signed
-  with `X-TheYgent-Signature`).
+  traffic), the [MCP server](../mcp-server/AGENTS.md) (with a personal API key), and external
+  callers (`/agents/{id}/invoke` with an API key or `THEYGENT_INVOKE_TOKEN`, `/hooks/{trigger_id}`
+  signed with `X-TheYgent-Signature`).
 - **Calls:** the [inference plane](../inference-plane/AGENTS.md)'s `/v1/*` through
   [packages/gateway-client](../../packages/gateway-client/AGENTS.md), by logical model id only; MCP
   servers; HTTP tools; the Apify API; OIDC providers; an OTLP collector when export is on.
@@ -23,8 +21,7 @@ The repo-wide rules in the root [AGENTS.md](../../AGENTS.md) apply first; the de
   checkpoints in `dbos`); the IR models with everyone through
   [packages/ir](../../packages/ir/AGENTS.md).
 - **Owns on disk:** the artifact store (`THEYGENT_ARTIFACT_DIR`) for audio and image bytes.
-- **Never:** imports an engine, reads the inference plane's state files, or receives the HF token or
-  the organization's Anthropic key.
+- **Never:** imports an engine, reads the inference plane's state files, or receives the HF token.
 
 ## Map
 
@@ -51,15 +48,14 @@ All paths under [`src/theygent_control_plane/`](src/theygent_control_plane):
 | [`rag/`](src/theygent_control_plane/rag) | Retrieval sources, ingest, hybrid search on pgvector | [rag/AGENTS.md](src/theygent_control_plane/rag/AGENTS.md) |
 | [`crawlers/`](src/theygent_control_plane/crawlers) | The `crawler` node's provider seam (Apify) and store browser | [crawlers/AGENTS.md](src/theygent_control_plane/crawlers/AGENTS.md) |
 | [`observability/`](src/theygent_control_plane/observability) | Span capture, trace and node-I/O stores, live bus, OTLP export | [observability/AGENTS.md](src/theygent_control_plane/observability/AGENTS.md) |
-| [`ai_gateway/`](src/theygent_control_plane/ai_gateway) | The AI gateway's records, configs, keys, reports, catalog | [ai_gateway/AGENTS.md](src/theygent_control_plane/ai_gateway/AGENTS.md) |
 | [`samples/`](src/theygent_control_plane/samples) | The shipped example agents and their installer helpers | [samples/AGENTS.md](src/theygent_control_plane/samples/AGENTS.md) |
-| [`auth.py`](src/theygent_control_plane/auth.py) | Identity: accounts, scrypt passwords, hashed opaque bearers (sessions `tys_`, API keys `tyk_`, gateway service keys `tygs_`), `AuthStore`, OIDC/OAuth2 code-flow helpers | |
+| [`auth.py`](src/theygent_control_plane/auth.py) | Identity: accounts, scrypt passwords, hashed opaque bearers (sessions `tys_`, API keys `tyk_`), `AuthStore`, OIDC/OAuth2 code-flow helpers | |
 | [`governance.py`](src/theygent_control_plane/governance.py) | `authorize(principal, permission, resource)`: the role floor per permission (`viewer < editor < admin`) | |
 | [`settings.py`](src/theygent_control_plane/settings.py) | The typed `platform_setting` catalog: env pin vs env cap, stored values, live-apply hooks, `SettingsService` | |
 | [`artifacts.py`](src/theygent_control_plane/artifacts.py) | Local blob store for audio and image bytes; nodes pass `{ref, contentType}` | |
 | [`dispatcher.py`](src/theygent_control_plane/dispatcher.py) | The in-process cron dispatcher (non-durable mode only; single instance by design) | |
 | [`transfer.py`](src/theygent_control_plane/transfer.py) | `POST /export` / `POST /import` bundle: DB-level, id-preserving, secrets stripped | |
-| [`retention.py`](src/theygent_control_plane/retention.py) | Timed sweeps: archive old AI gateway request rows, delete expired `node_io` | |
+| [`retention.py`](src/theygent_control_plane/retention.py) | The timed sweep that deletes expired `node_io` | |
 | [`alembic/`](alembic) | The migration chain | [alembic/AGENTS.md](alembic/AGENTS.md) |
 | [`tests/`](tests) | Fast and integration suites, fakes | [tests/AGENTS.md](tests/AGENTS.md) |
 | [`spikes/prompt_cache/`](spikes/prompt_cache) | A measurement spike (results only; not product code) | |
@@ -86,7 +82,6 @@ Sections are marked with `# ── … ──` banners in `create_app`, in this 
 | Bench | `/bench/suites`, `/bench/runs`, `/bench/compare`, `/bench/presets` | `BenchStore` |
 | Crawlers | `/crawlers/catalog…` | `crawlers/` |
 | Identity | `/auth/*` (status, setup, login, logout, me, password, API keys, providers, OIDC start/callback/exchange), `/users` | `auth.py` |
-| AI gateway | `/gateway/*` | `ai_gateway/` |
 | Health | `GET /healthz`, `GET /readyz` (inference plane and Postgres reachable) | |
 
 Wire casing here is snake_case. A few surfaces whose payloads mirror node config (crawler catalog,
@@ -139,7 +134,7 @@ MCP hub install) accept camelCase aliases on purpose.
   are explicit columns (`message.position`, `agent_version.seq`, `span.seq`), never
   timestamps.
 - **Every sensitive read goes through `governance.authorize()`** (trace, I/O, settings,
-  transfer, gateway usage permissions). It ranks the caller's role against a per-permission
+  transfer). It ranks the caller's role against a per-permission
   floor; ownership checks live at the endpoints that carry an owner column. Keep new sensitive
   surfaces routed through it rather than adding a second authorization path.
 - Errors are the house envelope `{"error": {"message", "code"}}` with stable snake_case

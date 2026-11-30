@@ -18,8 +18,7 @@ Key facts:
 - Crawler nodes (new in 1.3): browse the Apify Store from the editor and install a hosted scraper or crawler as a node, run as a step or as a tool a model calls. The builder chooses which fields the model fills; everything else is fixed on the node. Every run carries a charge cap held under a platform ceiling, and the model reads a trimmed result. Apify runs the actors on its own servers and bills the user's Apify account.
 - Automation: deploy a saved agent behind a token-authenticated endpoint, an HMAC-signed webhook (`X-TheYgent-Signature`), or a cron schedule.
 - Production discipline: durable runs checkpoint every step and resume after a crash (including loops, subgraphs, and human approvals); every run yields a span waterfall with per-node inputs, outputs, timing, and token usage; opt-in OTLP export to any OpenTelemetry collector; agents are immutable, content-addressed versions; runs, sessions, and traces persist in the user's own Postgres.
-- AI Gateway (new in 1.0): an optional service the user runs between Claude Code and the Anthropic API to cut what Claude Code costs. Observer mode records every exchange (its cost, its kind of request: main conversation, subagent, compaction or side request, and what routing would have saved) without changing it. Router mode moves subagents and cold-cache turns to a cheaper Claude model, and a share the user chooses to models on their own inference plane, each measured on the user's own traffic first. It runs on the user's machine or cluster, personal (loopback, no keys) or team (per-developer gateway keys); the control plane receives metadata only, never prompt or response text.
-- Quickstart: `git clone https://github.com/al2m4n/ertir.git && cd Ertir && cp .env.example .env && make up` brings up four local services (interface :5174, control plane :8080, inference plane :8081, AI Gateway :8082). No vendor account or cloud sign-up — the only account is the local admin created in the first-run wizard; localhost by default.
+- Quickstart: `git clone https://github.com/al2m4n/ertir.git && cd Ertir && cp .env.example .env && make up` brings up three local services (interface :5174, control plane :8080, inference plane :8081). No vendor account or cloud sign-up — the only account is the local admin created in the first-run wizard; localhost by default.
 - License: the Sustainable Use License (fair-code). Free to use, modify, and self-host for internal business, personal, and non-commercial purposes; selling it — including offering it as a hosted service — is not permitted.
 
 ## Docs
@@ -37,8 +36,6 @@ Key facts:
 - [Durable Runs](https://docs.ertir.dev/latest/running/durable/): crash-resumable execution
 - [Triggers & Webhooks](https://docs.ertir.dev/latest/running/triggers/): token endpoints, HMAC-signed webhooks, cron schedules
 - [Observability](https://docs.ertir.dev/latest/running/observability/): run waterfalls and OTLP export
-- [AI Gateway](https://docs.ertir.dev/latest/ai-gateway/): observe, route and cut what Claude Code costs; personal and team gateways
-- [AI Gateway: Local Models](https://docs.ertir.dev/latest/ai-gateway/local-models/): serving a share of Claude Code's requests with models you run, measured by trials first
 - [Use Ertir from Coding Agents](https://docs.ertir.dev/latest/coding-agents/): the MCP server — connect Claude Code, Codex, or OpenCode to offload work to local models, run and build agents, and search docs and code
 - [Coding Agents: Tools & Recipes](https://docs.ertir.dev/latest/coding-agents/tools/): every MCP tool, prompts that work well, and a project-instructions snippet
 - [API Reference](https://docs.ertir.dev/latest/reference/api/): control-plane and inference-plane HTTP APIs
@@ -61,7 +58,6 @@ Each walkthrough has a page with the video, its chapters, and a written summary.
 - [Local AI agents on Apple Silicon](https://ertir.dev/apple-silicon/): MLX for chat, vision, and text-to-speech; llama.cpp and whisper.cpp for embeddings and speech-to-text; setting up on a Mac
 - [Ertir's MCP server for Claude Code, Codex & OpenCode](https://ertir.dev/coding-agents/): what a coding agent can hand off — local-model calls that read files itself, running and building agents, indexing and searching docs and code — setup, and what goes where
 - [Crawler nodes: web search and scraping for local AI agents](https://ertir.dev/crawlers/): Apify Store actors as agent steps or model tools — browsing with 30-day success rates, choosing the fields a model fills, spend caps, result budgets, measured prompt sizes on a local model, and the MCP-server alternative
-- [Reduce Claude Code cost with the AI Gateway](https://ertir.dev/ai-gateway/): what Claude Code costs per session, subagent, and developer; routing subagents and cold-cache turns to a cheaper Claude model; serving a measured share with local models; personal and team gateways, and what leaves them
 
 ## Comparisons
 

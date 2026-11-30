@@ -21,7 +21,6 @@ the "Route map" of [interface.md](../../../../docs/dev-docs/interface.md).
 | `/registries` | [`Registries.tsx`](Registries.tsx) | editor | Installed models and the Hugging Face catalog on the inference plane's `/admin/*`: register, warm, evict, delete, capability badges, fit badges, downloads, the per-model bench |
 | `/mcp` | [`Mcp.tsx`](Mcp.tsx) | editor | Every MCP server (name-keyed registrations and `mcp_server` connections): hub installs, OpenAPI/GraphQL-generated servers, OAuth, settings, per-tool runner |
 | `/rag` | [`Rag.tsx`](Rag.tsx) | editor | Retrieval sources: upload or crawl, ingest progress, documents (paged, Load more), query tester |
-| `/gateway` | [`Gateway.tsx`](Gateway.tsx) | any (admin tabs check role) | The AI Gateway page; tabs live in `components/gateway/` |
 | `/settings` | [`Settings.tsx`](Settings.tsx) | admin | Platform settings; tabs live in `components/settings/` |
 
 Role floors are UX only: the API refuses regardless. A deep link below the caller's role renders
@@ -37,4 +36,4 @@ in `apps/interface/tests/`, and a user docs page.
 
 `tests/dashboard.test.tsx`, `home-drafts.test.tsx`, `agents-actions.test.tsx`,
 `editor.test.tsx`, `registries.test.tsx`, `mcp-page.test.tsx`, `rag-page.test.tsx`,
-`settings-page.test.tsx`, `session-continue.test.tsx`, `infinite.test.tsx`, `gateway-*.test.tsx`.
+`settings-page.test.tsx`, `session-continue.test.tsx`, `infinite.test.tsx`.

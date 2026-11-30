@@ -35,13 +35,11 @@ text. `AGENTS.md` is the only file with content; never write context into a `CLA
 | ↳ `src/theygent_control_plane/rag` | Retrieval sources, ingest, hybrid search | [AGENTS.md](apps/control-plane/src/theygent_control_plane/rag/AGENTS.md) |
 | ↳ `src/theygent_control_plane/crawlers` | The `crawler` node's provider seam | [AGENTS.md](apps/control-plane/src/theygent_control_plane/crawlers/AGENTS.md) |
 | ↳ `src/theygent_control_plane/observability` | Spans, node I/O, the waterfall's data, OTLP | [AGENTS.md](apps/control-plane/src/theygent_control_plane/observability/AGENTS.md) |
-| ↳ `src/theygent_control_plane/ai_gateway` | The AI gateway's records, configs, keys, reports | [AGENTS.md](apps/control-plane/src/theygent_control_plane/ai_gateway/AGENTS.md) |
 | ↳ `src/theygent_control_plane/samples` | Shipped sample agents | [AGENTS.md](apps/control-plane/src/theygent_control_plane/samples/AGENTS.md) |
 | ↳ `alembic` | The migration chain | [AGENTS.md](apps/control-plane/alembic/AGENTS.md) |
 | ↳ `tests` | Suites, fakes, where a test goes | [AGENTS.md](apps/control-plane/tests/AGENTS.md) |
 | `apps/inference-plane` | Engines and the OpenAI-compatible data plane (:8081), model registry, catalog | [AGENTS.md](apps/inference-plane/AGENTS.md) |
 | `apps/worker` | Separate deployable hosting the durable runtime | [AGENTS.md](apps/worker/AGENTS.md) |
-| `apps/ai-gateway` | Anthropic-Messages proxy for coding agents (:8082): observer and router | [AGENTS.md](apps/ai-gateway/AGENTS.md) |
 | `apps/mcp-server` | Ertir as MCP tools for coding agents | [AGENTS.md](apps/mcp-server/AGENTS.md) |
 | `apps/interface` | The React SPA (:5174): builder and every operator surface | [AGENTS.md](apps/interface/AGENTS.md) |
 | ↳ `src/lib` | The HTTP seam, SSE, auth, modality, client-side mirrors, transfer | [AGENTS.md](apps/interface/src/lib/AGENTS.md) |
@@ -50,7 +48,7 @@ text. `AGENTS.md` is the only file with content; never write context into a `CLA
 | ↳ `src/chat` | Unified chat and its two transports | [AGENTS.md](apps/interface/src/chat/AGENTS.md) |
 | ↳ `src/bench` | Model and agent benches | [AGENTS.md](apps/interface/src/bench/AGENTS.md) |
 | `apps/web` | Static marketing site (ertir.dev) | [AGENTS.md](apps/web/AGENTS.md) |
-| `packages/ir` | Pydantic IR, registration payload, AI gateway wire types | [AGENTS.md](packages/ir/AGENTS.md) |
+| `packages/ir` | Pydantic IR, registration payload | [AGENTS.md](packages/ir/AGENTS.md) |
 | `packages/ir-types` | Generated TypeScript mirror of the IR | [AGENTS.md](packages/ir-types/AGENTS.md) |
 | `packages/gateway-client` | The one Python client for the inference data plane | [AGENTS.md](packages/gateway-client/AGENTS.md) |
 | `deploy` (+ root `docker-compose*.yml`) | Kubernetes, the sample OTel stack, deploy contract tests | [AGENTS.md](deploy/AGENTS.md) |
@@ -137,7 +135,7 @@ if a task seems to require it, stop and flag it instead.
   keep that spelling and are never renamed as a side effect: code identifiers, package and
   module names (`theygent_*`, `@theygent/*`), env vars (`THEYGENT_*`), the `~/.theygent`
   folder, Docker/Kubernetes names, TypeScript types (`TheYgentNode`…) and wire-visible
-  headers (`X-TheYgent-Signature`, `X-TheYgent-Gateway-Key`).
+  headers (`X-TheYgent-Signature`).
 - **The old name in prose** appears only as "Ertir (formerly TheYgent)" in a fixed set of
   places, so it can be changed in one pass: the website footer line, page `<title>`/meta
   and JSON-LD `alternateName`, `apps/web/llms.txt` and `docs/user-docs/root/llms.txt` (their
@@ -202,7 +200,7 @@ development history, plan references or competitor names.
 
 | Task | Command |
 |------|---------|
-| Bring the stack up (bare metal) | `make up` — inference :8081, control :8080, interface :5174, AI gateway :8082 |
+| Bring the stack up (bare metal) | `make up` — inference :8081, control :8080, interface :5174 |
 | All tests | `make test` (= `test-py` + `test-web` + `test-deploy`) |
 | All lint/type gates | `make lint` |
 | Check the context files only | `python3 .github/scripts/check_agent_docs.py` |

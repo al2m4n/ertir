@@ -9,19 +9,17 @@ Rules specific to `apps/interface` (the React SPA). The repo-wide rules in the r
 Ertir's one frontend (`@theygent/interface`): a Vite + React 19 SPA on :5174 (TanStack
 Router and Query, Tailwind v4, shadcn/ui, React Flow, CodeMirror). It renders the visual agent
 builder (an agent's IR as a canvas) and every operator surface: dashboard, agents, chat, runs,
-sessions, model registries, MCP, RAG, the AI Gateway page, settings. It is served by Vite in dev
+sessions, model registries, MCP, RAG, settings. It is served by Vite in dev
 and by nginx in the container image.
 
 ## Where it sits
 
 - **Talks to the [control plane](../control-plane/AGENTS.md)** (`controlPlaneUrl()`, snake_case):
   runs, sessions, agents, drafts, triggers, connections, RAG, MCP, bench store, settings, auth,
-  artifacts, export/import, the AI gateway's reports and config.
+  artifacts, export/import.
 - **Talks to the [inference plane](../inference-plane/AGENTS.md) directly** (`inferenceUrl()`,
   camelCase `/admin/*`, OpenAI-shaped `/v1/*`): the model registry and catalog, credentials, its
   settings, and raw model traffic for chat with a model and the bench.
-- **Talks to the [AI gateway](../ai-gateway/AGENTS.md) directly** (`gatewayUrl()`, `/admin/*`):
-  gateway status and the organization's Anthropic key.
 - **Types come from [packages/ir-types](../../packages/ir-types/AGENTS.md)** — generated from
   [packages/ir](../../packages/ir/AGENTS.md).
 
@@ -38,7 +36,7 @@ and by nginx in the container image.
 | [`src/router.tsx`](src/router.tsx) | The route table, role floors per route, the in-shell NotFound | [src/routes/AGENTS.md](src/routes/AGENTS.md) |
 | [`src/routes/`](src/routes) | One component per page | [src/routes/AGENTS.md](src/routes/AGENTS.md) |
 | [`src/adapter/`](src/adapter) | The React Flow ⇄ IR seam: `index.ts` (`irToReactFlow`, `reactFlowToIr`, every IR→IR mutation the canvas uses), `layout.ts` (auto-layout for a view-less IR), `types.ts` (RF-facing types). The only code that knows React Flow's node/edge shape | The one rule below |
-| [`src/components/`](src/components) | Editor pieces (canvas, palette, inspector, test panel), shared widgets, the AI Gateway and Settings tabs, the run waterfall, shadcn primitives | [src/components/AGENTS.md](src/components/AGENTS.md) |
+| [`src/components/`](src/components) | Editor pieces (canvas, palette, inspector, test panel), shared widgets, the Settings tabs, the run waterfall, shadcn primitives | [src/components/AGENTS.md](src/components/AGENTS.md) |
 | [`src/lib/`](src/lib) | The HTTP seam (`api.ts`), SSE, auth, modality, validation mirrors, transfer, notifications, theme, formatting | [src/lib/AGENTS.md](src/lib/AGENTS.md) |
 | [`src/chat/`](src/chat) | The unified chat: one `ChatView` over two transports | [src/chat/AGENTS.md](src/chat/AGENTS.md) |
 | [`src/bench/`](src/bench) | Model and agent benches: capability-routed panels, metrics, presets | [src/bench/AGENTS.md](src/bench/AGENTS.md) |
@@ -54,8 +52,8 @@ and by nginx in the container image.
 
 - **New page:** a component in `src/routes/`, a route (with its role floor) in `router.tsx`, a nav
   entry in `routes/Root.tsx`, the `Page` container, and a user docs page.
-- **New API call:** a method on the `api` object in `lib/api.ts` (or `gatewayAdmin`), a query or
-  mutation in `queries.ts` when it is server state, types next to it. Never `fetch` elsewhere.
+- **New API call:** a method on the `api` object in `lib/api.ts`, a query or mutation in
+  `queries.ts` when it is server state, types next to it. Never `fetch` elsewhere.
 - **New node type:** nothing here unless a config field needs a custom inspector form
   (`components/Inspector.tsx`) or the type is durable-only (`lib/durable.ts`).
 - **New setting:** it appears from the control plane's catalog; add a tab field only when it needs
@@ -82,13 +80,12 @@ React Flow's node/edge shape. App state, API calls, and persistence speak IR typ
   adapter "view isolation" test). A view-less IR still renders via auto-layout.
 - **`src/lib/api.ts` is the only HTTP seam** (`bench/dataplane.ts` is the one sanctioned
   sibling for raw `/v1/*` calls). Base URLs resolve **per call** via `controlPlaneUrl()` /
-  `inferenceUrl()` / `gatewayUrl()` (localStorage override → `VITE_*` env → localhost
-  default); never fetch against the constants directly.
+  `inferenceUrl()` (localStorage override → `VITE_*` env → localhost default); never fetch
+  against the constants directly.
 - **The plane split holds in the browser:** raw prompts, audio, and images go directly to
   the inference plane; the control plane receives run orchestration, session text, and
-  telemetry. Credentials PUT straight to the service that owns them — the HF token to the
-  inference plane, the organization's Anthropic key to the AI gateway — never proxied, never
-  displayed.
+  telemetry. Credentials (e.g. the HF token) PUT straight to the inference plane — never
+  proxied, never displayed.
 - **Drafts are the mutable autosave tier, not versions.** They may be structurally
   invalid, are never validated as a graph, never hashed, never published. Publish goes
   through the agent-registry contract (create → 409 → add-version); version bumping is the
@@ -102,9 +99,8 @@ React Flow's node/edge shape. App state, API calls, and persistence speak IR typ
 - **`localStorage` is never the IR store.** It holds only the session token, theme, endpoint
   overrides, and UI prefs; persistence is the drafts + registry APIs.
 - **Hand-kept mirrors stay in sync with the backend:** `lib/durable.ts` (durable-only types),
-  `lib/validate.ts` (a fast mirror of `validate_graph`), `lib/kind.ts` (guardrail kind),
-  `lib/gatewayReasons.ts` (exhaustive over the gateway's reason codes). The backend stays
-  authoritative.
+  `lib/validate.ts` (a fast mirror of `validate_graph`), and `lib/kind.ts` (guardrail kind).
+  The backend stays authoritative.
 
 ## UI system
 
