@@ -183,7 +183,7 @@ def main() -> int:
             errors.append(f"sitemap.xml: {url} is not a page on the site")
 
     llms = (site / "llms.txt").read_text(encoding="utf-8")
-    for url in re.findall(r"\((https://ertir\.ai/[^)\s]*)\)", llms):
+    for url in re.findall(rf"\(({re.escape(ORIGIN)}/[^)\s]*)\)", llms):
         if not page_for(site, url).is_file():
             errors.append(f"llms.txt: {url} is not a page on the site")
 

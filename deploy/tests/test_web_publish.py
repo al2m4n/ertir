@@ -15,6 +15,7 @@ from contract_utils import REPO
 
 SCRIPT = REPO / ".github/scripts/web_asset_versions.py"
 ASSET_CHECK = REPO / ".github/scripts/check_web_assets.py"
+PAGE_CHECK = REPO / ".github/scripts/check_web_pages.py"
 WEB_WORKFLOW = REPO / ".github/workflows/web.yml"
 
 _spec = importlib.util.spec_from_file_location("web_asset_versions", SCRIPT)
@@ -140,6 +141,23 @@ def test_the_stamped_site_still_resolves_every_reference(tmp_path: Path) -> None
         [sys.executable, str(ASSET_CHECK), str(site)], capture_output=True, text=True
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_the_page_check_catches_an_llms_txt_link_to_a_missing_page(tmp_path: Path) -> None:
+    site = tmp_path / "web"
+    shutil.copytree(REPO / "apps/web", site)
+
+    def check() -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(PAGE_CHECK), str(site)], capture_output=True, text=True
+        )
+
+    assert check().returncode == 0
+    llms = site / "llms.txt"
+    llms.write_text(llms.read_text() + "\n- [Gone](https://ertir.dev/no-such-page/): missing\n")
+    result = check()
+    assert result.returncode == 1
+    assert "llms.txt: https://ertir.dev/no-such-page/ is not a page on the site" in result.stderr
 
 
 def _steps(job: str) -> list[str]:

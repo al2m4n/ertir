@@ -34,7 +34,7 @@ permissions:
   contents: read
 
 env:
-  CF_PAGES_PROJECT: theygent-web
+  CF_PAGES_PROJECT: ertir-web
   SITE_DIR: apps/web
 
 jobs:
