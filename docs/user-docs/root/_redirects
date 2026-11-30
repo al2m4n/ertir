@@ -13,3 +13,9 @@
 /latest/v0.2.1/* /latest/:splat 301
 /latest/v1.0.0/* /latest/:splat 301
 /latest/v1.0.1/* /latest/:splat 301
+
+# Pages that no longer exist in the current docs send their visitors, and the search engines that
+# indexed them, to the docs home. Older versions keep their own copies under /<version>/. The AI
+# Gateway guide described a feature Ertir no longer ships.
+/latest/ai-gateway /latest/ 301
+/latest/ai-gateway/* /latest/ 301
