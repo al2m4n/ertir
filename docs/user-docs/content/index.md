@@ -1,9 +1,6 @@
 # Ertir
 
-!!! note "Ertir is the new name of TheYgent"
-    Same project, same code, same license. Since version 4.0.0 the technical names say Ertir too, such as the `ERTIR_*` environment variables and the `~/.ertir` folder. See [the name change](name-change.md) for how to upgrade an existing install.
-
-Ertir (formerly TheYgent) is a no-code, local-first platform for building and running AI agents. You compose agents visually on a canvas, chat with them or wire them to triggers, and run them against models on your own machine — or against any OpenAI-compatible API you choose to register.
+Ertir is a no-code, local-first platform for building and running AI agents. You compose agents visually on a canvas, chat with them or wire them to triggers, and run them against models on your own machine — or against any OpenAI-compatible API you choose to register.
 
 ## Your models, your machines, your choice
 

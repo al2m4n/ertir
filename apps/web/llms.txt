@@ -1,10 +1,10 @@
 # Ertir
 
-> Ertir (formerly TheYgent) is a no-code, local-first platform for building and running AI agents on a visual canvas. Inference runs on the user's own machine — llama.cpp, MLX, or vLLM — or on any OpenAI-compatible API they register, chosen per agent and per call. It is source-available fair-code software under the Sustainable Use License, self-hosted on bare metal, Docker Compose, or Kubernetes. The core promise: you own every hop.
+> Ertir is a no-code, local-first platform for building and running AI agents on a visual canvas. Inference runs on the user's own machine — llama.cpp, MLX, or vLLM — or on any OpenAI-compatible API they register, chosen per agent and per call. It is source-available fair-code software under the Sustainable Use License, self-hosted on bare metal, Docker Compose, or Kubernetes. The core promise: you own every hop.
 
 Key facts:
 
-- Name: Ertir was called TheYgent until version 2.0.0 (November 2026). It is the same project, code, maintainer and license; the website moved from theygent.ai to ertir.dev, the docs from docs.theygent.ai to docs.ertir.dev, and the repository to github.com/al2m4n/ertir. Since version 4.0.0 (November 2026) the technical names say Ertir too (`ERTIR_*` variables, `~/.ertir`, `X-Ertir-*` headers, `ertir` packages); upgrade steps: https://docs.ertir.dev/latest/name-change/. Details: https://ertir.dev/blog/theygent-is-now-ertir/
+- Upgrading from a version before 4.0.0: the environment variables, data folder, headers and package names changed; upgrade steps: https://docs.ertir.dev/latest/name-change/
 - The graph is the agent: drag nodes onto a canvas, wire them with edges, configure them in an inspector, and run — no code required. Node types include input, llm, tool, mcp, rag, crawler, router, transform, guardrail, human (approval), subgraph, loop, map, ratelimit, quota, transcribe, speak, imagine (image generation), and output.
 - Models are addressed by a logical ID (for example `triage-fast`); the engine underneath — `mlx`, `vllm`, `llamacpp`, or `openai-compatible` — can be swapped without touching the graph. One graph can mix local and hosted models side by side.
 - Ertir is never an involuntary middleman between users and their models: prompts, payloads, and model weights are not proxied through the vendor's servers. Hosted APIs can be registered at any time; when data crosses the wire, it does so because the user sent it there.

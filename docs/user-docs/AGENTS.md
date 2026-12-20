@@ -14,9 +14,8 @@ versioned per release to https://docs.ertir.dev/). The repo-wide rules in the ro
   GitHub repo is `al2m4n/ertir` and the domains are `ertir.dev` and `docs.ertir.dev`.
   Technical names say Ertir too:
   the webhook header is `X-Ertir-Signature`, env vars are `ERTIR_*`, the data folder is
-  `~/.ertir`. The old name appears in prose only on the home page, `name-change.md`, the
-  footer (`copyright` in `mkdocs.yml`) and `root/llms.txt` (its intro and "Name" key fact),
-  as "Ertir (formerly TheYgent)".
+  `~/.ertir`. The old name appears only on `name-change.md`, as history;
+  the home page, the footer (`copyright` in `mkdocs.yml`) and `root/llms.txt` say "Ertir" alone.
 - **Honesty rules mirror the product:** never overclaim privacy ("everything runs where
   you point it, and you own every hop" — not "no data ever leaves your machine"); label
   unverified paths (e.g. vLLM as experimental); document limitations plainly.

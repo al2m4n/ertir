@@ -383,42 +383,6 @@ h3 {
   flex: none;
 }
 
-/* ── Rename bar ───────────────────────────────────────────────────────────── */
-/* Sits above the sticky nav and scrolls away with the page. */
-.rename-bar {
-  border-bottom: 1px solid color-mix(in oklab, var(--periwinkle) 30%, transparent);
-  background: color-mix(in oklab, var(--periwinkle) 11%, var(--bg));
-}
-.rename-bar a {
-  max-width: var(--maxw);
-  margin-inline: auto;
-  padding: 8px var(--pad);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px 12px;
-  font-size: 0.86rem;
-  color: var(--text);
-  text-align: center;
-}
-.rename-bar .announce-tag {
-  font-size: 0.72rem;
-}
-.rename-bar-more {
-  font-size: 0.78rem;
-  color: var(--periwinkle);
-}
-.rename-bar a:hover .rename-bar-more {
-  text-decoration: underline;
-}
-@media (max-width: 560px) {
-  .rename-bar-detail,
-  .rename-bar-more {
-    display: none;
-  }
-}
-
 /* ── Nav ──────────────────────────────────────────────────────────────────── */
 .nav {
   position: sticky;

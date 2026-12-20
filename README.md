@@ -5,13 +5,6 @@
   </picture>
 </div>
 
-> [!NOTE]
-> **Ertir is the new name of TheYgent.** Same project, same code, same license. The website
-> is now [ertir.dev](https://ertir.dev) and the docs are at [docs.ertir.dev](https://docs.ertir.dev).
-> The repository is `al2m4n/ertir`, and GitHub redirects the old `al2m4n/TheYgent` links.
-> Since version 4.0.0 the technical names say Ertir too (`ERTIR_*` variables, the `~/.ertir`
-> folder, `ertir_*` packages). [What changed and how to upgrade](https://docs.ertir.dev/latest/name-change/).
-
 <p align="center"><strong>Build agents on a canvas. Run them where you point.</strong></p>
 
 <p align="center">
@@ -34,7 +27,7 @@
   <p><em><strong>Voice in, voice out</strong> (5:54) — speech-to-text, a model, and text-to-speech wired on the canvas, then a spoken conversation with the agent.</em></p>
 </div>
 
-Ertir (formerly TheYgent) is a no-code, local-first AI orchestration platform for building and running AI
+Ertir is a no-code, local-first AI orchestration platform for building and running AI
 agents. You compose an agent visually — LLM steps, tools, MCP servers, retrieval, routers, guardrails, human
 approval — and run it against models on *your* infrastructure: llama.cpp anywhere, MLX on
 Apple Silicon, vLLM on NVIDIA GPUs, or any OpenAI-compatible API you register. Local and

@@ -135,13 +135,13 @@ if a task seems to require it, stop and flag it instead.
   and Docker/Kubernetes names. Env vars are `ERTIR_*`; TypeScript types and wire-visible
   headers use `Ertir` (`ErtirNode`, `X-Ertir-Signature`). Technical names are never renamed
   as a side effect of other work.
-- **The old name in prose** appears only as "Ertir (formerly TheYgent)" in a fixed set of
-  places, so it can be changed in one pass: the website footer line, page `<title>`/meta
-  and JSON-LD `alternateName`, `apps/web/llms.txt` and `docs/user-docs/root/llms.txt` (their
-  intro and "Name" key fact), the name-change blog post (`apps/web/blog/theygent-is-now-ertir/`,
-  linked from the blog index), the website's rename bar ("TheYgent is now Ertir", above the nav
-  on every other page), the README, the user-docs home and `name-change.md` page, the
-  docs footer (`copyright` in `mkdocs.yml`) and the CLA. Everywhere else, write "Ertir".
+- **The old name** is history, not branding: it appears only in the name-change blog post
+  (`apps/web/blog/theygent-is-now-ertir/`, and the blog index card, sitemap entry and
+  `apps/web/llms.txt` link that point to it under its title) and the user-docs
+  `name-change.md` page, plus the code that moves old docs versions' URLs to the Ertir hosts
+  (`docs_repair_canonicals.py`, `docs.yml`, its test) and records that cannot change (git
+  history, releases, Alembic migrations). Titles, meta tags, JSON-LD, footers, `llms.txt`
+  intros, the README, the docs home and the CLA say "Ertir" alone.
 - **Empty env means unset.** Every env read treats `""` like absence (compose/k8s pass
   `${VAR:-}` through); keep new env reads empty-safe.
 - Match the surrounding file's style; Ruff formats Python, Biome formats TS.

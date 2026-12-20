@@ -1,7 +1,7 @@
 # Ertir Contributor License Agreement
 
 This agreement clarifies the terms under which you contribute code, documentation, or
-other material to Ertir (formerly TheYgent), so that both you and the project are protected. It is
+other material to Ertir, so that both you and the project are protected. It is
 deliberately short and in plain English.
 
 By signing, you agree to the following for each contribution you submit:

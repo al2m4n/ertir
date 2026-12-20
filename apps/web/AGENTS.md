@@ -44,10 +44,10 @@ added in the control plane gets a page under `templates/`.
   date and version it was checked; re-check and re-date when either product changes. State
   where the other product is the better pick — a comparison that only flatters Ertir is
   neither credible nor honest. Parity is reported as parity.
-- **The rename bar:** every page except the name-change post itself opens with
-  `<aside class="rename-bar">` above the nav ("TheYgent is now Ertir", linking
-  `/blog/theygent-is-now-ertir/`), because the theygent.ai redirects land visitors on any path.
-  A new page copies it with the nav.
+- **The old name** appears only in the name-change post `blog/theygent-is-now-ertir/` and in
+  the blog index card, `sitemap.xml` entry and `llms.txt` link that point to it. Titles, meta
+  tags, JSON-LD and the footer (`© 2026 Arman Bahlakeh · Ertir · Sustainable Use License`)
+  say "Ertir" alone, and no page carries a name-change banner.
 - **Asset URLs are versioned at deploy, never by hand.** `web.yml` runs
   `.github/scripts/web_asset_versions.py`, which adds `?v=<content hash>` to every reference to a
   local static file in the uploaded tree, because Cloudflare caches `/assets/*` for a week and a

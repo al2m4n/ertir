@@ -58,7 +58,7 @@ secrets as the docs pipeline):
 ## Conventions
 
 - **Brand name** is written **Ertir** (capital E, the rest lowercase) in all copy. The old
-  name appears only as "Ertir (formerly TheYgent)" in the places the root AGENTS.md lists.
+  name appears only in the name-change blog post and the links to it (see the root AGENTS.md).
 - Keep it dependency-free and self-contained; if a web font is used it degrades to a system stack.
 - The published-code hygiene rules apply here too: no internal milestone tags, and no
   competitor product names outside the comparison pages under `compare/` — those name the
