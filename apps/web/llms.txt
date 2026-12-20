@@ -43,7 +43,7 @@ Key facts:
 
 ## Videos
 
-Each walkthrough has a page with the video, its chapters, and a written summary. All of them are on the YouTube channel: https://www.youtube.com/@Ertir
+Each walkthrough has a page with the video, its chapters, and a written summary. All of them are on the YouTube channel: https://www.youtube.com/@ErtirDev
 
 - [All video walkthroughs](https://ertir.dev/videos/): the five screen recordings, with chapters and summaries
 - [Self-Hosted AI Agent Orchestration: A Full Tour](https://ertir.dev/videos/self-hosted-ai-agent-orchestration/) (23:52): install, create the admin account, install a model with a fit check, benchmark it, then build, trace, and publish an agent with an MCP tool
